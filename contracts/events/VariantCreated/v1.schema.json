@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hivespace.dev/events/VariantCreated/v1.schema.json",
+  "title": "VariantCreated v1 (producer: catalog). A variant was created with its initial stock (FEAT-012); Inventory creates its stock row from it (FR-INV-001). One event per variant; correlation id is the product id.",
+  "type": "object",
+  "required": ["variantId", "productId", "shopId", "onHand", "createdAt"],
+  "properties": {
+    "variantId": { "type": "string", "format": "uuid" },
+    "productId": { "type": "string", "format": "uuid" },
+    "shopId": { "type": "string", "format": "uuid" },
+    "onHand": { "type": "integer", "minimum": 0, "maximum": 999999 },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

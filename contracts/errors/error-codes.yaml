@@ -68,3 +68,37 @@ codes:
   identity.bank_account_holder_required: { http: 400 }
   identity.bank_account_holder_too_long: { http: 400 }
   identity.bank_account_holder_invalid: { http: 400 }
+  # Create a product (FEAT-012). Messages may carry {min} and {max}, filled per language (D-7).
+  catalog.idempotency_key_invalid: { http: 400 }
+  catalog.shop_not_ready: { http: 409 }
+  catalog.shop_pickup_address_missing: { http: 409 }
+  catalog.shop_payout_missing: { http: 409 }
+  catalog.category_required: { http: 400 }
+  catalog.category_not_found: { http: 400 }
+  catalog.category_not_leaf: { http: 400 }
+  catalog.title_required: { http: 400 }
+  catalog.title_too_short: { http: 400 }
+  catalog.title_too_long: { http: 400 }
+  catalog.description_required: { http: 400 }
+  catalog.description_too_short: { http: 400 }
+  catalog.description_too_long: { http: 400 }
+  catalog.attribute_required: { http: 400 }
+  catalog.attribute_not_in_category: { http: 400 }
+  catalog.attribute_value_invalid: { http: 400 }
+  catalog.attribute_text_required: { http: 400 }
+  catalog.attribute_text_too_long: { http: 400 }
+  catalog.attribute_too_many_values: { http: 400 }
+  catalog.too_many_options: { http: 400 }
+  catalog.option_name_required: { http: 400 }
+  catalog.option_name_too_long: { http: 400 }
+  catalog.option_values_required: { http: 400 }
+  catalog.option_too_many_values: { http: 400 }
+  catalog.option_value_required: { http: 400 }
+  catalog.option_value_too_long: { http: 400 }
+  catalog.variant_duplicate: { http: 400 }
+  catalog.too_many_variants: { http: 400 }
+  catalog.variant_grid_mismatch: { http: 400 }
+  catalog.price_currency_unsupported: { http: 400 }
+  catalog.price_not_whole: { http: 400 }
+  catalog.price_out_of_range: { http: 400 }
+  catalog.stock_invalid: { http: 400 }

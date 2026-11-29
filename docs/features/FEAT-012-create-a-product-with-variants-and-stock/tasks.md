@@ -4,7 +4,7 @@
 > Status: pending | in-progress | done per task · Last updated: 2026-11-27
 > Prerequisites: feature-spec Agreed (2026-11-27). T12 needs ui-design's SCR-SEL-004 (create mode) design. T1–T11 do not depend on it. FEAT-014 is merged.
 
-- [ ] T1 — Contracts first:
+- [x] T1 — Contracts first:
       - `catalog.yaml`: `createProduct` (`POST /v1/seller/products`, `security: [bearer]`, `Idempotency-Key` header, `AcceptLanguage`), with `CreateProductRequest`, `ProductAttributeInput`, `ProductOptionInput`, `VariantInput` (`price` by `Money` `$ref`), `ProductCreated`, and responses `201`, `400`, `401`, `403`, `409`. The description states that a replay returns the first result.
       - `contracts/events/ProductChanged/v1.schema.json` and `VariantCreated/v1.schema.json`.
       - `ShopChanged/v1` gains the required `pickupAddressSet` and `payoutSet`.

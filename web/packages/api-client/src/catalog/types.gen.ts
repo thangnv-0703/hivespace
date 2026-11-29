@@ -79,6 +79,80 @@ export type LocalizedText = {
     en: string;
 };
 
+export type CreateProductRequest = {
+    /**
+     * A leaf category (FR-CAT-003).
+     */
+    categoryId: number;
+    /**
+     * Cleaned (NFC, control characters dropped, whitespace collapsed, trimmed), then 10 to 120 code points.
+     */
+    title: string;
+    /**
+     * Plain text with line breaks kept (BR-012-12); 20 to 5,000 code points after cleaning.
+     */
+    description: string;
+    /**
+     * One entry per attribute filled; a blank attribute is omitted or sent with both arrays empty.
+     */
+    attributes: Array<ProductAttributeInput>;
+    /**
+     * 0 to 2 options, values in the seller's order.
+     */
+    options: Array<ProductOptionInput>;
+    /**
+     * Exactly the full grid of option-value combinations (BR-012-4); with no options, one variant with `optionValues: []`.
+     */
+    variants: Array<VariantInput>;
+};
+
+export type ProductAttributeInput = {
+    attributeId: number;
+    /**
+     * Values picked from the attribute's list.
+     */
+    valueIds: Array<number>;
+    /**
+     * Typed text, for a list that accepts other values or the single value of a text attribute; 1 to 100 code points each.
+     */
+    texts: Array<string>;
+};
+
+export type ProductOptionInput = {
+    /**
+     * Up to 20 code points.
+     */
+    name: string;
+    /**
+     * 1 to 20 values, up to 30 code points each, distinct ignoring case.
+     */
+    values: Array<string>;
+};
+
+export type VariantInput = {
+    /**
+     * `optionValues[i]` is a value of `options[i]`.
+     */
+    optionValues: Array<string>;
+    price: Money;
+    /**
+     * Initial on-hand quantity.
+     */
+    stock: number;
+};
+
+export type ProductCreated = {
+    productId: Id;
+    title: string;
+    status: 'active';
+    variantCount: number;
+    /**
+     * Sum of the variants' initial stock.
+     */
+    totalStock: number;
+    createdAt: string;
+};
+
 export type PingAccepted = {
     eventId: Id;
 };
@@ -100,6 +174,14 @@ export type Error = {
  * Opaque public identifier, UUID v7 (ADR-0009).
  */
 export type Id = string;
+
+/**
+ * Amount in minor units plus ISO 4217 currency code (ADR-0010). Never a bare number.
+ */
+export type Money = {
+    amount: number;
+    currency: string;
+};
 
 /**
  * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
@@ -182,6 +264,57 @@ export type GetCategoryResponses = {
 };
 
 export type GetCategoryResponse = GetCategoryResponses[keyof GetCategoryResponses];
+
+export type CreateProductData = {
+    body: CreateProductRequest;
+    headers: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+        /**
+         * A UUID chosen by the client per form session and reused on retry (dev-standards §5).
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/seller/products';
+};
+
+export type CreateProductErrors = {
+    /**
+     * `common.validation_failed` with one `details` entry per failure (`catalog.*` codes; attributes are addressed as `attributes[{attributeId}]`, other fields by request index). A missing or malformed `Idempotency-Key` is a detail `catalog.idempotency_key_invalid` on field `Idempotency-Key`. An unknown key is a field error too.
+     */
+    400: Error;
+    /**
+     * `common.unauthenticated`: no token, or an expired or wrongly signed one.
+     */
+    401: Error;
+    /**
+     * `common.forbidden`: the caller does not have the Seller role.
+     */
+    403: Error;
+    /**
+     * `catalog.shop_not_ready` with one detail per missing part: `shop.pickupAddress` (`catalog.shop_pickup_address_missing`) and/or `shop.payout` (`catalog.shop_payout_missing`).
+     */
+    409: Error;
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type CreateProductError = CreateProductErrors[keyof CreateProductErrors];
+
+export type CreateProductResponses = {
+    /**
+     * The product was created, or this key was already used by the caller's shop and this is its first result.
+     */
+    201: ProductCreated;
+};
+
+export type CreateProductResponse = CreateProductResponses[keyof CreateProductResponses];
 
 export type PublishPingData = {
     body?: never;

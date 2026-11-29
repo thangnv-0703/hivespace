@@ -77,6 +77,77 @@ paths:
             application/json:
               schema:
                 $ref: './shared/components.yaml#/components/schemas/Error'
+  /v1/seller/products:
+    post:
+      operationId: createProduct
+      summary: Create a product in the caller's shop with its options, variants and category attribute values (FR-CAT-001, FR-CAT-002).
+      description: >-
+        Seller role required (FR-ROLE-003). The shop is always the one the token's `sub` owns (FR-ROLE-004); the body has no
+        shop field. The product is Active at once (no drafts). The shop must have a pickup address and payout details
+        (FR-SHOP-011). Every invalid value is reported in one response, one `details` entry per field (FR-CAT-005).
+        `Idempotency-Key` is required: a repeat with the same key in the same shop returns the first result (`201` and the
+        same body), even if the body changed, and creates nothing. Each variant's initial stock reaches Inventory by event
+        within seconds (FR-INV-001).
+      tags: [catalog]
+      security:
+        - bearer: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: A UUID chosen by the client per form session and reused on retry (dev-standards §5).
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+      responses:
+        '201':
+          description: The product was created, or this key was already used by the caller's shop and this is its first result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductCreated'
+        '400':
+          description: >-
+            `common.validation_failed` with one `details` entry per failure (`catalog.*` codes; attributes are addressed as
+            `attributes[{attributeId}]`, other fields by request index). A missing or malformed `Idempotency-Key` is a detail
+            `catalog.idempotency_key_invalid` on field `Idempotency-Key`. An unknown key is a field error too.
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '401':
+          description: "`common.unauthenticated`: no token, or an expired or wrongly signed one."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '403':
+          description: "`common.forbidden`: the caller does not have the Seller role."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '409':
+          description: >-
+            `catalog.shop_not_ready` with one detail per missing part: `shop.pickupAddress`
+            (`catalog.shop_pickup_address_missing`) and/or `shop.payout` (`catalog.shop_payout_missing`).
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
   /v1/catalog/ping:
     post:
       operationId: publishPing
@@ -202,9 +273,115 @@ components:
           type: string
         en:
           type: string
+    CreateProductRequest:
+      type: object
+      required: [categoryId, title, description, attributes, options, variants]
+      additionalProperties: false
+      properties:
+        categoryId:
+          type: integer
+          format: int32
+          description: A leaf category (FR-CAT-003).
+        title:
+          type: string
+          description: Cleaned (NFC, control characters dropped, whitespace collapsed, trimmed), then 10 to 120 code points.
+        description:
+          type: string
+          description: Plain text with line breaks kept (BR-012-12); 20 to 5,000 code points after cleaning.
+        attributes:
+          type: array
+          description: One entry per attribute filled; a blank attribute is omitted or sent with both arrays empty.
+          items:
+            $ref: '#/components/schemas/ProductAttributeInput'
+        options:
+          type: array
+          description: 0 to 2 options, values in the seller's order.
+          items:
+            $ref: '#/components/schemas/ProductOptionInput'
+        variants:
+          type: array
+          description: >-
+            Exactly the full grid of option-value combinations (BR-012-4); with no options, one variant with
+            `optionValues: []`.
+          items:
+            $ref: '#/components/schemas/VariantInput'
+    ProductAttributeInput:
+      type: object
+      required: [attributeId, valueIds, texts]
+      additionalProperties: false
+      properties:
+        attributeId:
+          type: integer
+          format: int32
+        valueIds:
+          type: array
+          description: Values picked from the attribute's list.
+          items:
+            type: integer
+            format: int32
+        texts:
+          type: array
+          description: Typed text, for a list that accepts other values or the single value of a text attribute; 1 to 100 code points each.
+          items:
+            type: string
+    ProductOptionInput:
+      type: object
+      required: [name, values]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: Up to 20 code points.
+        values:
+          type: array
+          description: 1 to 20 values, up to 30 code points each, distinct ignoring case.
+          items:
+            type: string
+    VariantInput:
+      type: object
+      required: [optionValues, price, stock]
+      additionalProperties: false
+      properties:
+        optionValues:
+          type: array
+          description: "`optionValues[i]` is a value of `options[i]`."
+          items:
+            type: string
+        price:
+          $ref: './shared/components.yaml#/components/schemas/Money'
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 999999
+          description: Initial on-hand quantity.
+    ProductCreated:
+      type: object
+      required: [productId, title, status, variantCount, totalStock, createdAt]
+      properties:
+        productId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        title:
+          type: string
+        status:
+          type: string
+          enum: [active]
+        variantCount:
+          type: integer
+        totalStock:
+          type: integer
+          description: Sum of the variants' initial stock.
+        createdAt:
+          type: string
+          format: date-time
     PingAccepted:
       type: object
       required: [eventId]
       properties:
         eventId:
           $ref: './shared/components.yaml#/components/schemas/Id'
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token issued by Identity; the gateway relays it from the session cookie. Catalog validates it by JWKS.

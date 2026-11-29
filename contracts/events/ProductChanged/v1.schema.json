@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hivespace.dev/events/ProductChanged/v1.schema.json",
+  "title": "ProductChanged v1 (producer: catalog). A full snapshot of a product after it was created or changed (FEAT-012). Correlation id is the product id. Consumers drop a version not higher than the one they hold. Carries no stock (Inventory owns it).",
+  "type": "object",
+  "required": ["productId", "shopId", "categoryId", "title", "description", "status", "attributes", "options", "variants", "version", "changedAt"],
+  "properties": {
+    "productId": { "type": "string", "format": "uuid" },
+    "shopId": { "type": "string", "format": "uuid" },
+    "categoryId": { "type": "integer" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 5000 },
+    "status": { "type": "string", "enum": ["active"] },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["attributeId", "valueIds", "texts"],
+        "properties": {
+          "attributeId": { "type": "integer" },
+          "valueIds": { "type": "array", "items": { "type": "integer" } },
+          "texts": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 100 } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "options": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["name", "values"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 20 },
+          "values": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 30 } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["variantId", "optionValues", "price"],
+        "properties": {
+          "variantId": { "type": "string", "format": "uuid" },
+          "optionValues": { "type": "array", "maxItems": 2, "items": { "type": "string" } },
+          "price": {
+            "type": "object",
+            "description": "Money: amount in minor units plus ISO 4217 currency (ADR-0010).",
+            "required": ["amount", "currency"],
+            "properties": {
+              "amount": { "type": "integer", "minimum": 1 },
+              "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "changedAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}
