@@ -13,7 +13,7 @@
       - Regenerate `web/packages/api-client`.
       (design §3; D-2, D-3, D-7, D-14; TAC-012-8)
       Done when: Spectral shows 0 errors, the event schemas are valid JSON Schema 2020-12, the vi/en key-parity check passes, the client regenerates with no manual edits, and `tests/contract` discovers the new scenarios (red).
-- [ ] T2 — Errors building block:
+- [x] T2 — Errors building block:
       - `FieldError.Args` (`JsonIgnore`).
       - `MessageCatalog.Format(code, language, args)`, with numbers formatted per language.
       - `ApiErrorResponder` uses it.

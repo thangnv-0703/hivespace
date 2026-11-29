@@ -5,11 +5,19 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Text.Json.Serialization;
 
 namespace HiveSpace.BuildingBlocks.Errors;
 
-/// <summary>A field-level problem inside an <see cref="ApiError"/>.</summary>
-public sealed record FieldError(string Field, string Code, string? Message = null);
+/// <summary>
+/// A field-level problem inside an <see cref="ApiError"/>. <paramref name="Args"/> fills <c>{name}</c> placeholders in the
+/// localized message (FEAT-012 D-7); it is never serialized.
+/// </summary>
+public sealed record FieldError(
+    string Field,
+    string Code,
+    string? Message = null,
+    [property: JsonIgnore] IReadOnlyDictionary<string, long>? Args = null);
 
 /// <summary>The error envelope every REST rejection uses: <c>{ code, message, details[] }</c> (dev-standards §5, FR-LOC-004).</summary>
 public sealed record ApiError(string Code, string Message, IReadOnlyList<FieldError>? Details = null);
@@ -48,7 +56,7 @@ public static partial class ApiErrorResponder
         if (exception is ApiException api)
         {
             var details = api.Details?
-                .Select(d => d with { Message = d.Message ?? MessageCatalog.MessageOf(d.Code, language) })
+                .Select(d => d with { Message = d.Message ?? MessageCatalog.Format(d.Code, language, d.Args) })
                 .ToList();
             context.Response.StatusCode = MessageCatalog.StatusOf(api.Code);
             if (api.RetryAfterSeconds is { } retryAfter)
