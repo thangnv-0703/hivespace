@@ -43,7 +43,7 @@
       - `MigrationTests` extended.
       (design §4.1, §5.4)
       Done when: TAC-012-9 (Catalog) passes: the migration applies up, down and up after `SharedAttributeLists`; `dotnet ef migrations has-pending-model-changes` reports none; the checks reject a `product_attribute_values` row with both or neither of `ValueId`/`Text`, a `PriceAmount` of 0 and a `Status` other than `active`; deleting a referenced `attribute_values` row fails; the architecture tests stay green.
-- [ ] T6 — Catalog domain rules:
+- [x] T6 — Catalog domain rules:
       - `ProductLimits`, `TextCleaner.CleanMultiline`, `CategoryFacts`/`AttributeRule`.
       - `ProductValidator` covering every row of design §3.2, including attribute merging and the grid check.
       - `Product.Create`.
