@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add product, shop not ready</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#b54708}a:hover{color:#93370d}
+</style>
+</helmet>
+<div style="width: 960px; height: 440px; box-sizing: border-box; background: #f9fafb; display: flex; flex-direction: column; font-size: 14px">
+  <div style="flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <nav aria-label="Breadcrumb" style="color: #667085">Home <span aria-hidden="true">›</span> Products <span aria-hidden="true">›</span> <span aria-current="page" style="color: #101828">Add product</span></nav>
+      <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 600">Add product</h1>
+    </div>
+    <div role="status" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fffaeb; color: #b54708">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc6803" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <p style="margin: 0; font-weight: 600">Finish shop setup to publish products</p>
+        <p style="margin: 0">Still missing:</p>
+        <ul style="margin: 0; padding-left: 18px"><li>Payout details</li></ul>
+        <a href="#" style="font-weight: 600; text-decoration: underline">Go to pickup and payout</a>
+      </div>
+    </div>
+    <div style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; color: #667085">The form below stays fillable…</div>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; background: #ffffff; border-top: 1px solid #e4e7ec">
+    <span style="color: #667085">Finish shop setup first.</span>
+    <div style="display: flex; gap: 12px">
+      <button type="button" style="height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif">Cancel</button>
+      <button type="submit" disabled style="height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #465fff; color: #ffffff; font: 500 14px 'Outfit','Noto Sans',sans-serif; opacity: 0.5; cursor: not-allowed">Publish product</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":440}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

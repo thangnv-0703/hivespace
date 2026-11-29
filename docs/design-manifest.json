@@ -105,6 +105,68 @@
         "note": "visual reference; ui-design.md is authoritative"
       }
     },
+    "SCR-SEL-004": {
+      "name": "Product editor",
+      "surface": "SEL",
+      "feature": "FEAT-012",
+      "strategy": "code-native",
+      "source": {
+        "tool": null,
+        "locator": "docs/features/FEAT-012-create-a-product-with-variants-and-stock/ui-design.md#scr-sel-004--product-editor"
+      },
+      "reference": "references/hivespace.web/apps/seller/src/pages/Products/UpsertProductPage.vue",
+      "states": {
+        "covered": [
+          "default",
+          "category chosen",
+          "changing category",
+          "options and variants",
+          "error (client, server fields with summary, over 50 variants, network)",
+          "shop not ready",
+          "saving",
+          "published",
+          "leaving with unsaved changes"
+        ],
+        "gaps": [
+          "edit mode (FEAT-013)",
+          "images (FEAT-036)"
+        ],
+        "supplements": []
+      },
+      "contract_bindings": [
+        "GET /v1/categories",
+        "GET /v1/categories/{id}",
+        "GET /v1/shops/me",
+        "POST /v1/seller/products"
+      ],
+      "conformance": {
+        "result": "pass",
+        "corrections": [
+          "reference raw palette classes (text-gray-700, border-gray-300, border-l-blue-500) replaced by role tokens"
+        ],
+        "escalations": [],
+        "resolved": [
+          "E-1 Combobox added to design.md §4.2",
+          "E-2 ProductForm amended in design.md §4.8",
+          "E-3 VariantMatrix amended in design.md §4.8 (2026-11-29)"
+        ]
+      },
+      "status": "designed",
+      "designed_at": "2026-11-29",
+      "mockups": {
+        "files": [
+          "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Main.dc.html",
+          "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Picker.dc.html",
+          "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Combobox.dc.html",
+          "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Errors.dc.html",
+          "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/NotReady.dc.html",
+          "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Published.dc.html",
+          "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Mobile.dc.html"
+        ],
+        "canvas": "https://claude.ai/artifact/4XnnBDYApJhdbXLRb6sVbi",
+        "note": "visual reference; ui-design.md is authoritative"
+      }
+    },
     "SCR-SEL-007": {
       "name": "Shop profile",
       "surface": "SEL",
