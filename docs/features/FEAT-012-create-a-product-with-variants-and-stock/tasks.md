@@ -53,7 +53,7 @@
       - AC-012-1.4, 1.5, 1.9–1.17, 2.1–2.4, 3.2 (a table over every limit at min−1 and max+1, with args), 3.3–3.5 and 3.7;
       - code points counted after NFC, and vi and en value names both matched;
       - TAC-012-5's version rule at domain level.
-- [ ] T7 — Catalog shop snapshot:
+- [x] T7 — Catalog shop snapshot:
       - `IShopSnapshotStore` + `EfShopSnapshotStore`.
       - `ApplyShopEventHandler`.
       - `ShopEventsInboxHandler`.

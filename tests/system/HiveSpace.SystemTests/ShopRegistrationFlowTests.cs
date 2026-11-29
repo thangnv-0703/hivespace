@@ -129,7 +129,7 @@ public sealed class ShopRegistrationFlowTests(StackFixture stack)
     }
 
     /// <summary>A minimal browser: one cookie jar per host, redirects followed by hand because every host reaches the same gateway endpoint.</summary>
-    private sealed class Browser(HttpClient gateway)
+    internal sealed class Browser(HttpClient gateway)
     {
         private readonly Dictionary<string, Dictionary<string, string>> _jars = new(StringComparer.OrdinalIgnoreCase);
 
