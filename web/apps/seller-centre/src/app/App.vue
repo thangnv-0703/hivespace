@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { setLocale, type Locale } from '@hivespace/core'
+import { ModalHost } from '@hivespace/ui'
 import { useSessionStore } from '@/features/auth'
 import { dashboardSessionKey } from '@/features/dashboard'
+import { productsSessionKey } from '@/features/products'
 import { settingsSessionKey } from '@/features/settings'
 import { shopSessionKey } from '@/features/shop'
 import OnboardingLayout from '@/shared/layouts/OnboardingLayout.vue'
@@ -29,6 +31,10 @@ provide(settingsSessionKey, {
   markSignedOut: () => session.markSignedOut(),
   notify,
 })
+provide(productsSessionKey, {
+  refresh: () => session.refresh(),
+  markSignedOut: () => session.markSignedOut(),
+})
 provide(dashboardSessionKey, {
   refresh: () => session.refresh(),
   markSignedOut: () => session.markSignedOut(),
@@ -49,4 +55,5 @@ onMounted(async () => {
     <RouterView />
   </SellerLayout>
   <ToastHost />
+  <ModalHost />
 </template>

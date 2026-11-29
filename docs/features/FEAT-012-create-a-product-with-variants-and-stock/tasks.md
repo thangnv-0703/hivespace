@@ -97,7 +97,7 @@
       - `go test -race ./services/inventory/...` passes table tests for `NewStock`/`Available` and an integration test for AC-012-2.5 (25 → on-hand 25, reserved 0, available 25), AC-012-2.6 (0), TAC-012-4 (the same event twice → one row, one inbox row; a second event id for the same variant → row unchanged) and TAC-012-9 (Inventory up, down, up);
       - `golangci-lint` (depguard) is clean;
       - on the AppHost, a product created through the gateway yields its stock rows in the inventory database within seconds.
-- [ ] T12 — Seller-centre wiring (screen spec: [ui-design.md](ui-design.md#scr-sel-004--product-editor), mockups in [mockups/](mockups/)):
+- [x] T12 — Seller-centre wiring (screen spec: [ui-design.md](ui-design.md#scr-sel-004--product-editor), mockups in [mockups/](mockups/)):
       - Build the design.md components not yet in `web/packages/ui`: `Modal`/`ConfirmModal` with `useModal()` (ADR-0022), `MoneyInput`, `VariantMatrix`, `Skeleton`, and `Combobox` (design.md §4.2).
       - `features/products/` (`index.ts`, `api.ts`) and the route `/products/new` (already in the sidebar).
       - The lazy category picker, attribute fields by kind, grid rebuilding, a per-session `Idempotency-Key`, mapping `details[].field` to inputs, the shop-not-ready panel with a settings link, the confirmation, the leave guard, and the category-change confirm dialog.

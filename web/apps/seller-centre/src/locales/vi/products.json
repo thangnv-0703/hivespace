@@ -1,0 +1,119 @@
+{
+  "products": {
+    "title": "Thêm sản phẩm",
+    "crumb": "Sản phẩm",
+    "category": {
+      "title": "Danh mục",
+      "none": "Chưa chọn danh mục.",
+      "choose": "Chọn danh mục",
+      "change": "Đổi",
+      "help": "Chọn danh mục cụ thể nhất. Danh mục quyết định các thuộc tính bạn cần điền."
+    },
+    "basic": {
+      "title": "Thông tin cơ bản",
+      "name": "Tên sản phẩm",
+      "nameHelp": "10–120 ký tự. Người mua thấy đúng như bạn viết.",
+      "description": "Mô tả",
+      "descriptionHelp": "20–5.000 ký tự. Văn bản thuần; giữ nguyên xuống dòng."
+    },
+    "attributes": {
+      "title": "Thuộc tính",
+      "requiredNote": "Các trường có dấu * là bắt buộc.",
+      "chooseFirst": "Chọn danh mục để xem các thuộc tính.",
+      "none": "Danh mục này không có thuộc tính cần điền.",
+      "textHelp": "Tối đa 100 ký tự.",
+      "multipleHelp": "Chọn tối đa {max}. Đã chọn {count} trên {max}.",
+      "customHelp": "Chọn trong danh sách hoặc tự nhập.",
+      "loadFailed": "Không tải được thuộc tính của danh mục này.",
+      "noMatches": "Không có kết quả",
+      "useText": "Dùng \"{text}\"",
+      "remove": "Bỏ {value}"
+    },
+    "price": {
+      "title": "Giá và tồn kho",
+      "price": "Giá",
+      "priceHelp": "{min} – {max}",
+      "stock": "Tồn kho",
+      "stockHelp": "0–999.999. 0 hiển thị là hết hàng.",
+      "optionName": "Tên phân loại",
+      "optionPlaceholder": "Ví dụ: Màu sắc",
+      "removeOption": "Xóa phân loại",
+      "addValue": "Thêm giá trị",
+      "removeValue": "Xóa giá trị",
+      "valuesHelp": "Tối đa 20 giá trị.",
+      "addOption": "Thêm phân loại",
+      "optionsHelp": "Tối đa 2 phân loại, ví dụ màu sắc và kích cỡ.",
+      "count": "{n} phân loại hàng · tối đa 50",
+      "tooMany": "{sizes} = {n} tổ hợp. Một sản phẩm có tối đa 50 phân loại hàng. Hãy bớt một số giá trị.",
+      "matrix": {
+        "setForAll": "Áp dụng cho tất cả",
+        "apply": "Áp dụng",
+        "price": "Giá (₫)",
+        "stock": "Tồn kho",
+        "priceCell": "Giá {combination}",
+        "stockCell": "Tồn kho {combination}"
+      }
+    },
+    "footer": {
+      "note": "Sản phẩm được đăng bán ngay khi bạn đăng.",
+      "cancel": "Hủy",
+      "publish": "Đăng sản phẩm",
+      "setupFirst": "Hãy hoàn tất thiết lập gian hàng trước."
+    },
+    "picker": {
+      "title": "Chọn danh mục",
+      "level": "Cấp {n}",
+      "selected": "Đã chọn: {path}",
+      "chooseLeaf": "Hãy chọn đến cấp cuối cùng.",
+      "cancel": "Hủy",
+      "use": "Dùng danh mục này",
+      "loadFailed": "Không tải được danh mục.",
+      "retry": "Thử lại"
+    },
+    "changeCategory": {
+      "title": "Đổi danh mục?",
+      "body": "Các thuộc tính bạn đã điền cho \"{name}\" sẽ bị xóa. Tên, mô tả, giá và tồn kho được giữ nguyên.",
+      "keep": "Giữ danh mục",
+      "change": "Đổi danh mục"
+    },
+    "leave": {
+      "title": "Rời trang này?",
+      "body": "Những gì bạn đã nhập sẽ mất. Chưa có gì được lưu.",
+      "stay": "Ở lại",
+      "leave": "Rời trang"
+    },
+    "notReady": {
+      "title": "Hoàn tất thiết lập gian hàng để đăng sản phẩm",
+      "pickupAddress": "Địa chỉ lấy hàng",
+      "payout": "Thông tin nhận thanh toán",
+      "missing": "Còn thiếu: {parts}",
+      "link": "Đến trang lấy hàng và thanh toán"
+    },
+    "errors": {
+      "summary": "Sửa {n} lỗi để đăng sản phẩm",
+      "failed": "Không đăng được sản phẩm. Hãy thử lại.",
+      "support": "Nếu lỗi vẫn xảy ra, hãy liên hệ hỗ trợ với mã {code}.",
+      "categoryRequired": "Chọn danh mục.",
+      "titleRequired": "Nhập tên sản phẩm.",
+      "descriptionRequired": "Nhập mô tả sản phẩm.",
+      "tooShort": "Nhập ít nhất {min} ký tự.",
+      "tooLong": "Dùng tối đa {max} ký tự.",
+      "attributeRequired": "Thuộc tính này là bắt buộc.",
+      "tooManyValues": "Chọn tối đa {max}.",
+      "optionNameRequired": "Nhập tên phân loại.",
+      "optionValuesRequired": "Thêm ít nhất một giá trị.",
+      "duplicateValue": "Giá trị này đã được dùng.",
+      "tooManyVariants": "Một sản phẩm có tối đa {max} phân loại hàng.",
+      "priceRange": "Nhập giá từ {min} đến {max}.",
+      "stockRange": "Nhập số nguyên từ 0 đến {max}.",
+      "invalid": "Giá trị này không hợp lệ."
+    },
+    "published": {
+      "title": "Đã đăng sản phẩm",
+      "summary": "{variants} · {stock} trong kho",
+      "variants": "không có phân loại | 1 phân loại | {n} phân loại",
+      "back": "Về trang tổng quan",
+      "another": "Tạo sản phẩm khác"
+    }
+  }
+}
