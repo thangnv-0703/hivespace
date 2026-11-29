@@ -1,3 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  <!-- Pure domain: no framework or vendor references (dev-standards §8.1; enforced by Catalog.ArchitectureTests). -->
+  <!-- Pure domain: no framework or vendor references (dev-standards §8.1; enforced by Catalog.ArchitectureTests).
+       Money is a pure value type from libs (ADR-0028). -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\libs\dotnet\HiveSpace.BuildingBlocks.Money\HiveSpace.BuildingBlocks.Money.csproj" />
+  </ItemGroup>
 </Project>

@@ -36,7 +36,7 @@
       - a handler that throws leaves neither the inbox row nor its state change;
       - an event type with no handler writes only the inbox row.
       Also, the AppHost starts with the new subscription.
-- [ ] T5 — Catalog schema:
+- [x] T5 — Catalog schema:
       - Domain entities `ShopSnapshot`, `Product`, `ProductOption`, `Variant` (with `Money` `Price`) and `ProductAttributeValue`.
       - `CatalogDbContext` mapping.
       - Migration `Products` (five tables, checks, indexes, restrict FKs to the tree) with its down step.
