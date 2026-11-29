@@ -133,7 +133,7 @@ public sealed class ShopRegistrationFlowTests(StackFixture stack)
     {
         private readonly Dictionary<string, Dictionary<string, string>> _jars = new(StringComparer.OrdinalIgnoreCase);
 
-        public async Task<HttpResponseMessage> SendAsync(string host, HttpMethod method, string path, object? body = null, bool csrf = true)
+        public async Task<HttpResponseMessage> SendAsync(string host, HttpMethod method, string path, object? body = null, bool csrf = true, Dictionary<string, string>? headers = null)
         {
             using var request = new HttpRequestMessage(method, new Uri(gateway.BaseAddress!, path)) { Content = body is null ? null : JsonContent.Create(body) };
             request.Headers.Host = host;
@@ -143,6 +143,11 @@ public sealed class ShopRegistrationFlowTests(StackFixture stack)
             }
 
             request.Headers.Add("Accept-Language", "en");
+            foreach (var (name, value) in headers ?? [])
+            {
+                request.Headers.Add(name, value);
+            }
+
             if (_jars.TryGetValue(host, out var jar) && jar.Count > 0)
             {
                 request.Headers.Add("Cookie", string.Join("; ", jar.Select(c => $"{c.Key}={c.Value}")));

@@ -3,28 +3,50 @@ package app
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"log/slog"
 
 	"hivespace.dev/services/inventory/internal/domain"
 )
 
-// Inbox records processed events; Record returns false when the event was already handled (NFR-REL-005).
-type Inbox interface {
-	Record(ctx context.Context, eventID, consumer string) (bool, error)
+// Store is the persistence port. Each method is one transaction that also records the inbox row, so an event's effect
+// and its "processed" mark commit together (NFR-REL-005, ADR-0002); false means the event id was already processed.
+type Store interface {
+	// RecordEvent records an event that has no effect here (inbox row only).
+	RecordEvent(ctx context.Context, eventID, consumer string) (bool, error)
+	// CreateStock records the event and, only if it was new, inserts the variant's stock unless a row already exists.
+	CreateStock(ctx context.Context, eventID, consumer string, stock domain.Stock) (bool, error)
 }
 
 // Consumer is this service's inbox consumer name.
 const Consumer = "inventory"
 
+// VariantCreatedEvent is Catalog's event for a new variant with its initial stock (contracts/events/VariantCreated/v1).
+const VariantCreatedEvent = "VariantCreated"
+
+// Event is one delivered envelope as the app layer needs it.
+type Event struct {
+	ID   string
+	Type string
+	Data []byte
+}
+
+// variantCreated is the part of VariantCreated/v1 Inventory uses.
+type variantCreated struct {
+	VariantID string `json:"variantId"`
+	OnHand    int64  `json:"onHand"`
+}
+
 // Service is the application layer.
 type Service struct {
-	inbox Inbox
+	store Store
 }
 
 // New builds the application layer.
-func New(inbox Inbox) *Service { return &Service{inbox: inbox} }
+func New(store Store) *Service { return &Service{store: store} }
 
-// GetAvailability is a stub in the skeleton (STUB: FEAT-015 reads real stock).
+// GetAvailability is a stub (STUB: FEAT-015 reads real stock).
 func (s *Service) GetAvailability(_ context.Context, variantIDs []string) ([]domain.VariantAvailability, string) {
 	items := make([]domain.VariantAvailability, 0, len(variantIDs))
 	for _, id := range variantIDs {
@@ -34,13 +56,33 @@ func (s *Service) GetAvailability(_ context.Context, variantIDs []string) ([]dom
 }
 
 // HandleEvent processes one event once. It returns true if the event was new.
-func (s *Service) HandleEvent(ctx context.Context, eventID, eventType string) (bool, error) {
-	isNew, err := s.inbox.Record(ctx, eventID, Consumer)
+func (s *Service) HandleEvent(ctx context.Context, e Event) (bool, error) {
+	var (
+		isNew bool
+		err   error
+	)
+	switch e.Type {
+	case VariantCreatedEvent:
+		isNew, err = s.createStock(ctx, e)
+	default:
+		isNew, err = s.store.RecordEvent(ctx, e.ID, Consumer)
+	}
 	if err != nil || !isNew {
 		return false, err
 	}
-	// Skeleton: Ping has no side effect beyond the inbox row. Real handlers (VariantCreated, OrderPlaced…)
-	// run in the same transaction as the inbox insert once they exist.
-	slog.InfoContext(ctx, "event processed", "eventId", eventID, "eventType", eventType)
+	slog.InfoContext(ctx, "event processed", "eventId", e.ID, "eventType", e.Type)
 	return true, nil
+}
+
+// createStock gives a new variant its stock row (FR-INV-001, BR-012-10, D-9).
+func (s *Service) createStock(ctx context.Context, e Event) (bool, error) {
+	var payload variantCreated
+	if err := json.Unmarshal(e.Data, &payload); err != nil {
+		return false, fmt.Errorf("decode %s %s: %w", e.Type, e.ID, err)
+	}
+	stock, err := domain.NewStock(payload.VariantID, payload.OnHand)
+	if err != nil {
+		return false, fmt.Errorf("%s %s: %w", e.Type, e.ID, err)
+	}
+	return s.store.CreateStock(ctx, e.ID, Consumer, stock)
 }

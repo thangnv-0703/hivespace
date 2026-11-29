@@ -11,7 +11,7 @@ import (
 // Handler returns the eventbus handler for Inventory's subscription.
 func Handler(svc *app.Service) eventbus.Handler {
 	return func(ctx context.Context, e eventbus.Envelope) error {
-		_, err := svc.HandleEvent(ctx, e.EventID, e.EventType)
+		_, err := svc.HandleEvent(ctx, app.Event{ID: e.EventID, Type: e.EventType, Data: e.Data})
 		return err
 	}
 }

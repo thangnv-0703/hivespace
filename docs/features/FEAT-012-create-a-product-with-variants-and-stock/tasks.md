@@ -85,7 +85,7 @@
       - FEAT-014's AC-014-2.5, 2.7 and 2.8 pass end-to-end with a real product in the leaf.
 - [x] T10 — Gateway: route `catalog-seller` (`/v1/seller/{**rest}`, default `authenticated` policy) (design §5.10).
       Done when: the gateway's `RoutingTests` pass a new case where an anonymous `POST /v1/seller/products` gets `401` and an authenticated one reaches the catalog cluster with the bearer token relayed.
-- [ ] T11 — Inventory stock:
+- [x] T11 — Inventory stock:
       - Migration `0002_stock` (up/down).
       - `domain.Stock` (`NewStock`, `Available`).
       - `app.HandleEvent` taking `{ID, Type, Data}`, with `VariantCreated` handling.
