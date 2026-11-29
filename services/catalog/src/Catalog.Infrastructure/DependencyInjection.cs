@@ -1,6 +1,7 @@
 using Catalog.Application.Abstractions;
 using Catalog.Application.Features.Categories;
 using Catalog.Application.Features.Ping;
+using Catalog.Application.Features.Products;
 using Catalog.Application.Features.Shops;
 using Catalog.Infrastructure.CategorySource;
 using Catalog.Infrastructure.GrpcClients;
@@ -37,7 +38,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IInventoryClient, InventoryClient>();
         builder.Services.AddScoped<ICategoryTreeSourceReader, JsonCategoryTreeSourceReader>();
         builder.Services.AddScoped<ICategoryTreeStore, EfCategoryTreeStore>();
-        builder.Services.AddScoped<ICategoryUsage, EmptyCategoryUsage>();
+        builder.Services.AddScoped<ICategoryUsage, EfCategoryUsage>();
         builder.Services.AddScoped<LoadCategoryTreeHandler>();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ListCategoriesHandler>();
@@ -46,6 +47,9 @@ public static class DependencyInjection
         builder.Services.AddScoped<IShopSnapshotStore, EfShopSnapshotStore>();
         builder.Services.AddScoped<ApplyShopEventHandler>();
         builder.Services.AddScoped<IInboxHandler, ShopEventsInboxHandler>();
+        builder.Services.AddScoped<IProductStore, EfProductStore>();
+        builder.Services.AddScoped<ICatalogUnitOfWork, EfCatalogUnitOfWork>();
+        builder.Services.AddScoped<CreateProductHandler>();
         return builder;
     }
 }

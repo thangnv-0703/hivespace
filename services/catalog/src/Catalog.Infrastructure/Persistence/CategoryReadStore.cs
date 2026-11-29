@@ -17,6 +17,9 @@ internal sealed class CategoryReadStore(CatalogDbContext db) : ICategoryReadStor
             .ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    public Task<Category?> FindAsync(int id, CancellationToken cancellationToken) =>
+        db.Categories.AsNoTracking().SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
+
     public async Task<CategoryDetailData?> GetDetailAsync(int id, CancellationToken cancellationToken)
     {
         var category = await db.Categories.AsNoTracking().SingleOrDefaultAsync(c => c.Id == id, cancellationToken).ConfigureAwait(false);

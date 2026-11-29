@@ -89,6 +89,8 @@ public sealed class GetCategoryHandlerTests
     {
         public Task<IReadOnlyList<Category>?> ListChildrenAsync(int? parentId, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<Category>?>(null);
 
+        public Task<Category?> FindAsync(int id, CancellationToken cancellationToken) => Task.FromResult(data?.Category);
+
         public Task<CategoryDetailData?> GetDetailAsync(int id, CancellationToken cancellationToken) => Task.FromResult(data);
 
         public Task<IReadOnlyList<AttributeData>> GetEffectiveAttributesAsync(int categoryId, CancellationToken cancellationToken) =>

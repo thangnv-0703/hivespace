@@ -15,6 +15,6 @@ public static class ResultExtensions
             ? result.Value!
             : throw new ApiException(
                 result.Failure!.Code,
-                result.Failure.Violations?.Select(v => new FieldError(v.Field, v.Code)).ToList());
+                result.Failure.Violations?.Select(v => new FieldError(v.Field, v.Code, Args: v.Args)).ToList());
     }
 }

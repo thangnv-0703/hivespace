@@ -36,7 +36,7 @@ public sealed class CategoryLoadTests(PostgresFixture postgres) : IClassFixture<
                 store = wrapStore(store);
             }
 
-            var handler = new LoadCategoryTreeHandler(new JsonCategoryTreeSourceReader(), store, new EmptyCategoryUsage(), new TestOutbox(Db), TimeProvider.System);
+            var handler = new LoadCategoryTreeHandler(new JsonCategoryTreeSourceReader(), store, new EfCategoryUsage(Db), new TestOutbox(Db), TimeProvider.System);
             return handler.HandleAsync(sourcePath, Ct);
         }
 
@@ -174,7 +174,7 @@ public sealed class CategoryLoadTests(PostgresFixture postgres) : IClassFixture<
         var (_, rig) = await NewRigAsync();
         await using var _r = rig;
 
-        var report = await new LoadCategoryTreeHandler(new JsonCategoryTreeSourceReader(), new EfCategoryTreeStore(rig.Db), new EmptyCategoryUsage(), new TestOutbox(rig.Db), TimeProvider.System)
+        var report = await new LoadCategoryTreeHandler(new JsonCategoryTreeSourceReader(), new EfCategoryTreeStore(rig.Db), new EfCategoryUsage(rig.Db), new TestOutbox(rig.Db), TimeProvider.System)
             .HandleAsync(Path.Combine(AppContext.BaseDirectory, "no-such-directory"), Ct);
 
         Assert.Equal("file.unreadable", Assert.Single(report.Problems).Code);

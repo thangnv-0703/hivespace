@@ -72,7 +72,7 @@
       - contract scenarios for `401` (no token, expired, wrong key) and `403` (no Seller role) pass (TAC-012-2 auth part, AC-012-1.6);
       - the category scenarios still pass anonymously;
       - on the AppHost, a seller-centre session's relayed token is accepted by Catalog.
-- [ ] T9 — Create product:
+- [x] T9 — Create product:
       - Ports `IProductStore`, `ICatalogUnitOfWork` and `ICategoryReadStore.FindAsync`, with their EF adapters.
       - `EfCategoryUsage`, which replaces and deletes `EmptyCategoryUsage`.
       - `CreateProductHandler` (the order of checks in §3.1, the shared tree lock, outbox staging of `ProductChanged` v1 and `VariantCreated` per variant).
