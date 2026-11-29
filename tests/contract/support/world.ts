@@ -22,6 +22,11 @@ export class ContractWorld extends World {
   code?: string
   earlierChallengeId?: string
   earlierCode?: string
+  /** FEAT-012: the product body being built, the seller (user and shop), the request key and the first create's body. */
+  product?: any
+  seller?: { userId: string; shopId: string; roles: string[] }
+  idempotencyKey?: string
+  firstProductBody?: any
 
   async send(method: string, route: string, payload?: unknown, language?: string, bearer?: string | null, spoofedUserId?: string): Promise<void> {
     const headers: Record<string, string> = {}

@@ -14,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddCatalogInfrastructure();
+builder.AddCatalogAuthentication();
 builder.Services.AddHealthChecks().AddDbContextCheck<CatalogDbContext>("catalogdb", tags: ["ready"]);
 
 var app = builder.Build();
@@ -28,7 +29,11 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", defaultValue: true))
     await scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.MigrateAsync();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapCategoryEndpoints();
+app.MapSellerProductEndpoints();
 
 await app.RunAsync();
 return 0;

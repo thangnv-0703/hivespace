@@ -4,4 +4,8 @@
     <ProjectReference Include="..\..\..\..\apphost\HiveSpace.ServiceDefaults\HiveSpace.ServiceDefaults.csproj" />
     <ProjectReference Include="..\..\..\..\libs\dotnet\HiveSpace.BuildingBlocks.Errors\HiveSpace.BuildingBlocks.Errors.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Validates Identity's access token by JWKS (FEAT-012 D-4, ADR-0019). -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+  </ItemGroup>
 </Project>
