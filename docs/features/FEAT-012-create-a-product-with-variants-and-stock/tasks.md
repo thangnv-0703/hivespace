@@ -29,7 +29,7 @@
       - then saving the payout writes one more (both true, `setupComplete` true);
       - re-saving either writes none;
       - every row validates against the updated schema and carries no address or bank property.
-- [ ] T4 — Shared .NET inbox consumer: `IInboxHandler`, `InboxDispatcher<TContext>.ProcessAsync`, `InboxConsumer<TContext>` (`ServiceBusProcessor`, manual complete or abandon, dead-letter on a malformed envelope, `traceparent` continued) and `AddInboxConsumer`. Add the AppHost subscription `catalog-events` → `catalog` (design §5.5; D-5; ADR-0002).
+- [x] T4 — Shared .NET inbox consumer: `IInboxHandler`, `InboxDispatcher<TContext>.ProcessAsync`, `InboxConsumer<TContext>` (`ServiceBusProcessor`, manual complete or abandon, dead-letter on a malformed envelope, `traceparent` continued) and `AddInboxConsumer`. Add the AppHost subscription `catalog-events` → `catalog` (design §5.5; D-5; ADR-0002).
       Done when: `HiveSpace.BuildingBlocks.Messaging` tests (Testcontainers Postgres with a test `DbContext`) show:
       - a new event runs its handler and writes the inbox row in one commit;
       - a duplicate event id runs nothing;

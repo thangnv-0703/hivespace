@@ -34,6 +34,7 @@ internal static class InfrastructureExtensions
         var topic = messaging.AddServiceBusTopic(EventsTopic);
         topic.AddServiceBusSubscription("inventory-events", "inventory");
         topic.AddServiceBusSubscription("notification-events", "notification");
+        topic.AddServiceBusSubscription("catalog-events", "catalog");
 
         var cartDb = builder.AddMongoDB("mongo")
             .WithDataVolume("hivespace-mongo")
