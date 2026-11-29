@@ -31,6 +31,30 @@ public sealed class ProductCreationFlowTests(StackFixture stack)
         Assert.Equal((true, true), await WaitForSnapshotAsync(shopId, s => s is { Address: true, Payout: true }));
     }
 
+    [Fact]
+    public async Task Catalog_accepts_the_token_the_gateway_relays_for_a_seller_centre_session()
+    {
+        // FEAT-012 T8 (D-4): Catalog validates Identity's real token by discovery and JWKS. Only the seller policy is checked
+        // here, so any answer other than 401/403 shows the token was accepted; a session without the Seller role is 403.
+        var (seller, _, _) = await NewSellerAsync();
+        using (var accepted = await seller.SendAsync(SellerHost, HttpMethod.Post, "/v1/seller/products", new { }))
+        {
+            Assert.NotEqual(HttpStatusCode.Unauthorized, accepted.StatusCode);
+            Assert.NotEqual(HttpStatusCode.Forbidden, accepted.StatusCode);
+        }
+
+        // A buyer without a shop: the same relayed token type, no Seller role.
+        var email = $"system-buyer-{Guid.NewGuid():N}@example.com";
+        using var gateway = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false }) { BaseAddress = stack.App.GetEndpoint("gateway") };
+        var buyer = new Browser(gateway);
+        (await buyer.SendAsync(StorefrontHost, HttpMethod.Post, "/v1/users", new { email, displayName = "Buyer", password = "correct-horse-1" })).Dispose();
+        (await buyer.SendAsync(StorefrontHost, HttpMethod.Post, "/v1/users/sign-in", new { email, password = "correct-horse-1" })).Dispose();
+        await buyer.FollowAsync(SellerHost, "/bff/login?returnUrl=/");
+        using var forbidden = await buyer.SendAsync(SellerHost, HttpMethod.Post, "/v1/seller/products", new { });
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+        Assert.Contains("common.forbidden", await forbidden.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+    }
+
     /// <summary>A verified buyer who registered a shop on the seller host and holds a refreshed (Seller) session.</summary>
     internal async Task<(Browser Browser, HttpClient Gateway, Guid UserId)> NewSellerAsync()
     {

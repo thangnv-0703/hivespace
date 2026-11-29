@@ -63,7 +63,7 @@
       - TAC-012-5 (duplicate and stale versions ignored; an unrelated type writes only the inbox row);
       - the projected flags match the payload;
       - the running AppHost projects a real shop registration and setup into `shop_snapshots`, checked by SQL.
-- [ ] T8 — Catalog authentication:
+- [x] T8 — Catalog authentication:
       - `JwtBearer` (metadata address, issuer, `role` claim, no inbound mapping), the `seller` policy and `AddApiErrors`.
       - AppHost: `Auth__Issuer`, `Auth__MetadataAddress`, `WaitFor(identity)`.
       - Contract support: a fake issuer (discovery + JWKS from a per-run ES256 key) started for `catalog`, and a step helper that mints tokens with or without `Seller`.
