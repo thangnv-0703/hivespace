@@ -83,7 +83,7 @@
       - `create-product.feature` passes in full (AC-012-1.1–1.3, 1.5–1.10, 1.14, 2.1–2.3, 2.6, 3.1, 3.3–3.7, 4.1–4.3);
       - integration tests pass for AC-012-1.11, 1.12, 1.17, 2.4, 2.5 (outbox side), 4.5 and TAC-012-1 (replay and two concurrent same-key requests), TAC-012-2 (SQL-injection title), TAC-012-3 (outbox rows validated against the schemas; none on a refusal), TAC-012-6 (a create waits for an exclusive tree lock held by a test) and TAC-012-7;
       - FEAT-014's AC-014-2.5, 2.7 and 2.8 pass end-to-end with a real product in the leaf.
-- [ ] T10 — Gateway: route `catalog-seller` (`/v1/seller/{**rest}`, default `authenticated` policy) (design §5.10).
+- [x] T10 — Gateway: route `catalog-seller` (`/v1/seller/{**rest}`, default `authenticated` policy) (design §5.10).
       Done when: the gateway's `RoutingTests` pass a new case where an anonymous `POST /v1/seller/products` gets `401` and an authenticated one reaches the catalog cluster with the bearer token relayed.
 - [ ] T11 — Inventory stock:
       - Migration `0002_stock` (up/down).
