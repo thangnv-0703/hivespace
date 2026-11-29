@@ -27,7 +27,7 @@ public sealed class Shop
 
     public string? Description { get; private set; }
 
-    /// <summary>Starts at 1 with <c>ShopRegistered</c>; raised when the public profile or the readiness flag changes (<c>ShopChanged</c>, FEAT-010 D-6).</summary>
+    /// <summary>Starts at 1 with <c>ShopRegistered</c>; raised when the public profile changes or a readiness part is set for the first time (<c>ShopChanged</c>, FEAT-010 D-6, FEAT-012 D-2).</summary>
     public int ProfileVersion { get; private set; } = 1;
 
     public PickupAddress? PickupAddress { get; private set; }
@@ -67,26 +67,32 @@ public sealed class Shop
         return true;
     }
 
-    /// <summary>Sets the pickup address. Returns true when this made the shop ready (the version is raised for the event).</summary>
+    /// <summary>
+    /// Sets the pickup address. Returns true when this set it for the first time, which flips a readiness part
+    /// (the version is raised for <c>ShopChanged</c>, FEAT-012 D-2).
+    /// </summary>
     public bool SetPickupAddress(PickupAddress address, DateTimeOffset now)
     {
-        var wasComplete = SetupComplete;
+        var wasSet = PickupAddress is not null;
         PickupAddress = address;
-        return Touch(wasComplete, now);
+        return Touch(wasSet, now);
     }
 
-    /// <summary>Sets the payout details. Returns true when this made the shop ready (the version is raised for the event).</summary>
+    /// <summary>
+    /// Sets the payout details. Returns true when this set them for the first time, which flips a readiness part
+    /// (the version is raised for <c>ShopChanged</c>, FEAT-012 D-2).
+    /// </summary>
     public bool SetPayout(PayoutDetails payout, DateTimeOffset now)
     {
-        var wasComplete = SetupComplete;
+        var wasSet = Payout is not null;
         Payout = payout;
-        return Touch(wasComplete, now);
+        return Touch(wasSet, now);
     }
 
-    private bool Touch(bool wasComplete, DateTimeOffset now)
+    private bool Touch(bool partWasSet, DateTimeOffset now)
     {
         UpdatedAt = now;
-        if (wasComplete || !SetupComplete)
+        if (partWasSet)
         {
             return false;
         }

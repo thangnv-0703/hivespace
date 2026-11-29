@@ -14,7 +14,7 @@ public sealed record SetPayoutCommand(Guid UserId, string? BankName, string? Acc
 }
 
 /// <summary>
-/// FR-SHOP-007: encrypts and saves the payout bank details; queues <c>ShopChanged</c> only when it makes the shop ready to sell (D-6).
+/// FR-SHOP-007: encrypts and saves the payout bank details; queues <c>ShopChanged</c> only when the payout is set for the first time (FEAT-012 D-2).
 /// No payout, transfer or verification is started.
 /// </summary>
 public sealed class SetPayoutHandler(IShopStore shops, IUserRepository users, IBankAccountProtector protector, IEventOutbox outbox, TimeProvider clock)

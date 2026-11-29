@@ -19,7 +19,7 @@
       - `ApiErrorResponder` uses it.
       (design §5.7; D-7)
       Done when: `HiveSpace.BuildingBlocks.Errors.Tests` pass for a message with `{max}` in vi (`100.000.000`) and en (`100,000,000`), a code without args unchanged, and `Args` absent from the serialized JSON.
-- [ ] T3 — Identity `ShopChanged` per part:
+- [x] T3 — Identity `ShopChanged` per part:
       - `Shop.SetPickupAddress` / `SetPayout` report a flip of either flag and bump `ProfileVersion`.
       - The payload gains `pickupAddressSet` / `payoutSet`.
       - FEAT-010's event tests are updated to the new send rule.

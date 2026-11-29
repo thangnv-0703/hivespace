@@ -202,8 +202,9 @@ public sealed class ShopSettingsFlowTests(PostgresFixture postgres) : IClassFixt
     // ---- AC-9 ----
 
     [Fact]
-    public async Task Ac9_events_follow_profile_changes_and_the_readiness_flip_and_match_the_schema()
+    public async Task Ac9_events_follow_profile_changes_and_each_readiness_part_and_match_the_schema()
     {
+        // FEAT-012 D-2 changes FEAT-010 AC-9's send rule: each save that sets a readiness part for the first time writes one row.
         var (userId, shopId, rig) = await SellerAsync();
         await using var _ = rig;
         var name = $"Tiệm Mới {Guid.NewGuid():N}";
@@ -213,26 +214,41 @@ public sealed class ShopSettingsFlowTests(PostgresFixture postgres) : IClassFixt
         Assert.Single(await OutboxAsync(shopId));
 
         await rig.SetPickupAddress.HandleAsync(Address(userId), Ct);
-        Assert.Single(await OutboxAsync(shopId));
+        var afterAddress = await OutboxAsync(shopId);
+        Assert.Equal(2, afterAddress.Count);
+        var addressData = afterAddress[^1].Envelope.Data;
+        Assert.Equal(
+            (true, false, false),
+            (addressData.GetProperty("pickupAddressSet").GetBoolean(), addressData.GetProperty("payoutSet").GetBoolean(), addressData.GetProperty("setupComplete").GetBoolean()));
+
         await rig.SetPayout.HandleAsync(Payout(userId), Ct);
+        var afterPayout = await OutboxAsync(shopId);
+        Assert.Equal(3, afterPayout.Count);
+        var payoutData = afterPayout[^1].Envelope.Data;
+        Assert.Equal(
+            (true, true, true),
+            (payoutData.GetProperty("pickupAddressSet").GetBoolean(), payoutData.GetProperty("payoutSet").GetBoolean(), payoutData.GetProperty("setupComplete").GetBoolean()));
+
         await rig.SetPayout.HandleAsync(Payout(userId, "111222333444"), Ct);
         await rig.SetPickupAddress.HandleAsync(Address(userId, "0987654321"), Ct);
 
         var rows = await OutboxAsync(shopId);
-        Assert.Equal(2, rows.Count);
-        var versions = rows.Select(r => r.Envelope.Data.GetProperty("version").GetInt32()).ToArray();
-        Assert.Equal([2, 3], versions);
-        Assert.Equal([false, true], rows.Select(r => r.Envelope.Data.GetProperty("setupComplete").GetBoolean()).ToArray());
+        Assert.Equal(3, rows.Count);
+        Assert.Equal([2, 3, 4], rows.Select(r => r.Envelope.Data.GetProperty("version").GetInt32()).ToArray());
 
         var schema = JsonSchema.FromText(await File.ReadAllTextAsync(SchemaPath(), Ct));
+        string[] allowed = ["shopId", "ownerUserId", "name", "description", "sellerType", "pickupAddressSet", "payoutSet", "setupComplete", "version", "changedAt"];
         foreach (var row in rows)
         {
             Assert.True(schema.Evaluate(row.Envelope.Data).IsValid, "ShopChanged data does not match its schema");
+            // Only the flags travel, never the address, phone or bank values (FR-SHOP-009).
+            Assert.All(row.Envelope.Data.EnumerateObject(), p => Assert.Contains(p.Name, allowed));
             var raw = row.Envelope.Data.GetRawText();
-            Assert.DoesNotContain("pickup", raw, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("phone", raw, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Lê Lợi", raw, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("912345678", raw, StringComparison.Ordinal);
             Assert.DoesNotContain("bank", raw, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("account", raw, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Vietcombank", raw, StringComparison.OrdinalIgnoreCase);
         }
     }
 

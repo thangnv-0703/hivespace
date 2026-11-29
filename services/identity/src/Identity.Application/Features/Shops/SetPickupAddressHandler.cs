@@ -15,7 +15,7 @@ public sealed record SetPickupAddressCommand(
     string? Street,
     IReadOnlyList<string> InvalidKeys);
 
-/// <summary>FR-SHOP-006: saves the pickup address; queues <c>ShopChanged</c> only when it makes the shop ready to sell (D-6).</summary>
+/// <summary>FR-SHOP-006: saves the pickup address; queues <c>ShopChanged</c> only when the address is set for the first time (FEAT-012 D-2).</summary>
 public sealed class SetPickupAddressHandler(IShopStore shops, IUserRepository users, IEventOutbox outbox, TimeProvider clock)
 {
     public Task<Result<MyShopView>> HandleAsync(SetPickupAddressCommand command, CancellationToken cancellationToken) =>
