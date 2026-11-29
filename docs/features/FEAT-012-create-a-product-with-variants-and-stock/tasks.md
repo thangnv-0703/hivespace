@@ -106,7 +106,7 @@
       Done when:
       - `pnpm turbo run lint typecheck test build` passes in `web/`, including Vitest specs for each listed AC and Sheriff boundaries;
       - on the local stack, a seller with a ready shop creates a product through `http://seller.localhost:5080/products/new` and sees the confirmation, and a seller without payout sees the panel naming it.
-- [ ] T13 — Verify:
+- [x] T13 — Verify:
       - Every AC-012-* and TAC-012-1..9 in design §6 maps to a passing test or a recorded demonstration.
       - All of these are green: `dotnet build HiveSpace.slnx && dotnet test --solution HiveSpace.slnx`, the Go command in AGENTS.md, `tests/contract`, `tests/system` and the web pipeline.
       - RTM Test ref cells are left to acceptance verification.
