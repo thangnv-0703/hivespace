@@ -162,6 +162,80 @@ public sealed class MigrationTests(PostgresFixture postgres) : IClassFixture<Pos
     }
 
     [Fact]
+    public async Task Tac_012_9_Products_applies_down_to_SharedAttributeLists_and_up_again()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using (var admin = postgres.CreateContext())
+        {
+            await admin.Database.ExecuteSqlRawAsync("CREATE DATABASE migration_products", ct);
+        }
+
+        var connection = new NpgsqlConnectionStringBuilder(postgres.ConnectionString) { Database = "migration_products" }.ConnectionString;
+        await using var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>().UseNpgsql(connection).Options);
+        var migrator = db.GetService<IMigrator>();
+        string[] productTables = ["product_attribute_values", "product_options", "products", "shop_snapshots", "variants"];
+        async Task<List<string>> TablesAsync() => await db.Database.SqlQueryRaw<string>(
+            "SELECT table_name AS \"Value\" FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1").ToListAsync(ct);
+
+        await migrator.MigrateAsync(cancellationToken: ct);
+        var up = await TablesAsync();
+        Assert.All(productTables, t => Assert.Contains(t, up));
+
+        await migrator.MigrateAsync("20261127004318_SharedAttributeLists", ct);
+        var down = await TablesAsync();
+        Assert.All(productTables, t => Assert.DoesNotContain(t, down));
+        Assert.Contains("categories", down);
+
+        await migrator.MigrateAsync(cancellationToken: ct);
+        var upAgain = await TablesAsync();
+        Assert.All(productTables, t => Assert.Contains(t, upAgain));
+    }
+
+    [Fact]
+    public async Task Tac_012_9_product_checks_and_tree_foreign_keys_hold()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = postgres.CreateContext();
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            INSERT INTO categories ("Id","ParentId","Position","IsLeaf","NameVi","NameEn") VALUES (9201, NULL, 0, true, 'Lá', 'Leaf');
+            INSERT INTO attributes ("Id","NameVi","NameEn","Kind","AllowsMultiple","MaxValues","AllowsCustomValue") VALUES (9202, 'Hãng', 'Brand', 'list', false, 1, true);
+            INSERT INTO attribute_values ("Id","AttributeId","Position","NameVi","NameEn") VALUES (9203, 9202, 0, 'Samsung', 'Samsung');
+            INSERT INTO products ("Id","ShopId","CategoryId","Title","Description","Status","Version","IdempotencyKey","CreatedAt","UpdatedAt")
+              VALUES ('0190a000-0000-7000-8000-000000009204', '0190a000-0000-7000-8000-000000009299', 9201, 'Tên sản phẩm', 'Mô tả sản phẩm đủ dài', 'active', 1, gen_random_uuid(), now(), now());
+            INSERT INTO product_attribute_values ("ProductId","AttributeId","Position","ValueId","Text") VALUES ('0190a000-0000-7000-8000-000000009204', 9202, 0, 9203, NULL);
+            """,
+            ct);
+
+        async Task<string?> ViolatedAsync(string sql)
+        {
+            var ex = await Assert.ThrowsAsync<PostgresException>(() => db.Database.ExecuteSqlRawAsync(sql, ct));
+            return ex.ConstraintName;
+        }
+
+        Assert.Equal("CK_product_attribute_values_OneOf", await ViolatedAsync(
+            """INSERT INTO product_attribute_values ("ProductId","AttributeId","Position","ValueId","Text") VALUES ('0190a000-0000-7000-8000-000000009204', 9202, 1, 9203, 'both')"""));
+        Assert.Equal("CK_product_attribute_values_OneOf", await ViolatedAsync(
+            """INSERT INTO product_attribute_values ("ProductId","AttributeId","Position","ValueId","Text") VALUES ('0190a000-0000-7000-8000-000000009204', 9202, 2, NULL, NULL)"""));
+        Assert.Equal("CK_variants_PriceAmount", await ViolatedAsync(
+            """INSERT INTO variants ("Id","ProductId","Position","PriceAmount","PriceCurrency") VALUES (gen_random_uuid(), '0190a000-0000-7000-8000-000000009204', 0, 0, 'VND')"""));
+        Assert.Equal("CK_products_Status", await ViolatedAsync(
+            """UPDATE products SET "Status" = 'draft' WHERE "Id" = '0190a000-0000-7000-8000-000000009204'"""));
+        // Restrict: the tree cannot lose a value, attribute or category a product uses (BR-014-7).
+        Assert.Equal("FK_product_attribute_values_attribute_values_ValueId", await ViolatedAsync(
+            """DELETE FROM attribute_values WHERE "Id" = 9203"""));
+        Assert.Equal("FK_products_categories_CategoryId", await ViolatedAsync(
+            """DELETE FROM categories WHERE "Id" = 9201"""));
+
+        // A variant without options stores an empty array by default.
+        await db.Database.ExecuteSqlRawAsync(
+            """INSERT INTO variants ("Id","ProductId","Position","PriceAmount","PriceCurrency") VALUES (gen_random_uuid(), '0190a000-0000-7000-8000-000000009204', 0, 150000, 'VND')""",
+            ct);
+        Assert.Equal(0L, await db.Database.SqlQueryRaw<long>(
+            """SELECT coalesce(cardinality("OptionValues"), 0)::bigint AS "Value" FROM variants WHERE "ProductId" = '0190a000-0000-7000-8000-000000009204'""").SingleAsync(ct));
+    }
+
+    [Fact]
     public async Task Outbox_row_is_stored_with_its_envelope()
     {
         var envelope = EventEnvelope.Create("Ping", 1, "catalog", "test-correlation", new { message = "hi" });

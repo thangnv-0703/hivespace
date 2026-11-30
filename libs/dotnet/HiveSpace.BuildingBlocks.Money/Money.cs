@@ -13,6 +13,19 @@ public static class Currencies
         [Vnd.Code] = Vnd,
     };
 
+    /// <summary>The enabled currency with this code; false for an unknown or disabled one.</summary>
+    public static bool TryGetEnabled(string? code, out Currency currency)
+    {
+        if (code is not null && Table.TryGetValue(code, out var found) && found.Enabled)
+        {
+            currency = found;
+            return true;
+        }
+
+        currency = null!;
+        return false;
+    }
+
     public static Currency Get(string code) =>
         Table.TryGetValue(code, out var currency) && currency.Enabled
             ? currency

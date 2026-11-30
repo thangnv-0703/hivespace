@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetCategoryData, GetCategoryErrors, GetCategoryResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, PublishPingData, PublishPingErrors, PublishPingResponses } from './types.gen';
+import type { CreateProductData, CreateProductErrors, CreateProductResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, PublishPingData, PublishPingErrors, PublishPingResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -31,6 +31,21 @@ export const listCategories = <ThrowOnError extends boolean = false>(options?: O
  * Public read. Ids are the source integer keys. A non-leaf returns no attributes.
  */
 export const getCategory = <ThrowOnError extends boolean = false>(options: Options<GetCategoryData, ThrowOnError>): RequestResult<GetCategoryResponses, GetCategoryErrors, ThrowOnError> => (options.client ?? client).get<GetCategoryResponses, GetCategoryErrors, ThrowOnError>({ url: '/v1/categories/{id}', ...options });
+
+/**
+ * Create a product in the caller's shop with its options, variants and category attribute values (FR-CAT-001, FR-CAT-002).
+ *
+ * Seller role required (FR-ROLE-003). The shop is always the one the token's `sub` owns (FR-ROLE-004); the body has no shop field. The product is Active at once (no drafts). The shop must have a pickup address and payout details (FR-SHOP-011). Every invalid value is reported in one response, one `details` entry per field (FR-CAT-005). `Idempotency-Key` is required: a repeat with the same key in the same shop returns the first result (`201` and the same body), even if the body changed, and creates nothing. Each variant's initial stock reaches Inventory by event within seconds (FR-INV-001).
+ */
+export const createProduct = <ThrowOnError extends boolean = false>(options: Options<CreateProductData, ThrowOnError>): RequestResult<CreateProductResponses, CreateProductErrors, ThrowOnError> => (options.client ?? client).post<CreateProductResponses, CreateProductErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/seller/products',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Publish a Ping event through the outbox (skeleton event path).

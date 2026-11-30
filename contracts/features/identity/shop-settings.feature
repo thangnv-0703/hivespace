@@ -86,7 +86,7 @@ Feature: Shop settings: profile, pickup address and payout
     And the setup shows the pickup address done and the payout not done
     When the user reads the shop
     Then the pickup address has phone "+84912345678" and street "12 Lê Lợi"
-    And exactly 0 ShopChanged events were queued
+    And exactly 1 ShopChanged event was queued
 
   @operation:setMyShopPickupAddress @FR-SHOP-008
   Scenario: Every invalid address field is reported and nothing is saved
@@ -161,7 +161,7 @@ Feature: Shop settings: profile, pickup address and payout
     And the user saves the payout with bank "Vietcombank", account number "0071001234567" and holder "NGUYEN VAN AN"
     Then the response status is 200
     And the setup shows the pickup address done and the payout done
-    And exactly 1 ShopChanged event was queued
+    And exactly 2 ShopChanged events were queued
 
   @operation:updateMyShopProfile @FR-LOC-004
   Scenario: Errors come back in the request language

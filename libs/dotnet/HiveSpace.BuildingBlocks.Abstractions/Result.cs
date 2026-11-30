@@ -1,7 +1,10 @@
 namespace HiveSpace.BuildingBlocks.Abstractions;
 
-/// <summary>One unmet rule: the offending field and its stable error code (contracts/errors).</summary>
-public sealed record Violation(string Field, string Code);
+/// <summary>
+/// One unmet rule: the offending field, its stable error code (contracts/errors) and, optionally, the numbers its message
+/// names, such as <c>{max}</c> (FEAT-012 D-7).
+/// </summary>
+public sealed record Violation(string Field, string Code, IReadOnlyDictionary<string, long>? Args = null);
 
 /// <summary>Why a handler refused: a stable error code and, for validation, every unmet rule.</summary>
 public sealed record Failure(string Code, IReadOnlyList<Violation>? Violations = null);

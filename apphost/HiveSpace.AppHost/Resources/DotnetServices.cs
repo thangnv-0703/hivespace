@@ -87,6 +87,12 @@ internal static class DotnetServicesExtensions
             .WaitFor(infra.Messaging);
         identity.WithGoogle(builder, DevSecrets.LoadGoogleClient(builder.AppHostDirectory));
 
+        // Catalog validates Identity's tokens by discovery and JWKS (FEAT-012 D-4): the public issuer, the internal metadata URL.
+        catalog
+            .WithEnvironment("Auth__Issuer", PublicOrigin)
+            .WithEnvironment("Auth__MetadataAddress", ReferenceExpression.Create($"{identity.GetEndpoint("http")}/.well-known/openid-configuration"))
+            .WaitFor(identity);
+
         // Stubs generated from templates/dotnet-service; each grows its database and references in its slice.
         // They have no launchSettings.json, so they need an explicit endpoint: without one Aspire assigns none
         // and every stub falls back to Kestrel's default port 5000 and collides with the others.

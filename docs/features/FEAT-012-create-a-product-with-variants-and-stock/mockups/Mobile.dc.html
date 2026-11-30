@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add product, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1820px; background: #f9fafb; display: flex; flex-direction: column; font-size: 14px">
+  <header style="height: 64px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #ffffff; border-bottom: 1px solid #e4e7ec">
+    <button type="button" aria-label="Open menu" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <span style="font: 700 18px 'Outfit',sans-serif">HiveSpace <span style="font-size: 12px; font-weight: 500; color: #667085">Seller</span></span>
+    <span style="width: 44px"></span>
+  </header>
+  <main style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <nav aria-label="Breadcrumb" style="color: #667085; font-size: 12px">Products <span aria-hidden="true">›</span> <span aria-current="page" style="color: #101828">Add product</span></nav>
+      <h1 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 600">Add product</h1>
+    </div>
+    <section aria-labelledby="m-cat" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="m-cat" style="margin: 0; font-size: 18px; font-weight: 600">Category</h2>
+      <p style="margin: 0">Thời trang nữ › Áo › <strong style="font-weight: 600">Áo thun</strong></p>
+      <button type="button" style="height: 44px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif">Change</button>
+    </section>
+    <section aria-labelledby="m-basic" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 id="m-basic" style="margin: 0; font-size: 18px; font-weight: 600">Basic information</h2>
+      <label for="m-title" style="font-weight: 500; color: #344054">Product name <span aria-hidden="true" style="color: #d92d20">*</span></label>
+      <input id="m-title" type="text" value="Áo thun cotton cổ tròn basic" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 16px 'Outfit','Noto Sans',sans-serif">
+      <label for="m-desc" style="font-weight: 500; color: #344054">Description <span aria-hidden="true" style="color: #d92d20">*</span></label>
+      <textarea id="m-desc" rows="4" style="box-sizing: border-box; padding: 10px 14px; border: 1px solid #667085; border-radius: 8px; font: 400 16px/24px 'Outfit','Noto Sans',sans-serif">Áo thun 100% cotton, dày vừa, thấm hút tốt.</textarea>
+    </section>
+    <section aria-labelledby="m-price" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 id="m-price" style="margin: 0; font-size: 18px; font-weight: 600">Price and stock</h2>
+      <p style="margin: 0; color: #667085">Options: Màu (Đỏ, Xanh) · Size (M, L, XL)</p>
+      <div style="border: 1px solid #e4e7ec; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #f2f4f7">
+        <p style="margin: 0; font-weight: 600">Set for all</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <input aria-label="Price for all variants" type="text" placeholder="Price ₫" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 16px 'Outfit',sans-serif">
+          <input aria-label="Stock for all variants" type="text" placeholder="Stock" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 16px 'Outfit',sans-serif">
+        </div>
+        <button type="button" style="height: 44px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif">Apply</button>
+      </div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <div style="border: 1px solid #e4e7ec; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+          <p style="margin: 0; font-weight: 600">{{r.label}}</p>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #344054">Price (₫)</span><input aria-label="{{r.label}} price" type="text" value="149.000" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 16px 'Outfit',sans-serif"></div>
+            <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #344054">Stock</span><input aria-label="{{r.label}} stock" type="text" value="{{r.stock}}" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 16px 'Outfit',sans-serif"></div>
+          </div>
+        </div>
+      </sc-for>
+      <p style="margin: 0; font-size: 12px; color: #667085">6 variants · up to 50</p>
+    </section>
+  </main>
+  <div style="position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: #ffffff; border-top: 1px solid #e4e7ec">
+    <button type="submit" style="height: 44px; border: 0; border-radius: 8px; background: #465fff; color: #ffffff; font: 500 14px 'Outfit','Noto Sans',sans-serif">Publish product</button>
+    <button type="button" style="height: 44px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif">Cancel</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1820}}'>
+class Component extends DCLogic {
+renderVals() {
+const rows = [];
+for (const a of ['Đỏ', 'Xanh']) { for (const b of ['M', 'L', 'XL']) { rows.push({ label: a + ' / ' + b, stock: b === 'XL' ? '8' : '20' }); } }
+return { rows: rows };
+}
+}
+</script>
+</body>
+</html>

@@ -108,6 +108,7 @@ public sealed class GatewayTestHost : IAsyncLifetime
             roles = r.Headers["X-User-Roles"].ToString(),
             cookie = r.Headers.Cookie.ToString(),
             correlationId = r.Headers["X-Correlation-ID"].ToString(),
+            path = r.Path.ToString(),
         })));
 
         var identityUrl = Address(_identity);
@@ -120,10 +121,13 @@ public sealed class GatewayTestHost : IAsyncLifetime
             b.UseSetting("Identity:Clients:Storefront:ClientSecret", "test-secret");
             b.UseSetting("Identity:Clients:Seller:ClientSecret", "test-secret");
             b.UseSetting("Identity:Clients:Seller:BaseUrl", SellerOrigin);
-            foreach (var cluster in new[] { "catalog", "order", "identity" })
+            foreach (var cluster in new[] { "order", "identity" })
             {
                 b.UseSetting($"ReverseProxy:Clusters:{cluster}:Destinations:d1:Address", downstreamUrl);
             }
+
+            // The catalog cluster's requests arrive under /catalog-cluster, so a test can tell which cluster a route reached.
+            b.UseSetting("ReverseProxy:Clusters:catalog:Destinations:d1:Address", downstreamUrl.TrimEnd('/') + "/catalog-cluster/");
 
             b.ConfigureServices(s => s.AddSingleton<IStartupFilter, TestSessionFilter>());
         });

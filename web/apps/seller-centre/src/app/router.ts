@@ -1,4 +1,5 @@
 import { DashboardPage } from '@/features/dashboard'
+import { ProductEditorPage } from '@/features/products'
 import { PickupPayoutPage, ShopProfilePage } from '@/features/settings'
 import { RegisterShopPage } from '@/features/shop'
 import NotFoundPage from '@/shared/pages/NotFoundPage.vue'
@@ -15,6 +16,8 @@ export const router = createRouter({
     { path: '/settings', redirect: '/settings/profile' },
     { path: '/settings/profile', name: 'settings-profile', component: ShopProfilePage },
     { path: '/settings/pickup-payout', name: 'settings-pickup-payout', component: PickupPayoutPage },
+    // SCR-SEL-004 create mode (FEAT-012); the sidebar's "Add new product" already points here.
+    { path: '/products/new', name: 'product-new', component: ProductEditorPage },
     // Outside the sidebar shell, on AuthLayout (ui-design U-1); `onboarding` is read by App.vue.
     { path: '/register-shop', name: 'register-shop', component: RegisterShopPage, meta: { onboarding: true } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundPage },

@@ -1,0 +1,121 @@
+{
+  "products": {
+    "title": "Add product",
+    "crumb": "Products",
+    "category": {
+      "title": "Category",
+      "none": "No category chosen yet.",
+      "choose": "Choose category",
+      "change": "Change",
+      "help": "Pick the most specific category. It decides which attributes you fill in."
+    },
+    "basic": {
+      "title": "Basic information",
+      "name": "Product name",
+      "nameHelp": "10–120 characters. Buyers see it exactly as you write it.",
+      "description": "Description",
+      "descriptionHelp": "20–5,000 characters. Plain text; line breaks are kept."
+    },
+    "attributes": {
+      "title": "Attributes",
+      "requiredNote": "Fields marked * are required.",
+      "chooseFirst": "Choose a category to see its attributes.",
+      "none": "This category has no attributes to fill.",
+      "textHelp": "Up to 100 characters.",
+      "multipleHelp": "Choose up to {max}. {count} of {max} chosen.",
+      "customHelp": "Pick from the list or type your own.",
+      "loadFailed": "We couldn't load this category's attributes.",
+      "noMatches": "No matches",
+      "useText": "Use \"{text}\"",
+      "remove": "Remove {value}",
+      "searchPlaceholder": "Search or choose…",
+      "clear": "Clear {value}"
+    },
+    "price": {
+      "title": "Price and stock",
+      "price": "Price",
+      "priceHelp": "{min} – {max}",
+      "stock": "Stock",
+      "stockHelp": "0–999,999. 0 shows as sold out.",
+      "optionName": "Option name",
+      "optionPlaceholder": "e.g. Colour",
+      "removeOption": "Remove option",
+      "addValue": "Add a value",
+      "removeValue": "Remove value",
+      "valuesHelp": "Up to 20 values.",
+      "addOption": "Add option",
+      "optionsHelp": "Up to 2 options, such as colour and size.",
+      "count": "{n} variants · up to 50",
+      "tooMany": "{sizes} = {n} combinations. A product can have at most 50 variants. Remove some values.",
+      "matrix": {
+        "setForAll": "Set for all",
+        "apply": "Apply",
+        "price": "Price (₫)",
+        "stock": "Stock",
+        "priceCell": "{combination} price",
+        "stockCell": "{combination} stock"
+      }
+    },
+    "footer": {
+      "note": "Your product goes live as soon as you publish it.",
+      "cancel": "Cancel",
+      "publish": "Publish product",
+      "setupFirst": "Finish shop setup first."
+    },
+    "picker": {
+      "title": "Choose a category",
+      "level": "Level {n}",
+      "selected": "Selected: {path}",
+      "chooseLeaf": "Choose down to the last level.",
+      "cancel": "Cancel",
+      "use": "Use this category",
+      "loadFailed": "We couldn't load these categories.",
+      "retry": "Retry"
+    },
+    "changeCategory": {
+      "title": "Change category?",
+      "body": "The attributes you filled for \"{name}\" will be cleared. Name, description, price and stock stay.",
+      "keep": "Keep category",
+      "change": "Change category"
+    },
+    "leave": {
+      "title": "Leave this page?",
+      "body": "What you entered will be lost. Nothing has been saved.",
+      "stay": "Stay",
+      "leave": "Leave"
+    },
+    "notReady": {
+      "title": "Finish shop setup to publish products",
+      "pickupAddress": "Pickup address",
+      "payout": "Payout details",
+      "missing": "Missing: {parts}",
+      "link": "Go to pickup and payout"
+    },
+    "errors": {
+      "summary": "Fix {n} problems to publish",
+      "failed": "We couldn't publish your product. Try again.",
+      "support": "If it keeps happening, contact support with the code {code}.",
+      "categoryRequired": "Choose a category.",
+      "titleRequired": "Enter the product name.",
+      "descriptionRequired": "Enter the product description.",
+      "tooShort": "Enter at least {min} characters.",
+      "tooLong": "Use at most {max} characters.",
+      "attributeRequired": "This attribute is required.",
+      "tooManyValues": "Choose up to {max}.",
+      "optionNameRequired": "Enter the option name.",
+      "optionValuesRequired": "Add at least one value.",
+      "duplicateValue": "This value is already used.",
+      "tooManyVariants": "A product can have at most {max} variants.",
+      "priceRange": "Enter a price from {min} to {max}.",
+      "stockRange": "Enter a whole number from 0 to {max}.",
+      "invalid": "This value is not valid."
+    },
+    "published": {
+      "title": "Product published",
+      "summary": "{variants} · {stock} in stock",
+      "variants": "no variants | 1 variant | {n} variants",
+      "back": "Back to dashboard",
+      "another": "Create another product"
+    }
+  }
+}

@@ -23,17 +23,20 @@ public static class CategoryEndpoints
                     ? Results.Ok((await handler.HandleAsync(id, ct)).OrThrow())
                     : throw new ApiException(ErrorCodes.NotFound);
             })
-            .WithName("listCategories");
+            .WithName("listCategories")
+            .AllowAnonymous();
 
         app.MapGet("/v1/categories/{id}", async (string id, GetCategoryHandler handler, CancellationToken ct) =>
                 int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var categoryId)
                     ? Results.Ok((await handler.HandleAsync(categoryId, ct)).OrThrow())
                     : throw new ApiException(ErrorCodes.NotFound))
-            .WithName("getCategory");
+            .WithName("getCategory")
+            .AllowAnonymous();
 
         app.MapPost("/v1/catalog/ping", async (HttpContext http, PublishPingHandler handler, CancellationToken ct) =>
                 Results.Accepted(value: new { eventId = await handler.HandleAsync(http.GetCorrelationId(), ct) }))
-            .WithName("publishPing");
+            .WithName("publishPing")
+            .AllowAnonymous();
 
         return app;
     }

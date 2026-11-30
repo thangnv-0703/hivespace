@@ -33,6 +33,28 @@ public static class MessageCatalog
         return messages[DefaultLanguage].TryGetValue(code, out var fallback) ? fallback : code;
     }
 
+    /// <summary>
+    /// The message of <paramref name="code"/> with each <c>{name}</c> replaced by its argument, the number formatted for the
+    /// language (vi <c>100.000.000</c>, en <c>100,000,000</c>). Without arguments it is <see cref="MessageOf"/>.
+    /// </summary>
+    public static string Format(string code, string language, IReadOnlyDictionary<string, long>? args)
+    {
+        var text = MessageOf(code, language);
+        if (args is null || args.Count == 0)
+        {
+            return text;
+        }
+
+        // Explicit separators, so the result does not depend on the host's culture data (containers may run invariant).
+        var culture = new NumberFormatInfo { NumberGroupSeparator = language == "en" ? "," : "." };
+        foreach (var (name, value) in args)
+        {
+            text = text.Replace("{" + name + "}", value.ToString("#,0", culture), StringComparison.Ordinal);
+        }
+
+        return text;
+    }
+
     /// <summary>Messages for one language; used by tests to check key parity.</summary>
     public static IReadOnlyDictionary<string, string> MessagesFor(string language) => Loaded.Value.Messages[language];
 

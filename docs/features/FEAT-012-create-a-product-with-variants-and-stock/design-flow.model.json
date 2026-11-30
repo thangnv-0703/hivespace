@@ -1,0 +1,974 @@
+{
+ "meta": {
+  "title": "FEAT-012 — Create a product with variants and stock",
+  "subtitle": "Design solution from <code>technical-design.md</code>: a seller creates a live product with options, a full variant grid (price as Money, initial stock) and the category's attributes in one Catalog transaction; Inventory creates the stock rows from <code>VariantCreated</code>. Pick a flow to follow one UC-005 path; click any arrow for its data contract.",
+  "description": "The seller centre posts CreateProductRequest with an Idempotency-Key through the gateway to Catalog. Catalog validates the relayed JWT by JWKS, requires the Seller role, finds the seller's shop in its own shop snapshot (projected from Identity's ShopRegistered and ShopChanged by a new shared .NET inbox consumer), refuses a shop that is not ready with 409, returns the first result for a repeated key, takes the shared category-tree lock, validates every rule against the leaf's effective attributes and returns all errors at once, or inserts product, options, variants and attribute values with ProductChanged and one VariantCreated per variant in the outbox. Inventory consumes VariantCreated and inserts the stock row with its inbox row in one transaction.",
+  "viewBox": [
+   1600,
+   760
+  ],
+  "wide": true,
+  "links": [
+   {
+    "href": "technical-design.md",
+    "label": "technical-design.md"
+   },
+   {
+    "href": "../FEAT-014-category-tree-with-attributes/design-flow.html",
+    "label": "FEAT-014 flow"
+   },
+   {
+    "href": "../FEAT-010-shop-settings/design-flow.html",
+    "label": "FEAT-010 flow"
+   }
+  ],
+  "kindLabels": {
+   "security": "Gateway / auth",
+   "backend": "Event bus",
+   "database": "Store",
+   "external": "Person"
+  },
+  "edgeLabels": {
+   "dashed": "Event"
+  },
+  "overview": [
+   [
+    "Implements",
+    "FR-CAT-001, 002, 004, 005, 020, 022, 023 (applied to products), FR-SHOP-011, FR-INV-001, FR-CUR-003"
+   ],
+   [
+    "Realizes",
+    "UC-005 main 1–4, exc 4a (invalid data), 4b (shop not ready)"
+   ],
+   [
+    "Screens",
+    "SCR-SEL-004 create mode (ui-design)"
+   ],
+   [
+    "Builds",
+    "POST /v1/seller/products; events ProductChanged/v1, VariantCreated/v1; ShopChanged/v1 + pickupAddressSet, payoutSet; shared .NET inbox consumer; Catalog JWT validation; Inventory stock"
+   ],
+   [
+    "Schema",
+    "Catalog: shop_snapshots, products, product_options, variants, product_attribute_values (migration Products) · Inventory: stock (0002_stock)"
+   ],
+   [
+    "Depends on",
+    "FEAT-010 (ShopChanged), FEAT-014 (tree, effective attributes, tree lock)"
+   ]
+  ],
+  "footnote": "Source: <code>docs/features/FEAT-012-create-a-product-with-variants-and-stock/technical-design.md</code> (§3 contracts, §4 schema, §5 components, §7 decisions, §8 open items). Generated with html-flow-diagram; edit <code>design-flow.model.json</code> and rebuild."
+ },
+ "frames": [
+  {
+   "x": 690,
+   "y": 140,
+   "w": 340,
+   "h": 510,
+   "label": "Catalog service (.NET)",
+   "style": "frame",
+   "tone": "service",
+   "labelPos": "bottom"
+  },
+  {
+   "x": 1060,
+   "y": 280,
+   "w": 260,
+   "h": 270,
+   "label": "Postgres catalogdb",
+   "style": "frame",
+   "tone": "database",
+   "labelPos": "bottom"
+  },
+  {
+   "x": 1350,
+   "y": 150,
+   "w": 240,
+   "h": 260,
+   "label": "Inventory (Go)",
+   "style": "frame",
+   "tone": "service",
+   "labelPos": "bottom"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "browser",
+   "kind": "external",
+   "x": 20,
+   "y": 330,
+   "w": 150,
+   "h": 50,
+   "label": "Browser",
+   "sub": "seller",
+   "desc": "The seller, signed in on the seller host. Never holds a token."
+  },
+  {
+   "id": "spa",
+   "kind": "frontend",
+   "x": 210,
+   "y": 310,
+   "w": 200,
+   "h": 90,
+   "label": "Seller centre SPA",
+   "sub": "SCR-SEL-004 create",
+   "sub2": "/products/new",
+   "desc": "<code>features/products</code>: lazy category picker, attribute fields by kind, variant grid rebuilt from options, one <code>Idempotency-Key</code> per form session, field errors from <code>details[].field</code>, shop-not-ready panel with a settings link, leave guard and category-change confirm (design §5.11)."
+  },
+  {
+   "id": "gw",
+   "kind": "security",
+   "x": 470,
+   "y": 310,
+   "w": 170,
+   "h": 90,
+   "label": "Gateway + BFF",
+   "sub": "route catalog-seller",
+   "sub2": "/v1/seller/**",
+   "desc": "New route <code>catalog-seller</code> with the default <code>authenticated</code> policy; relays the access token as a bearer; <code>X-HS-CSRF</code> on POST."
+  },
+  {
+   "id": "identity",
+   "kind": "service",
+   "x": 470,
+   "y": 40,
+   "w": 170,
+   "h": 60,
+   "label": "Identity",
+   "sub": "ShopChanged per part",
+   "desc": "Issuer of the ES256 access tokens (JWKS) and producer of <code>ShopRegistered</code> / <code>ShopChanged</code>. Now sends <code>ShopChanged</code> when either readiness part flips, with <code>pickupAddressSet</code> and <code>payoutSet</code> (D-2)."
+  },
+  {
+   "id": "consumer",
+   "kind": "service",
+   "x": 720,
+   "y": 170,
+   "w": 280,
+   "h": 60,
+   "label": "Shop inbox consumer",
+   "sub": "ShopRegistered / ShopChanged",
+   "desc": "Shared <code>InboxConsumer&lt;CatalogDbContext&gt;</code> (D-5) on subscription <code>catalog</code>; <code>ShopEventsInboxHandler</code> upserts the snapshot when the version is higher; inbox row and state commit together."
+  },
+  {
+   "id": "api",
+   "kind": "service",
+   "x": 720,
+   "y": 320,
+   "w": 280,
+   "h": 70,
+   "label": "Seller product API",
+   "sub": "JWT bearer, policy seller",
+   "sub2": "POST /v1/seller/products",
+   "desc": "<code>SellerProductEndpoints</code>: JwtBearer by JWKS (D-4), <code>role=Seller</code> or 403, shop from <code>sub</code> only, decimal binding of price and stock (D-14)."
+  },
+  {
+   "id": "handler",
+   "kind": "service",
+   "x": 720,
+   "y": 440,
+   "w": 280,
+   "h": 60,
+   "label": "CreateProductHandler",
+   "sub": "shop, key, lock, write",
+   "desc": "Order of checks (§3.1): shop readiness → idempotency replay → shared tree lock → category and effective attributes → validate → insert and stage events → commit."
+  },
+  {
+   "id": "validator",
+   "kind": "service",
+   "x": 720,
+   "y": 560,
+   "w": 280,
+   "h": 60,
+   "label": "ProductValidator",
+   "sub": "domain, pure",
+   "desc": "Every rule of §3.2 at once: limits, attribute entry and merging, open lists, inheritance, duplicate values, the exact grid, Money in whole dong."
+  },
+  {
+   "id": "bus",
+   "kind": "backend",
+   "x": 1080,
+   "y": 40,
+   "w": 220,
+   "h": 60,
+   "label": "Service Bus",
+   "sub": "topic hivespace-events",
+   "desc": "Subscriptions <code>catalog</code> (new), <code>inventory</code>, <code>notification</code>; each receives every event type."
+  },
+  {
+   "id": "catdb",
+   "kind": "database",
+   "x": 1080,
+   "y": 300,
+   "w": 220,
+   "h": 130,
+   "label": "catalogdb",
+   "sub": "products, variants",
+   "sub2": "snapshots, tree, inbox",
+   "desc": "New tables: <code>shop_snapshots</code>, <code>products</code> (unique ShopId + IdempotencyKey), <code>product_options</code>, <code>variants</code> (PriceAmount, PriceCurrency), <code>product_attribute_values</code> (ValueId or Text). FEAT-014's tree tables with restrict FKs."
+  },
+  {
+   "id": "outbox",
+   "kind": "database",
+   "x": 1080,
+   "y": 470,
+   "w": 220,
+   "h": 60,
+   "label": "Catalog outbox",
+   "sub": "ProductChanged, VariantCreated",
+   "desc": "Written in the create transaction: one <code>ProductChanged/v1</code> (version 1) and one <code>VariantCreated/v1</code> per variant."
+  },
+  {
+   "id": "inventory",
+   "kind": "service",
+   "x": 1370,
+   "y": 170,
+   "w": 200,
+   "h": 70,
+   "label": "Inventory service",
+   "sub": "VariantCreated handler",
+   "desc": "<code>app.HandleEvent</code> gets the payload; <code>Store.CreateStock</code> inserts inbox and stock in one transaction, <code>ON CONFLICT DO NOTHING</code> (D-9)."
+  },
+  {
+   "id": "invdb",
+   "kind": "database",
+   "x": 1370,
+   "y": 320,
+   "w": 200,
+   "h": 70,
+   "label": "inventorydb",
+   "sub": "stock, inbox",
+   "desc": "<code>stock</code>: on_hand, reserved (0), checks keep available = on_hand − reserved ≥ 0 (FR-INV-001)."
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "browser",
+   "to": "spa",
+   "s": "emphasis",
+   "label": "form",
+   "data": {
+    "p": "Category, title, description, attributes, options, variant grid with price and stock",
+    "f": "SPA form",
+    "c": "internal",
+    "s": "Client checks mirror the server; the server decides"
+   }
+  },
+  {
+   "id": "e2",
+   "from": "spa",
+   "to": "gw",
+   "s": "emphasis",
+   "label": "POST",
+   "data": {
+    "p": "POST /v1/seller/products · Idempotency-Key · CreateProductRequest {categoryId, title, description, attributes[{attributeId, valueIds, texts}], options[{name, values}], variants[{optionValues, price: Money, stock}]}",
+    "f": "HTTPS JSON, cookie hs.bff.sel, X-HS-CSRF, Accept-Language",
+    "c": "internal",
+    "s": "201 ProductCreated · 400 validation_failed (all details) · 401 · 403 · 409 catalog.shop_not_ready",
+    "w": "Submit; retries reuse the key"
+   }
+  },
+  {
+   "id": "e3",
+   "from": "gw",
+   "to": "api",
+   "s": "emphasis",
+   "label": "relay",
+   "fromAt": 0.6,
+   "toAt": 0.65,
+   "data": {
+    "p": "The same request with Authorization: Bearer",
+    "f": "HTTP",
+    "c": "internal",
+    "s": "Gateway rejects anonymous calls; Catalog validates the token itself"
+   }
+  },
+  {
+   "id": "e14",
+   "from": "api",
+   "to": "identity",
+   "s": "security",
+   "label": "JWKS",
+   "fromSide": "left",
+   "fromAt": 0.2,
+   "toSide": "bottom",
+   "toAt": 0.76,
+   "via": [
+    [
+     660,
+     334
+    ],
+    [
+     660,
+     125
+    ],
+    [
+     599,
+     125
+    ]
+   ],
+   "data": {
+    "p": "Discovery document and JWKS (ES256 public keys)",
+    "f": "HTTP GET, cached by JwtBearer",
+    "c": "public",
+    "s": "Issuer, signature and lifetime validated; no audience (§8)"
+   }
+  },
+  {
+   "id": "e4",
+   "from": "api",
+   "to": "handler",
+   "s": "emphasis",
+   "label": "command",
+   "data": {
+    "p": "ProductDraft + owner user id (sub) + Idempotency-Key",
+    "f": "in-process",
+    "c": "internal",
+    "s": "Shop never taken from the body (FR-ROLE-004)"
+   }
+  },
+  {
+   "id": "e5",
+   "from": "handler",
+   "to": "validator",
+   "s": "emphasis",
+   "label": "validate",
+   "data": {
+    "p": "ProductDraft + CategoryFacts (leaf flag, effective AttributeRules)",
+    "f": "in-process",
+    "c": "internal",
+    "s": "Returns all DomainErrors with {min}/{max} args, or a ValidProduct"
+   }
+  },
+  {
+   "id": "e6",
+   "from": "handler",
+   "to": "catdb",
+   "s": "emphasis",
+   "label": "write",
+   "fromAt": 0.3,
+   "toAt": 0.8,
+   "data": {
+    "p": "Snapshot by OwnerUserId · product by (ShopId, IdempotencyKey) · pg_advisory_xact_lock_shared · category + effective attributes · INSERT product, options, variants, attribute values",
+    "f": "EF Core, one transaction",
+    "c": "internal",
+    "s": "Parameterized SQL only"
+   }
+  },
+  {
+   "id": "e7",
+   "from": "handler",
+   "to": "outbox",
+   "s": "emphasis",
+   "label": "stage",
+   "fromAt": 0.75,
+   "data": {
+    "p": "ProductChanged/v1 (full snapshot, version 1) + VariantCreated/v1 × variants {variantId, productId, shopId, onHand, createdAt}",
+    "f": "outbox rows, same commit",
+    "c": "internal",
+    "s": "No event on any refusal"
+   }
+  },
+  {
+   "id": "e8",
+   "from": "outbox",
+   "to": "bus",
+   "s": "dashed",
+   "label": "relay",
+   "fromSide": "right",
+   "toSide": "right",
+   "toAt": 0.75,
+   "via": [
+    [
+     1330,
+     500
+    ],
+    [
+     1330,
+     85
+    ]
+   ],
+   "data": {
+    "p": "Envelopes (eventId, type, version, correlationId = productId, traceparent)",
+    "f": "OutboxRelay, 1 s poll",
+    "c": "internal",
+    "s": "At-least-once"
+   }
+  },
+  {
+   "id": "e9",
+   "from": "bus",
+   "to": "inventory",
+   "s": "dashed",
+   "label": "VariantCreated",
+   "fromSide": "right",
+   "fromAt": 0.25,
+   "toSide": "top",
+   "data": {
+    "p": "VariantCreated/v1",
+    "f": "Service Bus subscription inventory",
+    "c": "internal",
+    "s": "Inbox dedupes by eventId (NFR-REL-005)"
+   }
+  },
+  {
+   "id": "e10",
+   "from": "inventory",
+   "to": "invdb",
+   "s": "default",
+   "label": "stock",
+   "data": {
+    "p": "INSERT inbox; INSERT stock (variant_id, on_hand, reserved 0) ON CONFLICT DO NOTHING",
+    "f": "pgx, one transaction",
+    "c": "internal",
+    "s": "Duplicate delivery changes nothing"
+   }
+  },
+  {
+   "id": "e11",
+   "from": "identity",
+   "to": "bus",
+   "s": "dashed",
+   "label": "ShopChanged",
+   "data": {
+    "p": "ShopRegistered/v1 · ShopChanged/v1 {shopId, ownerUserId, name, description, sellerType, pickupAddressSet, payoutSet, setupComplete, version, changedAt}",
+    "f": "outbox → topic",
+    "c": "internal",
+    "s": "Never carries address, phone or bank details"
+   }
+  },
+  {
+   "id": "e12",
+   "from": "bus",
+   "to": "consumer",
+   "s": "dashed",
+   "label": "shop events",
+   "fromSide": "bottom",
+   "fromAt": 0.15,
+   "toSide": "right",
+   "toAt": 0.3,
+   "data": {
+    "p": "Every event on the topic; only shop events are handled",
+    "f": "Service Bus subscription catalog",
+    "c": "internal",
+    "s": "Other types: inbox row only"
+   }
+  },
+  {
+   "id": "e13",
+   "from": "consumer",
+   "to": "catdb",
+   "s": "default",
+   "label": "snapshot",
+   "fromSide": "right",
+   "fromAt": 0.75,
+   "toSide": "left",
+   "toAt": 0.2,
+   "midX": 1040,
+   "data": {
+    "p": "Upsert shop_snapshots when version is higher + inbox row",
+    "f": "EF Core, one transaction",
+    "c": "internal",
+    "s": "Stale or duplicate events ignored (TAC-012-5)"
+   }
+  }
+ ],
+ "flows": {
+  "all": {
+   "title": "FEAT-012 design solution",
+   "intro": "Create a product, the refused paths, the idempotent replay, and how Catalog learns that a shop is ready."
+  },
+  "create": {
+   "title": "Create a product (UC-005 main 1–4)",
+   "button": "Create",
+   "color": "frontend",
+   "tags": [
+    "FR-CAT-001",
+    "FR-CAT-002",
+    "FR-INV-001",
+    "AC-012-1.1, 1.2, 2.5"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e1",
+      "e2"
+     ],
+     "t": "<strong>Submit</strong> the form: leaf category, texts, attributes, options and the full variant grid, with the form's <code>Idempotency-Key</code>."
+    },
+    {
+     "e": [
+      "e3",
+      "e14"
+     ],
+     "t": "<strong>Authenticate</strong>: the gateway relays the bearer; Catalog validates it by JWKS and requires the Seller role."
+    },
+    {
+     "e": [
+      "e4",
+      "e6"
+     ],
+     "t": "<strong>Check the shop and the key</strong>: the snapshot of <code>sub</code> has both parts; no product exists for this key; take the shared tree lock and read the effective attributes."
+    },
+    {
+     "e": [
+      "e5"
+     ],
+     "t": "<strong>Validate</strong> every rule at once against the leaf's effective attributes."
+    },
+    {
+     "e": [
+      "e6",
+      "e7"
+     ],
+     "t": "<strong>Insert</strong> the active product, options, variants and attribute values, and stage <code>ProductChanged</code> plus one <code>VariantCreated</code> per variant; commit."
+    },
+    {
+     "e": [
+      "e3",
+      "e2",
+      "e1"
+     ],
+     "t": "<strong>201 ProductCreated</strong>: title, variant count and total stock for the confirmation."
+    },
+    {
+     "e": [
+      "e8",
+      "e9",
+      "e10"
+     ],
+     "t": "<strong>Stock</strong>: the relay publishes; Inventory inserts each stock row (on-hand = stock, reserved 0) with its inbox row."
+    }
+   ]
+  },
+  "invalid": {
+   "title": "Invalid product data (UC-005 exc 4a)",
+   "button": "Invalid",
+   "color": "security",
+   "tags": [
+    "FR-CAT-005",
+    "FR-LOC-004",
+    "AC-012-3.x"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e2",
+      "e3",
+      "e4"
+     ],
+     "t": "<strong>Submit</strong> a product with several problems."
+    },
+    {
+     "e": [
+      "e6"
+     ],
+     "t": "<strong>Read</strong> the category and its effective attributes under the shared tree lock."
+    },
+    {
+     "e": [
+      "e5"
+     ],
+     "t": "<strong>Collect every error</strong>: one detail per field with its code and limit (<code>{min}</code>/<code>{max}</code>)."
+    },
+    {
+     "e": [
+      "e3",
+      "e2",
+      "e1"
+     ],
+     "t": "<strong>400 common.validation_failed</strong> in the request language; nothing is saved and no event is staged."
+    }
+   ]
+  },
+  "notready": {
+   "title": "Shop not ready (UC-005 exc 4b)",
+   "button": "Not ready",
+   "color": "security",
+   "tags": [
+    "FR-SHOP-011",
+    "AC-012-4.1..4.4"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e2",
+      "e3",
+      "e4"
+     ],
+     "t": "<strong>Submit</strong> from a shop without pickup address and/or payout."
+    },
+    {
+     "e": [
+      "e6"
+     ],
+     "t": "<strong>Read the snapshot</strong> of <code>sub</code>; a missing snapshot counts as both parts missing."
+    },
+    {
+     "e": [
+      "e3",
+      "e2",
+      "e1"
+     ],
+     "t": "<strong>409 catalog.shop_not_ready</strong> naming each missing part; the SPA shows the panel with a link to settings."
+    }
+   ]
+  },
+  "replay": {
+   "title": "Double submit or retry",
+   "button": "Replay",
+   "color": "backend",
+   "tags": [
+    "dev-standards §5",
+    "TAC-012-1",
+    "D-3"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e2",
+      "e3",
+      "e4"
+     ],
+     "t": "<strong>Repeat</strong> the request with the same <code>Idempotency-Key</code>."
+    },
+    {
+     "e": [
+      "e6"
+     ],
+     "t": "<strong>Find</strong> the product stored with (shop, key)."
+    },
+    {
+     "e": [
+      "e3",
+      "e2"
+     ],
+     "t": "<strong>201</strong> with the first result; no second product or event."
+    }
+   ]
+  },
+  "shop": {
+   "title": "Catalog learns the shop is ready",
+   "button": "Shop sync",
+   "color": "service",
+   "tags": [
+    "D-2",
+    "D-5",
+    "AC-012-4.5",
+    "TAC-012-5"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e11"
+     ],
+     "t": "<strong>Identity</strong> publishes <code>ShopRegistered</code>, then <code>ShopChanged</code> as each part is set."
+    },
+    {
+     "e": [
+      "e12"
+     ],
+     "t": "<strong>Catalog's inbox consumer</strong> receives it once per event id."
+    },
+    {
+     "e": [
+      "e13"
+     ],
+     "t": "<strong>Upsert the snapshot</strong> when the version is higher; the next create sees the shop as ready."
+    }
+   ]
+  }
+ },
+ "notes": [
+  {
+   "id": "N1",
+   "on": "identity",
+   "st": "decision",
+   "t": "ShopChanged names each part",
+   "b": "Adds <code>pickupAddressSet</code> and <code>payoutSet</code> and sends on either flip, so Catalog can name what is missing. Changes FEAT-010's send rule and its event test. Rejected: gRPC to Identity; SPA-only naming.",
+   "r": "D-2"
+  },
+  {
+   "id": "N2",
+   "on": "consumer",
+   "st": "risk",
+   "t": "Snapshot lag",
+   "b": "Readiness trails Identity by the relay and the broker (normally under 2 s). A create right after setup may get 409 once; a retry works.",
+   "r": "§8"
+  },
+  {
+   "id": "N3",
+   "on": "consumer",
+   "st": "decision",
+   "t": "Shared .NET inbox consumer",
+   "b": "First .NET consumer; lives in HiveSpace.BuildingBlocks.Messaging for Order and Payment to reuse.",
+   "r": "D-5, ADR-0002"
+  },
+  {
+   "id": "N4",
+   "on": "api",
+   "st": "decision",
+   "t": "Catalog validates the JWT",
+   "b": "JwtBearer by JWKS, role claim Seller, shop from sub. Contract tests use a fake issuer.",
+   "r": "D-4, ADR-0019"
+  },
+  {
+   "id": "N5",
+   "on": "api",
+   "st": "consider",
+   "t": "No audience in tokens",
+   "b": "Identity issues no aud; Catalog checks issuer, signature and lifetime. Suggest resource audiences per service.",
+   "r": "§8"
+  },
+  {
+   "id": "N6",
+   "on": "handler",
+   "st": "decision",
+   "t": "Required Idempotency-Key",
+   "b": "Unique (ShopId, IdempotencyKey) on products; a replay returns the first 201 even if the body changed.",
+   "r": "D-3"
+  },
+  {
+   "id": "N7",
+   "on": "handler",
+   "st": "decision",
+   "t": "Readiness and replay before validation",
+   "b": "A not-ready shop gets only the 409; a replay never fails on data that changed.",
+   "r": "D-12"
+  },
+  {
+   "id": "N8",
+   "on": "validator",
+   "st": "decision",
+   "t": "Client sends the grid; server checks it",
+   "b": "Each price and stock stays tied to the combination the seller saw; mismatch is catalog.variant_grid_mismatch.",
+   "r": "D-11"
+  },
+  {
+   "id": "N9",
+   "on": "validator",
+   "st": "decision",
+   "t": "Code points after NFC; numeric message args",
+   "b": "Lengths counted as code points of cleaned NFC text; limits like a per-attribute maximum are filled into messages.",
+   "r": "D-6, D-7, D-14"
+  },
+  {
+   "id": "N10",
+   "on": "catdb",
+   "st": "decision",
+   "t": "Shared tree lock; one row per attribute value",
+   "b": "Create takes pg_advisory_xact_lock_shared so a load cannot change the leaf mid-create; typed text equal to a list value is stored as that value id.",
+   "r": "D-8, D-13"
+  },
+  {
+   "id": "N11",
+   "on": "outbox",
+   "st": "decision",
+   "t": "ProductChanged from the first product",
+   "b": "No consumer until FEAT-018 (Search-AI); its subscription must exist before data or a backfill re-publishes.",
+   "r": "D-10"
+  },
+  {
+   "id": "N12",
+   "on": "inventory",
+   "st": "decision",
+   "t": "One VariantCreated per variant",
+   "b": "Inbox and stock insert in one transaction, ON CONFLICT DO NOTHING; GetAvailability stays a stub until FEAT-015.",
+   "r": "D-9, D-1"
+  },
+  {
+   "id": "N13",
+   "on": "bus",
+   "st": "risk",
+   "t": "Subscriptions before data",
+   "b": "The new catalog subscription misses events published before it exists; a backfill is needed before a shared environment holds real shops.",
+   "r": "§8, FEAT-009"
+  },
+  {
+   "id": "G1",
+   "st": "consider",
+   "t": "Duplicate option names",
+   "b": "Two options may share a name; the spec sets no rule. Refusing it would go back to clarify-feature.",
+   "r": "§8"
+  },
+  {
+   "id": "G2",
+   "st": "aligned",
+   "t": "No E2E task",
+   "b": "UC-005 is not among architecture §8.6's hero flows.",
+   "r": "§8"
+  },
+  {
+   "id": "G3",
+   "st": "consider",
+   "t": "Plan row",
+   "b": "Add FR-CAT-020/022/023 and the FEAT-010 ShopChanged change to the FEAT-012 plan row.",
+   "r": "§8"
+  }
+ ],
+ "specs": {
+  "api": {
+   "host": "Catalog.Api (.NET)",
+   "trigger": "POST /v1/seller/products",
+   "ops": [
+    "JwtBearer (JWKS), policy seller",
+    "Idempotency-Key header",
+    "decimal binding of price and stock"
+   ],
+   "data": "—",
+   "nfr": "FR-ROLE-003, FR-ROLE-004, NFR-SEC-006"
+  },
+  "handler": {
+   "host": "Catalog.Application",
+   "trigger": "API command",
+   "ops": [
+    "shop readiness (409)",
+    "idempotency replay",
+    "shared tree lock",
+    "validate, insert, stage events, commit"
+   ],
+   "data": "products, variants, product_options, product_attribute_values, outbox",
+   "nfr": "FR-CAT-001, FR-SHOP-011, ADR-0002"
+  },
+  "validator": {
+   "host": "Catalog.Domain",
+   "trigger": "handler",
+   "ops": [
+    "BR-012-3 limits",
+    "attribute entry, open lists, merging",
+    "effective attributes (FR-CAT-023)",
+    "exact variant grid, duplicate values",
+    "Money, whole dong"
+   ],
+   "data": "none (pure)",
+   "nfr": "FR-CAT-002, 004, 005, 020, 022"
+  },
+  "consumer": {
+   "host": "Catalog + BuildingBlocks.Messaging",
+   "trigger": "subscription catalog",
+   "ops": [
+    "inbox dedupe",
+    "version check",
+    "upsert shop_snapshots"
+   ],
+   "data": "shop_snapshots, inbox",
+   "nfr": "NFR-REL-005"
+  },
+  "inventory": {
+   "host": "Inventory (Go)",
+   "trigger": "VariantCreated/v1",
+   "ops": [
+    "NewStock, Available",
+    "inbox + stock in one tx"
+   ],
+   "data": "stock, inbox",
+   "nfr": "FR-INV-001, NFR-REL-005"
+  },
+  "spa": {
+   "host": "Seller centre (Vue)",
+   "trigger": "/products/new",
+   "ops": [
+    "lazy category picker",
+    "grid rebuilt from options",
+    "field errors by details[].field",
+    "leave guard, category-change confirm"
+   ],
+   "data": "—",
+   "nfr": "FR-LOC-004, FR-LOC-007"
+  }
+ },
+ "sections": [
+  {
+   "type": "table",
+   "title": "Error codes (all in one response)",
+   "lead": "Under <code>400 common.validation_failed</code> unless stated; messages in vi and en with the limit filled in (D-7).",
+   "columns": [
+    "Code",
+    "Field"
+   ],
+   "rows": [
+    [
+     "<code>catalog.category_required</code> / <code>_not_found</code> / <code>_not_leaf</code>",
+     "categoryId"
+    ],
+    [
+     "<code>catalog.title_required</code> / <code>_too_short</code> / <code>_too_long</code>",
+     "title (10–120)"
+    ],
+    [
+     "<code>catalog.description_required</code> / <code>_too_short</code> / <code>_too_long</code>",
+     "description (20–5,000)"
+    ],
+    [
+     "<code>catalog.attribute_required</code> / <code>_not_in_category</code> / <code>_value_invalid</code> / <code>_text_required</code> / <code>_text_too_long</code> / <code>_too_many_values</code>",
+     "attributes[{id}]"
+    ],
+    [
+     "<code>catalog.too_many_options</code>, <code>catalog.option_name_*</code>, <code>catalog.option_values_required</code>, <code>catalog.option_too_many_values</code>, <code>catalog.option_value_*</code>, <code>catalog.variant_duplicate</code>",
+     "options"
+    ],
+    [
+     "<code>catalog.too_many_variants</code> / <code>catalog.variant_grid_mismatch</code>",
+     "variants"
+    ],
+    [
+     "<code>catalog.price_currency_unsupported</code> / <code>_not_whole</code> / <code>_out_of_range</code>, <code>catalog.stock_invalid</code>",
+     "variants[k]"
+    ],
+    [
+     "<code>409 catalog.shop_not_ready</code> with <code>catalog.shop_pickup_address_missing</code> / <code>catalog.shop_payout_missing</code>",
+     "shop.*"
+    ],
+    [
+     "<code>catalog.idempotency_key_invalid</code>",
+     "Idempotency-Key"
+    ]
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Schema",
+   "lead": "Catalog migration <code>Products</code>; Inventory <code>0002_stock</code>.",
+   "columns": [
+    "Table",
+    "Key columns"
+   ],
+   "rows": [
+    [
+     "shop_snapshots",
+     "ShopId, OwnerUserId (unique), Name, PickupAddressSet, PayoutSet, Version"
+    ],
+    [
+     "products",
+     "Id, ShopId, CategoryId (FK), Title, Description, Status, Version, IdempotencyKey (unique per shop)"
+    ],
+    [
+     "product_options",
+     "ProductId, Position, Name, Values[]"
+    ],
+    [
+     "variants",
+     "Id, ProductId, Position, OptionValues[], PriceAmount, PriceCurrency"
+    ],
+    [
+     "product_attribute_values",
+     "ProductId, AttributeId, Position, ValueId or Text"
+    ],
+    [
+     "stock (Inventory)",
+     "variant_id, on_hand, reserved"
+    ]
+   ]
+  },
+  {
+   "type": "notes",
+   "title": "Design notes",
+   "lead": "Decisions, risks and open items from §7 and §8."
+  },
+  {
+   "type": "catalogue",
+   "title": "Components",
+   "lead": "What each component does in this feature."
+  }
+ ]
+}

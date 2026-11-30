@@ -9,9 +9,11 @@ import (
 	"github.com/golang-migrate/migrate/v4"
 	pgxmigrate "github.com/golang-migrate/migrate/v4/database/pgx/v5"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 
+	"hivespace.dev/services/inventory/internal/domain"
 	"hivespace.dev/services/inventory/migrations"
 )
 
@@ -29,38 +31,86 @@ func Open(ctx context.Context, url string) (*pgxpool.Pool, error) {
 }
 
 func migrateUp(pool *pgxpool.Pool) error {
-	source, err := iofs.New(migrations.FS, ".")
+	m, closeMigrator, err := newMigrator(pool)
 	if err != nil {
 		return err
 	}
-	db := stdlib.OpenDBFromPool(pool)
-	defer func() { _ = db.Close() }()
-	driver, err := pgxmigrate.WithInstance(db, &pgxmigrate.Config{})
-	if err != nil {
-		return err
-	}
-	m, err := migrate.NewWithInstance("iofs", source, "pgx5", driver)
-	if err != nil {
-		return err
-	}
-	// Close releases the connection the driver holds; without it pool.Close blocks forever.
-	defer func() { _, _ = m.Close() }()
+	defer closeMigrator()
 	if err := m.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
 		return fmt.Errorf("migrate: %w", err)
 	}
 	return nil
 }
 
-// Inbox implements app.Inbox with a primary key on (event_id, consumer).
-type Inbox struct{ Pool *pgxpool.Pool }
+// newMigrator builds golang-migrate over the embedded files; the returned func releases its connection.
+func newMigrator(pool *pgxpool.Pool) (*migrate.Migrate, func(), error) {
+	source, err := iofs.New(migrations.FS, ".")
+	if err != nil {
+		return nil, nil, err
+	}
+	db := stdlib.OpenDBFromPool(pool)
+	driver, err := pgxmigrate.WithInstance(db, &pgxmigrate.Config{})
+	if err != nil {
+		_ = db.Close()
+		return nil, nil, err
+	}
+	m, err := migrate.NewWithInstance("iofs", source, "pgx5", driver)
+	if err != nil {
+		_ = db.Close()
+		return nil, nil, err
+	}
+	// Close releases the connection the driver holds; without it pool.Close blocks forever.
+	return m, func() { _, _ = m.Close(); _ = db.Close() }, nil
+}
 
-// Record inserts the inbox row; zero rows affected means the event was already processed.
-func (i Inbox) Record(ctx context.Context, eventID, consumer string) (bool, error) {
-	tag, err := i.Pool.Exec(ctx,
-		`INSERT INTO inbox (event_id, consumer, processed_at) VALUES ($1, $2, now()) ON CONFLICT DO NOTHING`,
-		eventID, consumer)
+// Store implements app.Store. Every method runs one transaction that includes the inbox row (NFR-REL-005).
+type Store struct{ Pool *pgxpool.Pool }
+
+const insertInbox = `INSERT INTO inbox (event_id, consumer, processed_at) VALUES ($1, $2, now()) ON CONFLICT DO NOTHING`
+
+// RecordEvent inserts the inbox row; zero rows affected means the event was already processed.
+func (s Store) RecordEvent(ctx context.Context, eventID, consumer string) (bool, error) {
+	tag, err := s.Pool.Exec(ctx, insertInbox, eventID, consumer)
 	if err != nil {
 		return false, err
 	}
 	return tag.RowsAffected() == 1, nil
+}
+
+// CreateStock inserts the inbox row and, only when it is new, the stock row. ON CONFLICT on the variant keeps the first
+// on-hand if the same variant arrives again under a new event id (D-9).
+func (s Store) CreateStock(ctx context.Context, eventID, consumer string, stock domain.Stock) (bool, error) {
+	tx, err := s.Pool.Begin(ctx)
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	tag, err := tx.Exec(ctx, insertInbox, eventID, consumer)
+	if err != nil {
+		return false, err
+	}
+	if tag.RowsAffected() == 0 {
+		return false, nil
+	}
+	if _, err := tx.Exec(ctx,
+		`INSERT INTO stock (variant_id, on_hand, reserved, created_at, updated_at) VALUES ($1, $2, $3, now(), now())
+		 ON CONFLICT (variant_id) DO NOTHING`,
+		stock.VariantID, stock.OnHand, stock.Reserved); err != nil {
+		return false, err
+	}
+	return true, tx.Commit(ctx)
+}
+
+// GetStock reads one variant's stock; false when the variant has none (for tests now, FEAT-015 later).
+func (s Store) GetStock(ctx context.Context, variantID string) (domain.Stock, bool, error) {
+	st := domain.Stock{VariantID: variantID}
+	err := s.Pool.QueryRow(ctx, `SELECT on_hand, reserved FROM stock WHERE variant_id = $1`, variantID).Scan(&st.OnHand, &st.Reserved)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.Stock{}, false, nil
+	}
+	if err != nil {
+		return domain.Stock{}, false, err
+	}
+	return st, true, nil
 }

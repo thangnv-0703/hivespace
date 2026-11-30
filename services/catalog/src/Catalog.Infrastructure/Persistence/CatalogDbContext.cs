@@ -1,4 +1,6 @@
 using Catalog.Domain.Categories;
+using Catalog.Domain.Products;
+using Catalog.Domain.Shops;
 using HiveSpace.BuildingBlocks.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -14,6 +16,10 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<AttributeValue> AttributeValues => Set<AttributeValue>();
 
     public DbSet<CategoryAttribute> CategoryAttributes => Set<CategoryAttribute>();
+
+    public DbSet<ShopSnapshot> ShopSnapshots => Set<ShopSnapshot>();
+
+    public DbSet<Product> Products => Set<Product>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -78,6 +84,70 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
             e.HasOne<Category>().WithMany().HasForeignKey(l => l.CategoryId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<AttributeDefinition>().WithMany().HasForeignKey(l => l.AttributeId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(l => l.AttributeId);
+        });
+
+        // FEAT-012 §4.1: the shop snapshot fed by Identity's events (D-2).
+        modelBuilder.Entity<ShopSnapshot>(e =>
+        {
+            e.ToTable("shop_snapshots");
+            e.HasKey(s => s.ShopId);
+            e.Property(s => s.ShopId).ValueGeneratedNever();
+            e.Property(s => s.Name).HasMaxLength(60);
+            e.HasIndex(s => s.OwnerUserId).IsUnique();
+        });
+
+        modelBuilder.Entity<Product>(e =>
+        {
+            e.ToTable("products", t => t.HasCheckConstraint("CK_products_Status", "\"Status\" IN ('active')"));
+            e.HasKey(p => p.Id);
+            e.Property(p => p.Id).ValueGeneratedNever();
+            e.Property(p => p.Title).HasMaxLength(120);
+            e.Property(p => p.Description).HasMaxLength(5000);
+            e.Property(p => p.Status).HasMaxLength(16).HasConversion(new ValueConverter<ProductStatus, string>(
+                s => "active",
+                s => ProductStatus.Active));
+            e.Ignore(p => p.TotalStock);
+            // Restrict: a category load never removes a category a product uses (BR-014-7).
+            e.HasOne<Category>().WithMany().HasForeignKey(p => p.CategoryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(p => new { p.ShopId, p.IdempotencyKey }).IsUnique();
+            e.HasIndex(p => p.CategoryId);
+            e.HasMany(p => p.Options).WithOne().HasForeignKey(o => o.ProductId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(p => p.Variants).WithOne().HasForeignKey(v => v.ProductId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(p => p.Attributes).WithOne().HasForeignKey(a => a.ProductId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ProductOption>(e =>
+        {
+            e.ToTable("product_options", t => t.HasCheckConstraint("CK_product_options_Position", "\"Position\" IN (0, 1)"));
+            e.HasKey(o => new { o.ProductId, o.Position });
+            e.Property(o => o.Name).HasMaxLength(20);
+            e.Property(o => o.Values).HasColumnType("character varying(30)[]");
+        });
+
+        modelBuilder.Entity<Variant>(e =>
+        {
+            e.ToTable("variants", t => t.HasCheckConstraint("CK_variants_PriceAmount", "\"PriceAmount\" > 0"));
+            e.HasKey(v => v.Id);
+            e.Property(v => v.Id).ValueGeneratedNever();
+            e.Property(v => v.OptionValues).HasColumnType("character varying(30)[]").HasDefaultValueSql("'{}'");
+            e.ComplexProperty(v => v.Price, m =>
+            {
+                m.Property(x => x.Amount).HasColumnName("PriceAmount");
+                m.Property(x => x.Currency).HasColumnName("PriceCurrency").HasColumnType("character(3)");
+            });
+            e.Ignore(v => v.InitialStock);
+            e.HasIndex(v => new { v.ProductId, v.Position }).IsUnique();
+        });
+
+        modelBuilder.Entity<ProductAttributeValue>(e =>
+        {
+            e.ToTable("product_attribute_values", t => t.HasCheckConstraint(
+                "CK_product_attribute_values_OneOf", "(\"ValueId\" IS NULL) <> (\"Text\" IS NULL)"));
+            e.HasKey(a => new { a.ProductId, a.AttributeId, a.Position });
+            e.Property(a => a.Text).HasMaxLength(100);
+            e.HasOne<AttributeDefinition>().WithMany().HasForeignKey(a => a.AttributeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<AttributeValue>().WithMany().HasForeignKey(a => a.ValueId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(a => a.ValueId);
         });
 
         modelBuilder.AddOutboxAndInbox();

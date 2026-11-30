@@ -214,24 +214,26 @@ public sealed class ShopSettingsDomainTests
     }
 
     [Fact]
-    public void The_readiness_flip_is_reported_once_whichever_section_comes_last()
+    public void Each_readiness_part_is_reported_once_when_first_set()
     {
+        // FEAT-012 D-2 (supersedes FEAT-010 D-6's send rule): each part's first save flips a flag and raises the version.
         var shop = NewShop();
 
-        Assert.False(shop.SetPickupAddress(Address(), Now));
+        Assert.True(shop.SetPickupAddress(Address(), Now));
         Assert.False(shop.SetupComplete);
-        Assert.Equal(1, shop.ProfileVersion);
+        Assert.Equal(2, shop.ProfileVersion);
 
         Assert.True(shop.SetPayout(Payout(), Now));
         Assert.True(shop.SetupComplete);
-        Assert.Equal(2, shop.ProfileVersion);
+        Assert.Equal(3, shop.ProfileVersion);
 
         Assert.False(shop.SetPayout(Payout(), Now));
         Assert.False(shop.SetPickupAddress(Address(), Now));
-        Assert.Equal(2, shop.ProfileVersion);
+        Assert.Equal(3, shop.ProfileVersion);
 
         var other = NewShop();
-        Assert.False(other.SetPayout(Payout(), Now));
+        Assert.True(other.SetPayout(Payout(), Now));
         Assert.True(other.SetPickupAddress(Address(), Now));
+        Assert.Equal(3, other.ProfileVersion);
     }
 }

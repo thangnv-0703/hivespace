@@ -5,7 +5,8 @@ using Identity.Domain;
 namespace Identity.Application.Features.Shops;
 
 /// <summary>
-/// Payload of <c>ShopChanged/v1</c> (contracts/events, FEAT-010 D-6): the public profile, the readiness flag and the version.
+/// Payload of <c>ShopChanged/v1</c> (contracts/events, FEAT-010 D-6, FEAT-012 D-2): the public profile, whether each readiness part is set,
+/// the readiness flag and the version.
 /// Never the pickup address, the phone or any bank field (FR-SHOP-009).
 /// </summary>
 public sealed record ShopChangedData(
@@ -14,6 +15,8 @@ public sealed record ShopChangedData(
     string Name,
     string? Description,
     string SellerType,
+    bool PickupAddressSet,
+    bool PayoutSet,
     bool SetupComplete,
     int Version,
     DateTimeOffset ChangedAt);
@@ -30,7 +33,7 @@ internal static class ShopSettings
             ShopChangedEvent,
             1,
             shop.Id.ToString(),
-            new ShopChangedData(shop.Id, shop.OwnerUserId, shop.Name, shop.Description, shop.SellerType, shop.SetupComplete, shop.ProfileVersion, now));
+            new ShopChangedData(shop.Id, shop.OwnerUserId, shop.Name, shop.Description, shop.SellerType, shop.PickupAddress is not null, shop.Payout is not null, shop.SetupComplete, shop.ProfileVersion, now));
 
     /// <summary>
     /// The unknown keys (and keys of the wrong type) first, as <c>common.validation_failed</c> on that key; a field already reported that

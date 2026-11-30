@@ -4,6 +4,7 @@ import net from 'node:net'
 import path from 'node:path'
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql'
 import pg from 'pg'
+import { startFakeIssuer, type FakeIssuer } from './issuer.ts'
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..')
 
@@ -15,6 +16,8 @@ export interface RunningService {
   signingKeyPem?: string
   /** The fake IdP standing in for Google (only for identity, FEAT-004 D-7). */
   fakeIdpUrl?: string
+  /** The fake token issuer the service trusts (only for catalog, FEAT-012 D-4). */
+  issuer?: FakeIssuer
   stop(): Promise<void>
 }
 
@@ -26,6 +29,8 @@ interface ServiceSpec {
   extraEnv(): Record<string, string>
   /** A helper process started before the service; its URL is passed to extraEnv. */
   fakeIdp?: boolean
+  /** Trust a fake token issuer started for the run (FEAT-012 T8). */
+  fakeIssuer?: boolean
 }
 
 // A syntactically valid emulator string pointing nowhere: the outbox relay logs a warning and retries,
@@ -59,6 +64,7 @@ const specs: Record<string, ServiceSpec> = {
     dir: 'catalog',
     project: 'Catalog.Api',
     connectionName: 'catalogdb',
+    fakeIssuer: true,
     // Inventory is not running; Catalog treats a failed probe as "availability unknown".
     extraEnv: () => ({ Inventory__GrpcAddress: 'http://127.0.0.1:1' }),
   },
@@ -115,6 +121,11 @@ async function start(name: string): Promise<RunningService> {
   const extraEnv = spec.extraEnv()
   const idp = spec.fakeIdp ? await startFakeIdp() : undefined
   if (idp) extraEnv.Identity__Google__Authority = idp.url
+  const issuer = spec.fakeIssuer ? await startFakeIssuer() : undefined
+  if (issuer) {
+    extraEnv.Auth__Issuer = issuer.issuer
+    extraEnv.Auth__MetadataAddress = issuer.metadataAddress
+  }
   const postgres = await new PostgreSqlContainer('pgvector/pgvector:pg17').start()
   const db = new pg.Pool({ connectionString: postgres.getConnectionUri() })
   const port = await freePort()
@@ -144,6 +155,7 @@ async function start(name: string): Promise<RunningService> {
     child.kill()
     await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))])
     await idp?.stop()
+    await issuer?.stop()
     await db.end()
     await postgres.stop()
   }
@@ -154,7 +166,7 @@ async function start(name: string): Promise<RunningService> {
     await stop()
     throw new Error(`${name} did not become ready: ${String(error)}\n${output.join('')}`)
   }
-  return { baseUrl, db, stop, signingKeyPem: extraEnv.Identity__SigningKeyPem, fakeIdpUrl: idp?.url }
+  return { baseUrl, db, stop, signingKeyPem: extraEnv.Identity__SigningKeyPem, fakeIdpUrl: idp?.url, issuer }
 }
 
 /** Builds and starts tools/fake-idp on a free loopback port, accepting only the test Google client. */

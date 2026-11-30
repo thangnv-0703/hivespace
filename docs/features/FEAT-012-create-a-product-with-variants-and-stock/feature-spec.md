@@ -2,8 +2,9 @@
 
 > Feature from: docs/implementation-plan.md · Epic: E3 Catalog
 > Implements: FR-CAT-001, FR-CAT-002, FR-CAT-004, FR-CAT-005, FR-CAT-020, FR-CAT-022, FR-CAT-023 (applied to products), FR-SHOP-011, FR-INV-001, FR-CUR-003 (product prices) · Uses: FR-CAT-003 (category tree, from FEAT-014), FR-ROLE-003, FR-ROLE-004, FR-LOC-004, FR-LOC-007, FR-CUR-002 · Realizes: UC-005 (main 1, 2, 3, 4; exc 4a, 4b) · Screens: SCR-SEL-004 (create mode)
-> Status: Draft
-> Date: 2026-11-27 (reopened for FEAT-014's open lists and attribute inheritance; review fix Q13)
+> Status: Agreed
+> Signed off: 2026-11-27
+> Date: 2026-11-27 (reopened for FEAT-014's open lists and attribute inheritance; review fix Q13; Q14–Q18)
 
 ## 1. Summary
 A seller whose shop is set up (FEAT-010) can list a product: they pick a category, fill in the title, description and the category's attributes, and describe what they sell as one or more variants, each with its own price in dong and its own stock. The product is live as soon as it is created. This is the first step that puts goods on the marketplace; without it buyers have nothing to find, put in a cart or order.
@@ -30,6 +31,10 @@ Acceptance criteria:
 - **AC-012-1.13** Given a list attribute that accepts other values, when the seller types more than 100 characters or only spaces, then the product is not created and that attribute is named.
 - **AC-012-1.14** Given a leaf with no attributes of its own under a category that has attributes, when the seller fills the form, then the form shows the nearest such ancestor's attributes, with their required/optional rules.
 - **AC-012-1.15** Given a list attribute that accepts other values and allows at most 5, when the seller submits 3 list values and 2 typed values, then the product is created; when they submit 3 list values and 3 typed values, then the product is not created and the attribute is named with its maximum of 5; a typed value equal to a picked one, ignoring case, counts once.
+- **AC-012-1.16** Given a free-text attribute (one with no list), when the seller enters more than 100 characters or only spaces in it, then the product is not created and that attribute is named; text of 1–100 characters is kept as written, without surrounding spaces.
+- **AC-012-1.17** Given a description of three paragraphs, when the product is created, then it holds the description as typed with its line breaks, and text such as "<b>giảm giá</b>" is kept as plain text, not as formatting.
+- **AC-012-1.18** Given the seller has typed into the create-product form and not submitted, when they try to leave it, then they are asked to confirm leaving and losing their changes; if they confirm, nothing is saved; if they cancel, the form stays as it was.
+- **AC-012-1.19** Given the seller has entered attribute values for a category, when they pick a different category, then they are asked to confirm that the attributes will be cleared; if they confirm, the new category's attribute fields show blank while title, description and variants stay; if they cancel, the category and attribute values stay as they were.
 
 ### US-012-2: Describe what I sell as variants with price and stock
 As a seller, I want to describe my product's options (such as colour and size) and give each combination its own price and stock, so that buyers can pick exactly what they want and I don't sell what I don't have.
@@ -54,6 +59,7 @@ Acceptance criteria:
 - **AC-012-3.4** Given an option with the values "Đỏ" and "đỏ", when the seller submits, then the product is rejected as having a duplicate variant combination.
 - **AC-012-3.5** Given options whose combinations exceed 50 variants (for example 8 colours × 7 sizes = 56), when the seller submits, then the product is rejected and the limit of 50 variants is stated.
 - **AC-012-3.6** Given the seller's language is en (or vi), when a product is rejected, then every error message is in that language.
+- **AC-012-3.7** Given a product with the options "Màu" and "Size", when the seller tries to add a third option such as "Chất liệu", then they cannot, and a product submitted with three options is rejected with the limit of 2 options stated.
 
 ### US-012-4: Be told my shop is not ready to sell
 As a seller who has not finished shop setup, I want to be told what is missing when I try to list a product, so that I know what to do first.
@@ -75,11 +81,14 @@ Acceptance criteria:
 | BR-012-4 | A product has either no options (exactly one variant) or 1–2 options named by the seller; every combination of the option values is a variant with its own price and stock. | FR-CAT-002 / Q3, Q7 |
 | BR-012-5 | Values within one option must differ, ignoring case; two equal values make a duplicate variant combination. | FR-CAT-005 / Q7 |
 | BR-012-6 | Every price is in VND, the only enabled currency, and is kept with its currency. | FR-CUR-001, FR-CUR-003 |
-| BR-012-7 | Each product has exactly one leaf category from the platform's category tree; required attributes of that category must be filled, optional ones may be blank. A list attribute takes one value, or several up to its maximum, as the category defines, and only values from its list unless it accepts other values; then the seller may also type their own text (cleaned of control characters and surrounding spaces, 1–100 characters; text equal to a list value ignoring case counts as that value). On a list that accepts other values and allows several, the seller may combine list values and typed text; together they count toward the maximum, and entries equal ignoring case count once. A leaf with no attributes of its own uses its nearest ancestor's. | FR-CAT-003, FR-CAT-004, FR-CAT-020, FR-CAT-022, FR-CAT-023 / Q8, Q10, Q11, Q12, Q13 |
+| BR-012-7 | Each product has exactly one leaf category from the platform's category tree; required attributes of that category must be filled, optional ones may be blank. A list attribute takes one value, or several up to its maximum, as the category defines, and only values from its list unless it accepts other values; then the seller may also type their own text (cleaned of control characters and surrounding spaces, 1–100 characters; text equal to a list value ignoring case counts as that value). On a list that accepts other values and allows several, the seller may combine list values and typed text; together they count toward the maximum, and entries equal ignoring case count once. A free-text attribute (one with no list) takes text cleaned the same way, 1–100 characters. A leaf with no attributes of its own uses its nearest ancestor's. | FR-CAT-003, FR-CAT-004, FR-CAT-020, FR-CAT-022, FR-CAT-023 / Q8, Q10, Q11, Q12, Q13, Q14 |
 | BR-012-8 | Product titles need not be unique, within a shop or across shops. | Q6 |
 | BR-012-9 | Seller-entered text (title, description, option names and values, free-text attribute values, text typed into a list that accepts other values) is shown as written, not translated; category and attribute names show in vi or en. | FR-LOC-007 |
 | BR-012-10 | A new variant's available stock equals the stock the seller entered; nothing is reserved yet. | FR-INV-001 |
 | BR-012-11 | Only a user with the Seller role can create a product, and only in their own shop. | FR-ROLE-003, FR-ROLE-004 |
+| BR-012-12 | The description is plain text: line breaks are kept, and there is no formatting (no bold, links or lists); anything that looks like markup is kept as typed text. | Q15 |
+| BR-012-13 | Nothing is kept from an unsubmitted form: leaving it with unsaved changes first asks the seller to confirm losing them. | BR-012-1 / Q16 |
+| BR-012-14 | Changing the category clears every attribute value entered, after the seller confirms; title, description and variants are kept. | Q17 |
 
 ## 4. Out of scope
 - **The category tree itself** and its attribute definitions — FEAT-014. FEAT-012 depends on it (see Q1 and §7).
@@ -106,6 +115,11 @@ Acceptance criteria:
 | Q11 | Agent | FEAT-014's amendment added FR-CAT-022 (open lists: a list attribute may accept the seller's own text) and FR-CAT-023 (a leaf with no attributes uses its nearest ancestor's). Reopen and amend FEAT-012? | Reopen and amend: typed text is cleaned, capped, shown as written, and text equal to a list value counts as that value. | 2026-11-26 | BR-012-7, BR-012-9; AC-012-1.10; added AC-012-1.11–1.14; status back to Draft |
 | Q12 | Agent | Longest text a seller may type into an open-list attribute? | 100 characters. | 2026-11-26 | BR-012-7; AC-012-1.13 |
 | Q13 | Agent | FEAT-014 Q39: on a list that accepts other values and allows several, may the seller mix picked and typed values? | Yes; together they count toward the maximum; entries equal ignoring case count once. | 2026-11-27 | BR-012-7; added AC-012-1.15 |
+| Q14 | Agent | Plain free-text attributes (no list) have no length rule. What applies? | The same as text typed into an open list: cleaned, 1–100 characters. | 2026-11-27 | BR-012-7; added AC-012-1.16 |
+| Q15 | Agent | How is the description written and shown? | Plain text with line breaks kept; no formatting. | 2026-11-27 | BR-012-12; added AC-012-1.17 |
+| Q16 | Agent | No drafts: what happens if the seller leaves the form halfway? | Warn before leaving with unsaved changes; if they leave, nothing is kept. | 2026-11-27 | BR-012-13; added AC-012-1.18 |
+| Q17 | Agent | If the seller changes the category after filling attributes, what happens to the values? | Clear all attribute values, after the seller confirms. | 2026-11-27 | BR-012-14; added AC-012-1.19 |
+| Q18 | User | Add a rule: a product has at most 2 variant options. | Already BR-012-3 and BR-012-4 (FR-CAT-005 notes); added an acceptance criterion so it is checked. | 2026-11-27 | Added AC-012-3.7 |
 
 Open, deferred: none.
 

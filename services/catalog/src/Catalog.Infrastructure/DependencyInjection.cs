@@ -1,6 +1,8 @@
 using Catalog.Application.Abstractions;
 using Catalog.Application.Features.Categories;
 using Catalog.Application.Features.Ping;
+using Catalog.Application.Features.Products;
+using Catalog.Application.Features.Shops;
 using Catalog.Infrastructure.CategorySource;
 using Catalog.Infrastructure.GrpcClients;
 using Catalog.Infrastructure.Messaging;
@@ -23,6 +25,8 @@ public static class DependencyInjection
     {
         builder.AddNpgsqlDbContext<CatalogDbContext>(DatabaseConnection);
         builder.AddEventBus<CatalogDbContext>(MessagingConnection, new MessagingOptions(EventsTopic, "catalog"));
+        // Identity's shop events feed the shop snapshot (FEAT-012 D-2, D-5); the AppHost names the subscription "catalog".
+        builder.AddInboxConsumer<CatalogDbContext>(MessagingConnection, subscription: "catalog", consumerName: "catalog");
 
         // "_grpc" selects the AppHost endpoint named grpc on the inventory resource (service discovery).
         builder.Services
@@ -34,12 +38,18 @@ public static class DependencyInjection
         builder.Services.AddScoped<IInventoryClient, InventoryClient>();
         builder.Services.AddScoped<ICategoryTreeSourceReader, JsonCategoryTreeSourceReader>();
         builder.Services.AddScoped<ICategoryTreeStore, EfCategoryTreeStore>();
-        builder.Services.AddScoped<ICategoryUsage, EmptyCategoryUsage>();
+        builder.Services.AddScoped<ICategoryUsage, EfCategoryUsage>();
         builder.Services.AddScoped<LoadCategoryTreeHandler>();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ListCategoriesHandler>();
         builder.Services.AddScoped<GetCategoryHandler>();
         builder.Services.AddScoped<PublishPingHandler>();
+        builder.Services.AddScoped<IShopSnapshotStore, EfShopSnapshotStore>();
+        builder.Services.AddScoped<ApplyShopEventHandler>();
+        builder.Services.AddScoped<IInboxHandler, ShopEventsInboxHandler>();
+        builder.Services.AddScoped<IProductStore, EfProductStore>();
+        builder.Services.AddScoped<ICatalogUnitOfWork, EfCatalogUnitOfWork>();
+        builder.Services.AddScoped<CreateProductHandler>();
         return builder;
     }
 }

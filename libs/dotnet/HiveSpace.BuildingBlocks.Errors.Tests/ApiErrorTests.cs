@@ -103,6 +103,45 @@ public sealed class ApiErrorTests
         Assert.DoesNotContain("secret", body.GetProperty("message").GetString(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("vi", "Giá phải từ 1.000 ₫ đến 100.000.000 ₫.")]
+    [InlineData("en", "The price must be from ₫1,000 to ₫100,000,000.")]
+    public void Format_fills_min_and_max_with_numbers_for_the_language(string language, string expected)
+    {
+        // FEAT-012 D-7, AC-012-3.2
+        var args = new Dictionary<string, long> { ["min"] = 1_000, ["max"] = 100_000_000 };
+
+        Assert.Equal(expected, MessageCatalog.Format("catalog.price_out_of_range", language, args));
+    }
+
+    [Theory]
+    [InlineData("vi")]
+    [InlineData("en")]
+    public void Format_without_args_is_the_plain_message(string language)
+    {
+        Assert.Equal(
+            MessageCatalog.MessageOf("catalog.category_not_leaf", language),
+            MessageCatalog.Format("catalog.category_not_leaf", language, null));
+        Assert.Equal(
+            MessageCatalog.MessageOf("identity.email_in_use", language),
+            MessageCatalog.Format("identity.email_in_use", language, new Dictionary<string, long>()));
+    }
+
+    [Fact]
+    public async Task Detail_args_fill_the_message_and_are_not_serialized()
+    {
+        // FEAT-012 D-7: Args reach only the message, never the JSON.
+        var args = new Dictionary<string, long> { ["max"] = 100_000_000 };
+        var (_, body) = await Run(
+            ApiException.Validation([new FieldError("title", "catalog.title_too_long", Args: args)]), "vi");
+
+        var detail = body.GetProperty("details")[0];
+        Assert.Equal("Tên sản phẩm tối đa 100.000.000 ký tự.", detail.GetProperty("message").GetString());
+        Assert.False(detail.TryGetProperty("args", out _));
+        Assert.False(detail.TryGetProperty("Args", out _));
+        Assert.Equal(["field", "code", "message"], detail.EnumerateObject().Select(p => p.Name).ToArray());
+    }
+
     private static async Task<(int Status, JsonElement Body)> Run(Exception exception, string language)
     {
         var context = await RunContext(exception, language);

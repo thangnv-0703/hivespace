@@ -33,6 +33,34 @@ public sealed class RoutingTests : IClassFixture<GatewayTestHost>
         Assert.Equal("corr-123", echoed.GetProperty("correlationId").GetString());
     }
 
+    [Fact]
+    public async Task Seller_product_create_needs_a_session_and_reaches_catalog_with_the_bearer_token()
+    {
+        // FEAT-012 §5.10: route catalog-seller, default authenticated policy and the token relay.
+        using var anonymous = _host.NewClient(GatewayTestHost.SellerOrigin);
+        using var unauthenticated = Post();
+        using var refused = await anonymous.SendAsync(unauthenticated, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
+
+        var token = _host.CreateAccessToken(DateTimeOffset.UtcNow.AddMinutes(10), subject: "seller-1", roles: ["Buyer", "Seller"]);
+        using var seller = _host.NewClient(GatewayTestHost.SellerOrigin);
+        await _host.SignInAsync(seller, token, "good-refresh");
+        using var authenticated = Post();
+        using var forwarded = await seller.SendAsync(authenticated, TestContext.Current.CancellationToken);
+
+        forwarded.EnsureSuccessStatusCode();
+        var echoed = await forwarded.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal("Bearer " + token, echoed.GetProperty("authorization").GetString());
+        Assert.Equal("/catalog-cluster/v1/seller/products", echoed.GetProperty("path").GetString());
+
+        static HttpRequestMessage Post()
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, "/v1/seller/products") { Content = JsonContent.Create(new { title = "x" }) };
+            request.Headers.Add("X-HS-CSRF", "1");
+            return request;
+        }
+    }
+
     [Theory]
     [InlineData("/v1/categories?parentId=1789")]
     [InlineData("/v1/categories/1795")]

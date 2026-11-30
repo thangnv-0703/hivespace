@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add product, validation errors</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#b42318}a:hover{color:#912018}
+</style>
+</helmet>
+<div style="width: 960px; height: 1060px; box-sizing: border-box; padding: 24px; background: #f9fafb; display: flex; flex-direction: column; gap: 24px; font-size: 14px">
+  <div role="alert" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fef3f2; color: #b42318">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <p style="margin: 0; font-weight: 600">Fix 4 problems to publish</p>
+      <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px">
+        <li><a href="#e-title">Product name: enter at least 10 characters.</a></li>
+        <li><a href="#e-brand">Thương hiệu: this attribute is required.</a></li>
+        <li><a href="#e-p">Đỏ / M price: the price must be from 1.000 ₫ to 100.000.000 ₫.</a></li>
+        <li><a href="#e-s">Đỏ / M stock: enter a whole number from 0 to 999.999.</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <section aria-labelledby="eb" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 id="eb" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Basic information</h2>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="e-title" style="font-weight: 500; color: #344054">Product name <span aria-hidden="true" style="color: #d92d20">*</span></label>
+      <input id="e-title" type="text" value="Áo thun" aria-invalid="true" aria-describedby="e-title-err" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #d92d20; border-radius: 8px; background: #ffffff; font: 400 14px 'Outfit','Noto Sans',sans-serif; color: #101828">
+      <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 12px">
+        <span id="e-title-err" style="display: flex; align-items: center; gap: 6px; color: #b42318"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Enter at least 10 characters.</span>
+        <span style="color: #667085; font-variant-numeric: tabular-nums">7 / 120</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ea" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 id="ea" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Attributes</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="e-brand" style="font-weight: 500; color: #344054">Thương hiệu <span aria-hidden="true" style="color: #d92d20">*</span></label>
+        <input id="e-brand" role="combobox" aria-expanded="false" aria-invalid="true" aria-describedby="e-brand-err" type="text" placeholder="Search or type" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #d92d20; border-radius: 8px; background: #ffffff; font: 400 14px 'Outfit','Noto Sans',sans-serif">
+        <span id="e-brand-err" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #b42318"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>This attribute is required.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="e-mat" style="font-weight: 500; color: #344054">Chất liệu</label>
+        <input id="e-mat" role="combobox" aria-expanded="false" type="text" value="Cotton, Spandex" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; background: #ffffff; font: 400 14px 'Outfit','Noto Sans',sans-serif">
+        <span style="font-size: 12px; color: #667085">Choose up to 5. 2 of 5 chosen.</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ev" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; display: flex; flex-direction: column; gap: 12px">
+    <h2 id="ev" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Price and stock</h2>
+    <div style="overflow-x: auto; border: 1px solid #e4e7ec; border-radius: 8px">
+      <table style="width: 100%; border-collapse: collapse">
+        <thead>
+          <tr style="background: #f2f4f7">
+            <th scope="col" style="text-align: left; padding: 10px 16px; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Màu</th>
+            <th scope="col" style="text-align: left; padding: 10px 16px; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Size</th>
+            <th scope="col" style="text-align: left; padding: 10px 16px; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Price (₫)</th>
+            <th scope="col" style="text-align: left; padding: 10px 16px; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 8px 16px 2px">Đỏ</td><td style="padding: 8px 16px 2px">M</td>
+            <td style="padding: 8px 16px 2px"><input id="e-p" aria-label="Đỏ / M price" aria-invalid="true" type="text" value="0" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d92d20; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+            <td style="padding: 8px 16px 2px"><input id="e-s" aria-label="Đỏ / M stock" aria-invalid="true" type="text" value="-1" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d92d20; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+          </tr>
+          <tr style="border-bottom: 1px solid #e4e7ec">
+            <td colspan="4" style="padding: 2px 16px 8px; font-size: 12px; color: #b42318">Price: from 1.000 ₫ to 100.000.000 ₫. Stock: a whole number from 0 to 999.999.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #e4e7ec">
+            <td style="padding: 8px 16px">Đỏ</td><td style="padding: 8px 16px">L</td>
+            <td style="padding: 8px 16px"><input aria-label="Đỏ / L price" type="text" value="149.000" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+            <td style="padding: 8px 16px"><input aria-label="Đỏ / L stock" type="text" value="20" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div role="status" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fffaeb; color: #b54708">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc6803" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+      <span>Another case, shown alone: 8 × 7 = 56 combinations. A product can have at most 50 variants. Remove some values.</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -14,6 +14,9 @@ public interface ICategoryReadStore
     /// <summary>The children of <paramref name="parentId"/> (the roots when null) ordered by position; <c>null</c> when the parent is not a category.</summary>
     Task<IReadOnlyList<Category>?> ListChildrenAsync(int? parentId, CancellationToken cancellationToken);
 
+    /// <summary>The category alone, for existence and <see cref="Category.IsLeaf"/> (FEAT-012 §5.3); <c>null</c> when it does not exist.</summary>
+    Task<Category?> FindAsync(int id, CancellationToken cancellationToken);
+
     /// <summary><c>null</c> when the category does not exist. A leaf's attributes are its effective ones (FR-CAT-023).</summary>
     Task<CategoryDetailData?> GetDetailAsync(int id, CancellationToken cancellationToken);
 

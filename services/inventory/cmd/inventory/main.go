@@ -53,7 +53,7 @@ func run() error {
 	}
 	defer pool.Close()
 
-	svc := app.New(postgres.Inbox{Pool: pool})
+	svc := app.New(postgres.Store{Pool: pool})
 
 	// gRPC on its own port (h2c), internal only (ADR-0019).
 	grpcServer := grpc.NewServer(grpc.StatsHandler(otelgrpc.NewServerHandler()))

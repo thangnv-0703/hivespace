@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product published</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+</style>
+</helmet>
+<div style="width: 720px; height: 500px; box-sizing: border-box; padding: 48px 24px; background: #f9fafb; display: flex; justify-content: center; align-items: flex-start; font-size: 14px">
+  <section aria-labelledby="pub-title" style="width: 100%; max-width: 576px; box-sizing: border-box; background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 40px 32px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#039855" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+    <h2 id="pub-title" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Product published</h2>
+    <p style="margin: 0; color: #101828">Áo thun cotton cổ tròn basic</p>
+    <p style="margin: 0; color: #667085; font-variant-numeric: tabular-nums">6 variants · 108 in stock</p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px">
+      <a href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif; text-decoration: none">Back to dashboard</a>
+      <button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #465fff; color: #ffffff; font: 500 14px 'Outfit','Noto Sans',sans-serif">Create another product</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":500}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
