@@ -27,7 +27,9 @@
       "loadFailed": "We couldn't load this category's attributes.",
       "noMatches": "No matches",
       "useText": "Use \"{text}\"",
-      "remove": "Remove {value}"
+      "remove": "Remove {value}",
+      "searchPlaceholder": "Search or choose…",
+      "clear": "Clear {value}"
     },
     "price": {
       "title": "Price and stock",

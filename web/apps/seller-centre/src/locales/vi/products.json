@@ -27,7 +27,9 @@
       "loadFailed": "Không tải được thuộc tính của danh mục này.",
       "noMatches": "Không có kết quả",
       "useText": "Dùng \"{text}\"",
-      "remove": "Bỏ {value}"
+      "remove": "Bỏ {value}",
+      "searchPlaceholder": "Tìm hoặc chọn…",
+      "clear": "Xóa {value}"
     },
     "price": {
       "title": "Giá và tồn kho",

@@ -559,6 +559,8 @@ const counter = (n: number, max: number) => `${number(n)} / ${number(max)}`
               :no-matches-text="t('products.attributes.noMatches')"
               :use-text-label="t('products.attributes.useText', { text: '{text}' })"
               :remove-label="t('products.attributes.remove', { value: '{value}' })"
+              :search-placeholder="t('products.attributes.searchPlaceholder')"
+              :clear-label="t('products.attributes.clear', { value: '{value}' })"
               :data-testid="`attribute-${a.id}`"
               :data-kind="`${a.kind}-${a.selection}`"
               @update:model-value="(v: ComboboxEntry[]) => setEntries(a.id, v)"

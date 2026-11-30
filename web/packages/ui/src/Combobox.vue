@@ -2,7 +2,7 @@
 /**
  * A searchable select, single or multiple (design.md §4.2 Combobox). Typing filters the options ignoring case and accents. With
  * `allowsCustom`, a last item 'Use "{text}"' adds the typed text when it matches no option. Multiple values show as chips;
- * Backspace in the empty input removes the last one. WAI-ARIA combobox pattern. Strings come from the caller (no i18n here).
+ * Backspace in the empty input removes the last one. A single value has a clear button; re-choosing it or Backspace clears it too. WAI-ARIA combobox pattern. Strings come from the caller (no i18n here).
  */
 import { Check, ChevronDown, Plus, X } from '@lucide/vue'
 import { computed, nextTick, ref, useId } from 'vue'
@@ -28,14 +28,28 @@ const props = withDefaults(
     error?: string
     required?: boolean
     disabled?: boolean
-    placeholder?: string
+    /** Shown while nothing is chosen, so the control reads as searchable ("Search or choose…"). */
+    searchPlaceholder?: string
     noMatchesText: string
     /** 'Use "{text}"'. */
     useTextLabel: string
     /** 'Remove {value}'. */
     removeLabel: string
+    /** 'Clear {value}': the clear button of a single combobox. */
+    clearLabel?: string
   }>(),
-  { multiple: false, max: 1, allowsCustom: false, label: undefined, hint: undefined, error: undefined, required: false, disabled: false, placeholder: undefined },
+  {
+    multiple: false,
+    max: 1,
+    allowsCustom: false,
+    label: undefined,
+    hint: undefined,
+    error: undefined,
+    required: false,
+    disabled: false,
+    searchPlaceholder: undefined,
+    clearLabel: 'Clear {value}',
+  },
 )
 const emit = defineEmits<{ 'update:modelValue': [value: ComboboxEntry[]]; blur: [] }>()
 
@@ -68,10 +82,17 @@ const items = computed(() => [
   ...filtered.value.map((o) => ({ key: `o${o.value}`, option: o as ComboboxOption | null, disabled: atLimit.value && !chosenValues.value.has(o.value) })),
   ...(ownText.value ? [{ key: 'own', option: null, disabled: atLimit.value }] : []),
 ])
-const shownText = computed(() => (!props.multiple && !open.value && props.modelValue[0] ? labelOf(props.modelValue[0]) : query.value))
+const chosenSingle = computed(() => (!props.multiple && props.modelValue[0] ? props.modelValue[0] : undefined))
+const shownText = computed(() => (chosenSingle.value && !open.value ? labelOf(chosenSingle.value) : query.value))
+/** While a single combobox is open its value stays visible as the placeholder; typing replaces it as a search. */
+const shownPlaceholder = computed(() => (chosenSingle.value ? labelOf(chosenSingle.value) : props.modelValue.length === 0 ? props.searchPlaceholder : undefined))
+const canClear = computed(() => !!chosenSingle.value && !props.disabled)
+
+/** Set while `clear()` puts the focus back, so that focus does not open the list. */
+let keepClosed = false
 
 function show() {
-  if (props.disabled) return
+  if (props.disabled || keepClosed) return
   open.value = true
   active.value = Math.min(active.value, Math.max(items.value.length - 1, 0))
 }
@@ -81,7 +102,9 @@ function choose(index: number) {
   if (!item || item.disabled) return
   const entry: ComboboxEntry = item.option ? { value: item.option.value } : { text: ownText.value as string }
   if (!props.multiple) {
-    emit('update:modelValue', [entry])
+    // Choosing the checked option again clears it, as in multiple mode.
+    const same = item.option && chosenValues.value.has(item.option.value)
+    emit('update:modelValue', same ? [] : [entry])
     open.value = false
   } else if (item.option && chosenValues.value.has(item.option.value)) {
     emit('update:modelValue', props.modelValue.filter((e) => e.value !== item.option!.value))
@@ -91,6 +114,15 @@ function choose(index: number) {
   query.value = ''
   // Multiple stays open for the next pick; mousedown.prevent kept the focus in the input either way.
   if (props.multiple) void nextTick(() => input.value?.focus())
+}
+
+function clear() {
+  emit('update:modelValue', [])
+  query.value = ''
+  open.value = false
+  keepClosed = true
+  input.value?.focus()
+  keepClosed = false
 }
 
 function remove(index: number) {
@@ -111,8 +143,9 @@ function onKeydown(event: KeyboardEvent) {
     }
   } else if (event.key === 'Escape') {
     open.value = false
-  } else if (event.key === 'Backspace' && query.value === '' && props.multiple && props.modelValue.length > 0) {
-    remove(props.modelValue.length - 1)
+  } else if (event.key === 'Backspace' && query.value === '' && props.modelValue.length > 0) {
+    if (props.multiple) remove(props.modelValue.length - 1)
+    else emit('update:modelValue', [])
   }
 }
 
@@ -139,7 +172,8 @@ function onFocusOut(event: FocusEvent) {
     </label>
     <div
       :class="[
-        'relative flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-lg border bg-bg-surface py-1.5 pl-3.5 pr-10 shadow-xs focus-within:shadow-focus',
+        'relative flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-lg border bg-bg-surface py-1.5 pl-3.5 shadow-xs focus-within:shadow-focus',
+        canClear ? 'pr-16' : 'pr-10',
         error ? 'border-feedback-error-icon' : 'border-border-control',
         disabled ? 'cursor-not-allowed opacity-50' : '',
       ]"
@@ -166,13 +200,24 @@ function onFocusOut(event: FocusEvent) {
         :aria-invalid="error ? true : undefined"
         :aria-describedby="error ? `${id}-error` : hint ? `${id}-hint` : undefined"
         :value="shownText"
-        :placeholder="modelValue.length === 0 ? placeholder : undefined"
+        :placeholder="shownPlaceholder"
         :disabled="disabled"
         class="min-w-24 flex-1 bg-transparent text-base text-text-primary outline-none placeholder:text-text-muted sm:text-sm"
         @focus="show"
         @input="onInput"
         @keydown="onKeydown"
       />
+      <button
+        v-if="canClear"
+        type="button"
+        class="absolute right-9 top-2 inline-flex size-7 items-center justify-center rounded-lg text-text-muted hover:bg-bg-subtle hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring"
+        :aria-label="clearLabel.replace('{value}', chosenSingle ? labelOf(chosenSingle) : '')"
+        data-testid="combobox-clear"
+        @mousedown.prevent
+        @click.stop="clear"
+      >
+        <X class="size-4" aria-hidden="true" />
+      </button>
       <ChevronDown class="pointer-events-none absolute right-3.5 top-3 size-5 text-text-muted" aria-hidden="true" />
     </div>
 

@@ -86,6 +86,42 @@ describe('Combobox', () => {
     expect(input.attributes('role')).toBe('combobox')
     expect(input.attributes('aria-controls')).toBe(wrapper.get('[role=listbox]').attributes('id'))
   })
+
+  it('reads as searchable: the search placeholder when empty, the chosen value as placeholder while open', async () => {
+    const { wrapper } = mountCombo({ searchPlaceholder: 'Search or choose…' })
+    expect(wrapper.get('input').attributes('placeholder')).toBe('Search or choose…')
+
+    await wrapper.setProps({ modelValue: [{ value: 3 }] })
+    await wrapper.get('input').trigger('focus')
+    expect((wrapper.get('input').element as HTMLInputElement).value).toBe('')
+    expect(wrapper.get('input').attributes('placeholder')).toBe('Apple')
+  })
+
+  it('single: the labelled clear button empties the value; none without a value or in multiple mode', async () => {
+    const { wrapper, model } = mountCombo({ modelValue: [{ value: 1 }], clearLabel: 'Clear {value}' })
+    const clear = wrapper.get('[data-testid=combobox-clear]')
+    expect(clear.attributes('aria-label')).toBe('Clear Samsung')
+
+    await clear.trigger('click')
+    expect(model()).toEqual([])
+    expect(wrapper.get('input').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('[data-testid=combobox-clear]').exists()).toBe(false)
+
+    const multiple = mountCombo({ multiple: true, max: 3, modelValue: [{ value: 1 }] })
+    expect(multiple.wrapper.find('[data-testid=combobox-clear]').exists()).toBe(false)
+  })
+
+  it('single: choosing the checked option again, or Backspace in the empty input, clears it', async () => {
+    const { wrapper, model } = mountCombo({ modelValue: [{ value: 3 }] })
+    await wrapper.get('input').trigger('focus')
+    await wrapper.findAll('[role=option]')[2]!.trigger('mousedown')
+    expect(model()).toEqual([])
+
+    await wrapper.setProps({ modelValue: [{ value: 2 }] })
+    await wrapper.get('input').trigger('focus')
+    await wrapper.get('input').trigger('keydown', { key: 'Backspace' })
+    expect(model()).toEqual([])
+  })
 })
 
 describe('MoneyInput', () => {
