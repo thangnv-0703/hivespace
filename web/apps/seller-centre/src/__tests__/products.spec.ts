@@ -111,6 +111,19 @@ describe('ProductEditorPage (SCR-SEL-004)', () => {
     expect(wrapper.get('[data-testid=category-path]').text()).toContain('Điện thoại Smartphone')
   })
 
+  it('AC-012-1.3: attribute names show in the UI language', async () => {
+    const vi_ = await mountEditor('vi')
+    await pickSmartphones(vi_.wrapper)
+    expect(vi_.wrapper.get('[data-testid=attribute-1001]').text()).toContain('Thương hiệu')
+    expect(vi_.wrapper.get('[data-testid=attribute-1001]').text()).not.toContain('Brand')
+    vi_.wrapper.unmount()
+
+    const en = await mountEditor('en')
+    await pickSmartphones(en.wrapper)
+    expect(en.wrapper.get('[data-testid=attribute-1001]').text()).toContain('Brand')
+    expect(en.wrapper.get('[data-testid=attribute-1001]').text()).not.toContain('Thương hiệu')
+  })
+
   it('AC-012-1.4: attribute fields render by kind and selection', async () => {
     const { wrapper } = await mountEditor()
     await pickSmartphones(wrapper)
