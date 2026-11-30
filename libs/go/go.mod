@@ -1,6 +1,6 @@
 module hivespace.dev/libs/go
 
-go 1.26.0
+go 1.26.11
 
 require (
 	github.com/Azure/azure-sdk-for-go/sdk/messaging/azservicebus v1.11.0
