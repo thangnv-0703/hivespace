@@ -1,0 +1,960 @@
+{
+ "meta": {
+  "title": "FEAT-013 — Manage products and stock",
+  "subtitle": "Design solution from <code>technical-design.md</code>: the seller lists, edits, restocks, deactivates and reactivates their own products. Catalog owns products and variants; every seller stock change goes through Catalog to one atomic Inventory call, <code>ApplyStockChanges</code>, before Catalog commits. Pick a flow to follow one UC-006 path; click any arrow for its data contract.",
+  "description": "Five seller endpoints in Catalog: list, read, PUT product (Idempotency-Key, version), PUT stock, PUT status. A product edit takes the shared tree lock and the product row lock, checks the version, validates every FEAT-012 rule plus the edit rules, then (only when it removes variants or sets stock) calls Inventory ApplyStockChanges with the seller's bearer. Inventory locks the stock rows, refuses below-reserved targets and reserved removals all-or-nothing, records adjust movements and retires removed variants. Catalog then commits the new version with ProductChanged and VariantCreated in the outbox.",
+  "viewBox": [
+   1600,
+   720
+  ],
+  "wide": true,
+  "links": [
+   {
+    "href": "technical-design.md",
+    "label": "technical-design.md"
+   },
+   {
+    "href": "../FEAT-012-create-a-product-with-variants-and-stock/design-flow.html",
+    "label": "FEAT-012 flow"
+   }
+  ],
+  "kindLabels": {
+   "security": "Gateway / auth",
+   "backend": "Event bus",
+   "database": "Store",
+   "external": "Person"
+  },
+  "edgeLabels": {
+   "dashed": "Event"
+  },
+  "overview": [
+   [
+    "Implements",
+    "FR-CAT-006, 007, 008, 009, 010, FR-INV-010, FR-INV-011"
+   ],
+   [
+    "Realizes",
+    "UC-006 main 1–3; alt 2a, 2b; exc 1a, 3a, 3b, 3c"
+   ],
+   [
+    "Screens",
+    "SCR-SEL-003, SCR-SEL-004 edit mode (ui-design)"
+   ],
+   [
+    "Builds",
+    "listMyProducts, getMyProduct, updateMyProduct, setMyProductStock, setMyProductStatus; gRPC GetStock, ApplyStockChanges; libs/go/authx; ProductChanged status inactive"
+   ],
+   [
+    "Schema",
+    "Catalog ManageProducts: Status inactive, LastEditKey, RemovedAt, list index, unaccent · Inventory 0003: retired_at, stock_movements, stock_changes"
+   ],
+   [
+    "Depends on",
+    "FEAT-012 (products, events, snapshot), FEAT-014 (tree lock)"
+   ]
+  ],
+  "footnote": "Source: <code>docs/features/FEAT-013-manage-products-and-stock/technical-design.md</code> (§3 contracts, §4 schema, §5 components, §7 decisions, §8 open items). Generated with html-flow-diagram; edit <code>design-flow.model.json</code> and rebuild."
+ },
+ "frames": [
+  {
+   "x": 690,
+   "y": 140,
+   "w": 340,
+   "h": 520,
+   "label": "Catalog service (.NET)",
+   "style": "frame",
+   "tone": "service",
+   "labelPos": "bottom"
+  },
+  {
+   "x": 1060,
+   "y": 140,
+   "w": 260,
+   "h": 290,
+   "label": "Postgres catalogdb",
+   "style": "frame",
+   "tone": "database",
+   "labelPos": "bottom"
+  },
+  {
+   "x": 1350,
+   "y": 140,
+   "w": 240,
+   "h": 520,
+   "label": "Inventory (Go)",
+   "style": "frame",
+   "tone": "service",
+   "labelPos": "bottom"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "browser",
+   "kind": "external",
+   "x": 20,
+   "y": 330,
+   "w": 150,
+   "h": 50,
+   "label": "Browser",
+   "sub": "seller",
+   "desc": "The seller on the seller host. Never holds a token."
+  },
+  {
+   "id": "spa",
+   "kind": "frontend",
+   "x": 210,
+   "y": 310,
+   "w": 200,
+   "h": 90,
+   "label": "Seller centre SPA",
+   "sub": "SCR-SEL-003, 004 edit",
+   "desc": "<code>features/products</code>: list with q, status filter and pager; quick stock panel; editor edit mode holding <code>version</code> and one <code>Idempotency-Key</code> per session; keeps a combination's <code>variantId</code> when the grid rebuilds; sends <code>stock</code> only for changed variants; confirm before deactivate; Reload on <code>catalog.product_changed</code> (§5.8).",
+   "sub2": "/products, /products/:id"
+  },
+  {
+   "id": "gw",
+   "kind": "security",
+   "x": 470,
+   "y": 310,
+   "w": 170,
+   "h": 90,
+   "label": "Gateway + BFF",
+   "sub": "route catalog-seller",
+   "desc": "Existing route <code>/v1/seller/{**rest}</code>, policy <code>authenticated</code>, token relay. No change.",
+   "sub2": "/v1/seller/**"
+  },
+  {
+   "id": "identity",
+   "kind": "service",
+   "x": 470,
+   "y": 40,
+   "w": 170,
+   "h": 60,
+   "label": "Identity",
+   "sub": "JWKS issuer",
+   "desc": "Issues ES256 access tokens. Catalog (JwtBearer) and now Inventory (<code>libs/go/authx</code>) validate them by discovery and JWKS (D-9)."
+  },
+  {
+   "id": "api",
+   "kind": "service",
+   "x": 720,
+   "y": 170,
+   "w": 280,
+   "h": 70,
+   "label": "Seller product API",
+   "sub": "policy seller, 5 routes",
+   "desc": "<code>SellerProductEndpoints</code>: GET list, GET detail, PUT product, PUT /stock, PUT /status. Shop from <code>sub</code> only; another shop's product is 404 (D-14). Hand-read bodies; list query read as strings.",
+   "sub2": "/v1/seller/products/…"
+  },
+  {
+   "id": "handlers",
+   "kind": "service",
+   "x": 720,
+   "y": 300,
+   "w": 280,
+   "h": 70,
+   "label": "Product handlers",
+   "sub": "list, get, update, stock, status",
+   "desc": "<code>UpdateMyProduct</code> runs §3.3: key → product in shop → replay (LastEditKey) → shape → tree lock + FOR UPDATE + version → validate → Inventory → apply and outbox → commit. <code>SetMyProductStatus</code> checks shop readiness on reactivate.",
+   "sub2": "UpdateMyProduct, SetMyProductStock…"
+  },
+  {
+   "id": "domain",
+   "kind": "service",
+   "x": 720,
+   "y": 430,
+   "w": 280,
+   "h": 60,
+   "label": "ProductEdit + Validator",
+   "sub": "domain, pure",
+   "desc": "<code>ProductValidator</code> (FEAT-012 rules, BR-013-2) and <code>ProductEdit.Plan</code>: keep by id with unchanged combination, add, remove (D-5). <code>Product.ApplyEdit</code>, <code>Deactivate</code>, <code>Reactivate</code>."
+  },
+  {
+   "id": "invclient",
+   "kind": "service",
+   "x": 720,
+   "y": 560,
+   "w": 280,
+   "h": 60,
+   "label": "InventoryClient",
+   "sub": "gRPC, 2 s deadline",
+   "desc": "Forwards the seller's <code>authorization</code>; chunks GetStock at 1000 ids; maps FAILED_PRECONDITION + PreconditionFailure to <code>InventoryConflictException</code>, UNAVAILABLE or deadline to <code>InventoryUnavailableException</code> (§5.4)."
+  },
+  {
+   "id": "bus",
+   "kind": "backend",
+   "x": 1080,
+   "y": 40,
+   "w": 220,
+   "h": 60,
+   "label": "Service Bus",
+   "sub": "topic hivespace-events",
+   "desc": "Carries ProductChanged (consumer later: Search-AI, FEAT-018) and VariantCreated (Inventory)."
+  },
+  {
+   "id": "catdb",
+   "kind": "database",
+   "x": 1080,
+   "y": 170,
+   "w": 220,
+   "h": 120,
+   "label": "catalogdb",
+   "sub": "products, variants",
+   "desc": "<code>products</code>: Status active|inactive, Version, LastEditKey, index (ShopId, UpdatedAt desc). <code>variants.RemovedAt</code> (soft removal, kept for orders). <code>unaccent</code> for title search (D-8).",
+   "sub2": "shop_snapshots, tree"
+  },
+  {
+   "id": "outbox",
+   "kind": "database",
+   "x": 1080,
+   "y": 330,
+   "w": 220,
+   "h": 60,
+   "label": "Catalog outbox",
+   "sub": "ProductChanged, VariantCreated",
+   "desc": "Each edit or status change: one ProductChanged (new version, live variants, status). One VariantCreated per added variant."
+  },
+  {
+   "id": "invevents",
+   "kind": "service",
+   "x": 1370,
+   "y": 170,
+   "w": 200,
+   "h": 60,
+   "label": "VariantCreated handler",
+   "sub": "row exists → no-op",
+   "desc": "Creates the stock row and an <code>adjust</code> movement for the initial on-hand; ON CONFLICT DO NOTHING when the edit already created it (D-15)."
+  },
+  {
+   "id": "invdb",
+   "kind": "database",
+   "x": 1370,
+   "y": 290,
+   "w": 200,
+   "h": 90,
+   "label": "inventorydb",
+   "sub": "stock, movements",
+   "desc": "<code>stock.retired_at</code>; <code>stock_movements</code> (change, reason adjust, reference, after values); <code>stock_changes</code> (change_id idempotency).",
+   "sub2": "stock_changes"
+  },
+  {
+   "id": "invapp",
+   "kind": "service",
+   "x": 1370,
+   "y": 430,
+   "w": 200,
+   "h": 60,
+   "label": "Stock app + domain",
+   "sub": "PlanChanges, one tx",
+   "desc": "One transaction: stock_changes insert (replay → no-op), create missing rows, lock rows FOR UPDATE in id order, PlanChanges (BelowReserved, HasReservations, Retired), update, retire, movements (§5.6)."
+  },
+  {
+   "id": "invgrpc",
+   "kind": "security",
+   "x": 1370,
+   "y": 560,
+   "w": 200,
+   "h": 60,
+   "label": "Inventory gRPC",
+   "sub": "authx: role Seller",
+   "desc": "<code>GetStock</code> and <code>ApplyStockChanges</code> behind the bearer interceptor (D-9); <code>GetAvailability</code> stays anonymous (FEAT-015)."
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "browser",
+   "to": "spa",
+   "s": "emphasis",
+   "label": "edit",
+   "data": {
+    "p": "Product fields, variant grid, changed stock, status actions",
+    "f": "SPA form",
+    "c": "internal",
+    "s": "Client checks mirror the server; the server decides"
+   }
+  },
+  {
+   "id": "e2",
+   "from": "spa",
+   "to": "gw",
+   "s": "emphasis",
+   "label": "PUT",
+   "data": {
+    "p": "PUT /v1/seller/products/{id} · Idempotency-Key · UpdateProductRequest {version, categoryId, title, description, attributes, options, variants[{variantId?, optionValues, price: Money, stock?}]}; also GET list and detail, PUT …/stock {variants[{variantId, onHand}]}, PUT …/status {status}",
+    "f": "HTTPS JSON, cookie, X-HS-CSRF, Accept-Language",
+    "c": "internal",
+    "s": "200 ProductDetail · 400 · 401 · 403 · 404 · 409 catalog.product_changed / catalog.stock_reserved / catalog.shop_not_ready · 503"
+   }
+  },
+  {
+   "id": "e3",
+   "from": "gw",
+   "to": "api",
+   "s": "emphasis",
+   "label": "relay",
+   "data": {
+    "p": "The same request with Authorization: Bearer",
+    "f": "HTTP",
+    "c": "internal",
+    "s": "Gateway rejects anonymous calls; Catalog validates the token itself"
+   }
+  },
+  {
+   "id": "e15",
+   "from": "api",
+   "to": "identity",
+   "s": "security",
+   "label": "JWKS",
+   "data": {
+    "p": "Discovery and JWKS (ES256 public keys)",
+    "f": "HTTP GET, cached",
+    "c": "public",
+    "s": "Issuer, signature, lifetime; no audience"
+   },
+   "fromSide": "left",
+   "fromAt": 0.25,
+   "toSide": "bottom",
+   "toAt": 0.75,
+   "via": [
+    [
+     660,
+     187
+    ],
+    [
+     660,
+     125
+    ],
+    [
+     597,
+     125
+    ]
+   ]
+  },
+  {
+   "id": "e4",
+   "from": "api",
+   "to": "handlers",
+   "s": "emphasis",
+   "label": "command",
+   "data": {
+    "p": "Draft + version + key + owner (sub)",
+    "f": "in-process",
+    "c": "internal",
+    "s": "Shop never from the body (FR-ROLE-004)"
+   }
+  },
+  {
+   "id": "e5",
+   "from": "handlers",
+   "to": "domain",
+   "s": "emphasis",
+   "label": "validate",
+   "data": {
+    "p": "ProductDraft, current Product → errors or EditPlan {targets, retire, added}",
+    "f": "in-process",
+    "c": "internal",
+    "s": "All errors in one 400"
+   }
+  },
+  {
+   "id": "e6",
+   "from": "handlers",
+   "to": "catdb",
+   "s": "emphasis",
+   "label": "lock, commit",
+   "data": {
+    "p": "Tree lock shared; SELECT product FOR UPDATE; version check; list page query; then the new version",
+    "f": "EF Core / Npgsql, one transaction",
+    "c": "internal",
+    "s": "Parameterized SQL; version mismatch → 409 product_changed"
+   }
+  },
+  {
+   "id": "e7",
+   "from": "handlers",
+   "to": "outbox",
+   "s": "default",
+   "label": "stage",
+   "data": {
+    "p": "ProductChanged/v1 {…, status, variants (live), version} + VariantCreated/v1 per added variant",
+    "f": "outbox rows in the same transaction",
+    "c": "internal",
+    "s": "Nothing staged on refusal or no-op (TAC-013-4)"
+   }
+  },
+  {
+   "id": "e8",
+   "from": "handlers",
+   "to": "invclient",
+   "s": "emphasis",
+   "label": "stock change",
+   "data": {
+    "p": "StockChange {changeId = Idempotency-Key, targets, retire, reference product:<id>}",
+    "f": "in-process port IInventoryClient",
+    "c": "internal",
+    "s": "Only when the edit removes variants or sets stock"
+   },
+   "fromSide": "left",
+   "toSide": "left",
+   "fromAt": 0.75,
+   "toAt": 0.4,
+   "via": [
+    [
+     705,
+     352
+    ],
+    [
+     705,
+     584
+    ]
+   ],
+   "lx": 650,
+   "ly": 520
+  },
+  {
+   "id": "e9",
+   "from": "invclient",
+   "to": "invgrpc",
+   "s": "emphasis",
+   "label": "ApplyStockChanges",
+   "data": {
+    "p": "ApplyStockChanges {change_id, targets[{variant_id, on_hand}], retire_variant_ids, reference} · GetStock {variant_ids ≤ 1000}",
+    "f": "gRPC h2c, deadline 2 s, metadata authorization: Bearer",
+    "c": "internal",
+    "s": "FAILED_PRECONDITION + ErrorInfo + PreconditionFailure (BELOW_RESERVED, HAS_RESERVATIONS, RETIRED); UNAVAILABLE → 503"
+   }
+  },
+  {
+   "id": "e16",
+   "from": "invgrpc",
+   "to": "identity",
+   "s": "security",
+   "label": "JWKS",
+   "data": {
+    "p": "Discovery and JWKS",
+    "f": "HTTP GET, cached (authx)",
+    "c": "public",
+    "s": "Signature, issuer, lifetime; role Seller"
+   },
+   "fromSide": "right",
+   "toSide": "top",
+   "fromAt": 0.5,
+   "toAt": 0.5,
+   "via": [
+    [
+     1590,
+     590
+    ],
+    [
+     1590,
+     20
+    ],
+    [
+     555,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "e10",
+   "from": "invgrpc",
+   "to": "invapp",
+   "s": "emphasis",
+   "label": "apply",
+   "data": {
+    "p": "Change and plan",
+    "f": "in-process",
+    "c": "internal",
+    "s": "Range and UUID checks in app"
+   }
+  },
+  {
+   "id": "e11",
+   "from": "invapp",
+   "to": "invdb",
+   "s": "emphasis",
+   "label": "one tx",
+   "data": {
+    "p": "stock_changes, stock FOR UPDATE, updates, retired_at, stock_movements",
+    "f": "pgx, one transaction",
+    "c": "internal",
+    "s": "All-or-nothing; reserved ≤ on_hand check"
+   }
+  },
+  {
+   "id": "e12",
+   "from": "outbox",
+   "to": "bus",
+   "s": "dashed",
+   "label": "relay",
+   "data": {
+    "p": "ProductChanged/v1, VariantCreated/v1 in the ADR-0002 envelope",
+    "f": "AMQP, at least once",
+    "c": "internal",
+    "s": "Relay polls the outbox"
+   },
+   "fromSide": "right",
+   "toSide": "right",
+   "fromAt": 0.5,
+   "toAt": 0.5,
+   "via": [
+    [
+     1335,
+     360
+    ],
+    [
+     1335,
+     70
+    ]
+   ]
+  },
+  {
+   "id": "e13",
+   "from": "bus",
+   "to": "invevents",
+   "s": "dashed",
+   "label": "VariantCreated",
+   "data": {
+    "p": "VariantCreated/v1 {variantId, productId, shopId, onHand}",
+    "f": "subscription inventory",
+    "c": "internal",
+    "s": "Inbox dedupe (NFR-REL-005)"
+   },
+   "fromSide": "top",
+   "toSide": "top",
+   "fromAt": 0.8,
+   "toAt": 0.5,
+   "via": [
+    [
+     1256,
+     28
+    ],
+    [
+     1470,
+     28
+    ]
+   ]
+  },
+  {
+   "id": "e14",
+   "from": "invevents",
+   "to": "invdb",
+   "s": "dashed",
+   "label": "if absent",
+   "data": {
+    "p": "stock row + adjust movement, or no-op",
+    "f": "pgx, one transaction with the inbox",
+    "c": "internal",
+    "s": "ON CONFLICT DO NOTHING"
+   }
+  }
+ ],
+ "flows": {
+  "all": {
+   "title": "FEAT-013 design solution",
+   "intro": "List, edit, quick stock, deactivate and reactivate, the refusals, and Inventory being unavailable."
+  },
+  "list": {
+   "title": "See my products (UC-006 main 1)",
+   "button": "List",
+   "color": "frontend",
+   "tags": [
+    "FR-CAT-010",
+    "AC-013-1.1..1.9"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e1",
+      "e2",
+      "e3"
+     ],
+     "t": "<strong>Open the list</strong>: <code>GET /v1/seller/products?page&amp;q&amp;status</code>."
+    },
+    {
+     "e": [
+      "e4",
+      "e6"
+     ],
+     "t": "<strong>Page in Catalog</strong>: own shop, title search ignoring case and accents, status filter, 20 by updatedAt desc, price range and live variant count."
+    },
+    {
+     "e": [
+      "e8",
+      "e9",
+      "e10",
+      "e11"
+     ],
+     "t": "<strong>Stock for the page</strong>: one <code>GetStock</code> over the page's variants fills <code>availableStock</code>. For <code>out_of_stock</code>, GetStock over all the shop's live variants first (D-7)."
+    },
+    {
+     "e": [
+      "e3",
+      "e2",
+      "e1"
+     ],
+     "t": "<strong>200 ProductSummaryPage</strong> with <code>PageMeta</code>."
+    }
+   ]
+  },
+  "edit": {
+   "title": "Edit a product (UC-006 main 2–3)",
+   "button": "Edit",
+   "color": "service",
+   "tags": [
+    "FR-CAT-006",
+    "FR-INV-011",
+    "AC-013-2.2, 2.4, 2.5"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e1",
+      "e2",
+      "e3"
+     ],
+     "t": "<strong>Save</strong> the full product with <code>version</code> and the session's <code>Idempotency-Key</code>; kept variants carry ids, changed stock only."
+    },
+    {
+     "e": [
+      "e4",
+      "e6"
+     ],
+     "t": "<strong>Lock and check</strong>: product in the caller's shop, replay check, shared tree lock, <code>FOR UPDATE</code>, version equal."
+    },
+    {
+     "e": [
+      "e5"
+     ],
+     "t": "<strong>Validate and plan</strong>: every FEAT-012 rule plus keep, add and remove (§3.4)."
+    },
+    {
+     "e": [
+      "e8",
+      "e9",
+      "e10",
+      "e11"
+     ],
+     "t": "<strong>Inventory first</strong>: ApplyStockChanges sets targets, creates new variants' rows, retires removed ones and records adjust movements, all-or-nothing."
+    },
+    {
+     "e": [
+      "e6",
+      "e7"
+     ],
+     "t": "<strong>Commit</strong>: version + 1, RemovedAt on removed variants, ProductChanged and VariantCreated staged."
+    },
+    {
+     "e": [
+      "e12",
+      "e13",
+      "e14"
+     ],
+     "t": "<strong>Events</strong>: VariantCreated reaches Inventory; the row exists, so it is a no-op (D-15)."
+    }
+   ]
+  },
+  "refused": {
+   "title": "Refused edits (exc 3a, 3b, 3c, 1a)",
+   "button": "Refused",
+   "color": "security",
+   "tags": [
+    "FR-INV-010",
+    "AC-013-2.6, 2.8, 2.12, 2.13, 3.3"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e2",
+      "e3",
+      "e4"
+     ],
+     "t": "<strong>Another shop's product</strong> → 404; nothing else is read (exc 1a)."
+    },
+    {
+     "e": [
+      "e6"
+     ],
+     "t": "<strong>Changed meanwhile</strong>: the version differs under the row lock → <code>409 catalog.product_changed</code>, Reload offered (exc 3c)."
+    },
+    {
+     "e": [
+      "e8",
+      "e9",
+      "e10",
+      "e11"
+     ],
+     "t": "<strong>Reserved stock</strong>: Inventory finds a removed variant with reserved stock, or a target below reserved → FAILED_PRECONDITION; nothing applied (exc 3a, 3b)."
+    },
+    {
+     "e": [
+      "e3",
+      "e2",
+      "e1"
+     ],
+     "t": "<strong>409 catalog.stock_reserved</strong> with one detail per variant naming the reserved quantity; Catalog rolled back."
+    }
+   ]
+  },
+  "stock": {
+   "title": "Quick stock edit (UC-006 main 2)",
+   "button": "Stock",
+   "color": "database",
+   "tags": [
+    "FR-CAT-007",
+    "FR-INV-010",
+    "AC-013-3.1, 3.5, 3.7"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e1",
+      "e2",
+      "e3"
+     ],
+     "t": "<strong>Set totals</strong>: <code>PUT …/stock {variants[{variantId, onHand}]}</code> from the list panel or the editor."
+    },
+    {
+     "e": [
+      "e4",
+      "e8"
+     ],
+     "t": "<strong>Check ownership</strong>: live variants of the seller's product; no product version involved (D-4)."
+    },
+    {
+     "e": [
+      "e9",
+      "e10",
+      "e11"
+     ],
+     "t": "<strong>Apply atomically</strong>: rows locked, never below reserved, one adjust movement per non-zero change."
+    },
+    {
+     "e": [
+      "e3",
+      "e2",
+      "e1"
+     ],
+     "t": "<strong>200 StockList</strong> with on-hand, reserved and available."
+    }
+   ]
+  },
+  "status": {
+   "title": "Deactivate and reactivate (alt 2a, 2b)",
+   "button": "Status",
+   "color": "external",
+   "tags": [
+    "FR-CAT-008",
+    "FR-CAT-009",
+    "FR-SHOP-011",
+    "AC-013-4.1..4.5"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e1",
+      "e2",
+      "e3",
+      "e4"
+     ],
+     "t": "<strong>Confirm and send</strong> <code>PUT …/status {status}</code>."
+    },
+    {
+     "e": [
+      "e6"
+     ],
+     "t": "<strong>Lock and decide</strong>: same status → no-op; reactivating needs the shop snapshot's pickup address and payout, else <code>409 catalog.shop_not_ready</code>."
+    },
+    {
+     "e": [
+      "e7",
+      "e12"
+     ],
+     "t": "<strong>Publish</strong>: version + 1 and ProductChanged with the new status for search (FEAT-018)."
+    }
+   ]
+  },
+  "down": {
+   "title": "Inventory unavailable",
+   "button": "Inv. down",
+   "color": "cloud",
+   "tags": [
+    "TAC-013-5"
+   ],
+   "steps": [
+    {
+     "e": [
+      "e8",
+      "e9"
+     ],
+     "t": "<strong>The call fails</strong> or passes the 2 s deadline."
+    },
+    {
+     "e": [
+      "e6"
+     ],
+     "t": "<strong>Edit with stock or removals</strong>: rolled back → 503 common.dependency_unavailable. Edits of details only never call Inventory."
+    },
+    {
+     "e": [
+      "e3",
+      "e2",
+      "e1"
+     ],
+     "t": "<strong>Reads degrade</strong>: detail and list return <code>stock: null</code> / <code>availableStock: null</code>; the Out of stock filter answers 503."
+    }
+   ]
+  }
+ },
+ "notes": [
+  {
+   "id": "N1",
+   "on": "invapp",
+   "st": "decision",
+   "t": "One atomic Inventory call",
+   "b": "Set targets and retire removed variants all-or-nothing under row locks, so FR-INV-010 refuses at once and no reservation slips in between the check and the write.",
+   "r": "D-1, D-2"
+  },
+  {
+   "id": "N2",
+   "on": "handlers",
+   "st": "decision",
+   "t": "Validate, Inventory, then commit",
+   "b": "Nothing is saved on any refusal. If Catalog's commit fails after Inventory applied the change, the seller's retry with the same key heals it (change_id dedupe).",
+   "r": "D-3, D-6"
+  },
+  {
+   "id": "N3",
+   "on": "domain",
+   "st": "risk",
+   "t": "Abandoned retry residual",
+   "b": "A commit failure with no retry leaves removed variants retired but listed (shown sold out). This is the safe side, and it is logged.",
+   "r": "§8"
+  },
+  {
+   "id": "N4",
+   "on": "spa",
+   "st": "decision",
+   "t": "Stock is not versioned",
+   "b": "The product version covers Catalog data; the editor sends only changed stock, so it never writes back a stale number.",
+   "r": "D-4"
+  },
+  {
+   "id": "N5",
+   "on": "invclient",
+   "st": "risk",
+   "t": "Out of stock filter scale",
+   "b": "One GetStock per 1000 live variants of the shop. Past about 20,000 variants, move it to an Inventory aggregate (an architecture amendment).",
+   "r": "D-7, §8"
+  },
+  {
+   "id": "N6",
+   "on": "catdb",
+   "st": "decision",
+   "t": "Search ignores accents",
+   "b": "unaccent + lower + escaped LIKE within the shop; 'ao thun' finds 'Áo thun cotton'.",
+   "r": "D-8"
+  },
+  {
+   "id": "N7",
+   "on": "invgrpc",
+   "st": "decision",
+   "t": "Inventory validates the bearer",
+   "b": "dev-standards §6.1 rule 5; new libs/go/authx. GetAvailability stays anonymous.",
+   "r": "D-9"
+  },
+  {
+   "id": "N8",
+   "on": "api",
+   "st": "consider",
+   "t": "Restock does not reorder the list",
+   "b": "UpdatedAt follows Catalog data only. If the owner expects restocking to move a product up, that is a small change with no contract change.",
+   "r": "D-12, §8"
+  },
+  {
+   "id": "N9",
+   "on": "spa",
+   "st": "consider",
+   "t": "FEAT-012 needs sign-off again",
+   "b": "AC-012-1.2 gains 'View my products'; FEAT-012's spec stays Draft until /clarify-feature FEAT-012 signs it off.",
+   "r": "§8"
+  },
+  {
+   "id": "N10",
+   "on": "invevents",
+   "st": "consider",
+   "t": "Downstream obligations",
+   "b": "FEAT-017 Reserve refuses retired rows and writes movements; FEAT-015, 018 and 021 hide inactive products and removed variants; orders keep their own line snapshot.",
+   "r": "§8"
+  }
+ ],
+ "specs": {
+  "handlers": {
+   "host": "Catalog.Application",
+   "trigger": "API command",
+   "ops": [
+    "replay by LastEditKey",
+    "tree lock + FOR UPDATE + version",
+    "validate + ProductEdit.Plan",
+    "ApplyStockChanges",
+    "stage events, commit"
+   ],
+   "data": "products, variants, outbox",
+   "nfr": "BR-013-11, TAC-013-1, TAC-013-3"
+  },
+  "invapp": {
+   "host": "Inventory (Go)",
+   "trigger": "gRPC ApplyStockChanges",
+   "ops": [
+    "stock_changes dedupe",
+    "lock rows in id order",
+    "PlanChanges",
+    "update, retire, movements"
+   ],
+   "data": "stock, stock_movements, stock_changes",
+   "nfr": "FR-INV-004, FR-INV-010, FR-INV-011, TAC-013-2"
+  }
+ },
+ "sections": [
+  {
+   "type": "table",
+   "title": "New error codes",
+   "lead": "Messages in vi and en; <code>{reserved}</code> is filled from Inventory's answer.",
+   "columns": [
+    "Code",
+    "Where"
+   ],
+   "rows": [
+    [
+     "<code>catalog.product_changed</code> (409)",
+     "PUT product; PUT stock when a variant was removed meanwhile"
+    ],
+    [
+     "<code>catalog.stock_reserved</code> (409) with <code>catalog.variant_has_reservations</code> / <code>catalog.stock_below_reserved</code>",
+     "variants[{id}], variants[k].stock / onHand"
+    ],
+    [
+     "<code>catalog.variant_not_found</code>, <code>catalog.variant_combination_changed</code>, <code>catalog.version_required</code>",
+     "PUT product (400)"
+    ],
+    [
+     "<code>catalog.stock_variants_required</code>, <code>catalog.stock_invalid</code>",
+     "PUT stock (400)"
+    ],
+    [
+     "<code>catalog.status_invalid</code>",
+     "PUT status (400)"
+    ],
+    [
+     "<code>catalog.page_invalid</code>, <code>catalog.product_filter_invalid</code>, <code>catalog.search_too_long</code>",
+     "GET list (400)"
+    ],
+    [
+     "<code>common.dependency_unavailable</code> (503), <code>common.not_found</code> (404), <code>catalog.shop_not_ready</code> (409)",
+     "reused"
+    ]
+   ]
+  }
+ ]
+}

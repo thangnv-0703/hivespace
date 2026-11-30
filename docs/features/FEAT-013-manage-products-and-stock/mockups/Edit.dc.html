@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit product</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#3641f5}a:hover{color:#2a31d8}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; width: 100%; min-height: 1760px; background: #f9fafb">
+  <nav aria-label="Seller centre" style="flex: 1 1 260px; max-width: 260px; box-sizing: border-box; background: #ffffff; border-right: 1px solid #e4e7ec; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px">
+    <a href="#" style="text-decoration: none; color: #101828; font: 700 22px 'Outfit',sans-serif; padding: 0 8px">HiveSpace <span style="font-size: 12px; font-weight: 500; color: #667085">Seller</span></a>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <p style="margin: 0 0 8px; padding: 0 12px; font-size: 12px; text-transform: uppercase; color: #667085">Menu</p>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #344054; text-decoration: none; font-size: 14px; font-weight: 500">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <button type="button" aria-expanded="true" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: #ecf3ff; color: #3641f5; font: 500 14px 'Outfit','Noto Sans',sans-serif; text-align: left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/></svg><span style="flex: 1">Products</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+      <a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px 0 44px; border-radius: 8px; color: #3641f5; text-decoration: none; font-size: 14px; font-weight: 500">Product list</a>
+      <a href="#" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px 0 44px; border-radius: 8px; color: #344054; text-decoration: none; font-size: 14px; font-weight: 500">Add product</a>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #344054; text-decoration: none; font-size: 14px; font-weight: 500">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Orders</a>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #344054; text-decoration: none; font-size: 14px; font-weight: 500">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</a>
+    </div>
+  </nav>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="height: 72px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; background: #ffffff; border-bottom: 1px solid #e4e7ec">
+      <button type="button" aria-label="Open menu" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <a href="#" style="padding: 0 8px; font-size: 14px; text-decoration: none">Go to storefront</a>
+        <button type="button" aria-label="Language: English" style="min-height: 44px; padding: 0 12px; border: 1px solid #e4e7ec; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit',sans-serif">EN</button>
+        <button type="button" aria-label="Account menu" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: #101828; font: 500 14px 'Outfit','Noto Sans',sans-serif">
+          <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; background: #dde9ff; color: #2a31d8; font-size: 12px; font-weight: 600">LN</span>Linh Nguyen</button>
+      </div>
+    </header>
+    <main style="flex: 1; padding: 24px; display: flex; flex-direction: column; align-items: center; font-size: 14px">
+      <div style="width: 100%; max-width: 1024px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <nav aria-label="Breadcrumb" style="color: #667085; display: flex; align-items: center; gap: 6px">
+              <a href="#" style="color: #667085; text-decoration: none">Home</a>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              <a href="Main.dc.html" style="color: #667085; text-decoration: none">Products</a>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              <span aria-current="page" style="color: #101828">Áo thun cotton cổ tròn basic</span>
+            </nav>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 600">Edit product</h1>
+              <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; background: #ecfdf3; color: #027a48; font-size: 12px; font-weight: 500">Active</span>
+            </div>
+          </div>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif; box-shadow: 0 1px 2px rgba(16,24,40,0.05)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></svg>Deactivate</button>
+        </div>
+
+        <section aria-labelledby="c-cat" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="c-cat" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Category</h2>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+            <p style="margin: 0; display: flex; align-items: center; gap: 4px">Thời trang nữ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg> Áo <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg> Áo thun</p>
+            <button type="button" style="height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif">Change</button>
+          </div>
+          <p style="margin: 0; font-size: 12px; color: #667085">Pick the most specific category. It decides which attributes you fill in.</p>
+        </section>
+
+        <section aria-labelledby="c-basic" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="c-basic" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Basic information</h2>
+          <label style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-weight: 500; color: #344054">Product name *</span>
+            <input value="Áo thun cotton cổ tròn basic" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit','Noto Sans',sans-serif">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; color: #667085"><span>10–120 characters. Buyers see it exactly as you write it.</span><span>28 / 120</span></span>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-weight: 500; color: #344054">Description *</span>
+            <textarea rows="4" style="box-sizing: border-box; padding: 10px 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit','Noto Sans',sans-serif; resize: vertical">Áo thun 100% cotton, cổ tròn, form suông. Vải dày vừa, thấm hút tốt, không xù lông sau khi giặt.</textarea>
+            <span style="display: flex; justify-content: space-between; font-size: 12px; color: #667085"><span>20–5,000 characters. Plain text; line breaks are kept.</span><span>104 / 5,000</span></span>
+          </label>
+        </section>
+
+        <section aria-labelledby="c-attr" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div><h2 id="c-attr" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Attributes</h2><p style="margin: 0; font-size: 12px; color: #667085">Fields marked * are required.</p></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-weight: 500; color: #344054">Chất liệu *</span>
+              <span style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; display: flex; align-items: center; gap: 6px"><span style="display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border-radius: 4px; background: #f2f4f7; font-size: 12px">Cotton <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span style="flex: 1"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+              <span style="font-size: 12px; color: #667085">Choose up to 3. 1 of 3 chosen.</span>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-weight: 500; color: #344054">Kiểu cổ</span>
+              <span style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; display: flex; align-items: center; justify-content: space-between">Cổ tròn <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+            </label>
+          </div>
+        </section>
+
+        <section aria-labelledby="c-price" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="c-price" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Price and stock</h2>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+            <div style="border: 1px solid #e4e7ec; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 500; color: #344054">Option name</span><input value="Màu" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></label>
+              <span style="font-weight: 500; color: #344054">Values</span>
+              <input aria-label="Màu value 1" value="Đỏ" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif">
+              <input aria-label="Màu value 2" value="Xanh" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif">
+              <input aria-label="Màu value 3" value="Vàng" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif">
+              <input aria-label="Add a value" placeholder="Add a value" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif">
+            </div>
+            <div style="border: 1px solid #e4e7ec; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 500; color: #344054">Option name</span><input value="Size" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></label>
+              <span style="font-weight: 500; color: #344054">Values</span>
+              <input aria-label="Size value 1" value="S" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif">
+              <input aria-label="Size value 2" value="M" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif">
+              <input aria-label="Add a value" placeholder="Add a value" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif">
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button type="button" disabled style="height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit',sans-serif; opacity: 0.5">+ Add option</button>
+            <span style="font-size: 12px; color: #667085">Up to 2 options, such as colour and size.</span>
+          </div>
+
+          <div style="overflow-x: auto; border: 1px solid #e4e7ec; border-radius: 8px">
+            <table style="width: 100%; border-collapse: collapse">
+              <thead>
+                <tr style="background: #f2f4f7; color: #667085; font-size: 12px; text-transform: uppercase; text-align: left">
+                  <th scope="col" style="padding: 10px 12px; font-weight: 500">Màu</th>
+                  <th scope="col" style="padding: 10px 12px; font-weight: 500">Size</th>
+                  <th scope="col" style="padding: 10px 12px; font-weight: 500; width: 168px">Price (₫)</th>
+                  <th scope="col" style="padding: 10px 12px; font-weight: 500; width: 132px">On hand</th>
+                  <th scope="col" style="padding: 10px 12px; font-weight: 500; text-align: right">Reserved</th>
+                  <th scope="col" style="padding: 10px 12px; font-weight: 500; text-align: right">Available</th>
+                </tr>
+                <tr style="border-bottom: 1px solid #e4e7ec">
+                  <th scope="row" colspan="2" style="padding: 8px 12px; font-weight: 500; text-align: left; color: #344054">Set for all</th>
+                  <td style="padding: 8px 12px"><input aria-label="Price for all" placeholder="Price" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px"><input aria-label="On hand for all" placeholder="On hand" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td colspan="2" style="padding: 8px 12px; text-align: right"><button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit',sans-serif">Apply</button></td>
+                </tr>
+              </thead>
+              <tbody style="font-variant-numeric: tabular-nums">
+                <tr style="border-bottom: 1px solid #e4e7ec">
+                  <td style="padding: 8px 12px">Đỏ</td><td style="padding: 8px 12px">S</td>
+                  <td style="padding: 8px 12px"><input aria-label="Đỏ / S price" value="150,000" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px"><input aria-label="Đỏ / S on hand" value="20" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px; text-align: right; color: #667085">0</td><td style="padding: 8px 12px; text-align: right; color: #667085">20</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e4e7ec">
+                  <td style="padding: 8px 12px">Đỏ</td><td style="padding: 8px 12px">M</td>
+                  <td style="padding: 8px 12px"><input aria-label="Đỏ / M price" value="150,000" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px"><input aria-label="Đỏ / M on hand" value="4" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px; text-align: right; color: #667085">4</td><td style="padding: 8px 12px; text-align: right; color: #b54708">0 · Sold out</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e4e7ec">
+                  <td style="padding: 8px 12px">Xanh</td><td style="padding: 8px 12px">S</td>
+                  <td style="padding: 8px 12px"><input aria-label="Xanh / S price" value="165,000" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 9999px; background: #465fff; flex-shrink: 0"></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">changed</span><input aria-label="Xanh / S on hand" value="40" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></span></td>
+                  <td style="padding: 8px 12px; text-align: right; color: #667085">0</td><td style="padding: 8px 12px; text-align: right; color: #667085">40</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e4e7ec">
+                  <td style="padding: 8px 12px">Xanh</td><td style="padding: 8px 12px">M</td>
+                  <td style="padding: 8px 12px"><input aria-label="Xanh / M price" value="165,000" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px"><input aria-label="Xanh / M on hand" value="18" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px; text-align: right; color: #667085">2</td><td style="padding: 8px 12px; text-align: right; color: #667085">16</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e4e7ec">
+                  <td style="padding: 8px 12px"><span style="display: flex; align-items: center; gap: 8px">Vàng <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; background: #f0f9ff; color: #026aa2; font-size: 12px; font-weight: 500">New</span></span></td><td style="padding: 8px 12px">S</td>
+                  <td style="padding: 8px 12px"><input aria-label="Vàng / S price" value="150,000" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px"><input aria-label="Vàng / S on hand" value="10" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px; text-align: right; color: #667085">—</td><td style="padding: 8px 12px; text-align: right; color: #667085">—</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px"><span style="display: flex; align-items: center; gap: 8px">Vàng <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; background: #f0f9ff; color: #026aa2; font-size: 12px; font-weight: 500">New</span></span></td><td style="padding: 8px 12px">M</td>
+                  <td style="padding: 8px 12px"><input aria-label="Vàng / M price" placeholder="Price" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px"><input aria-label="Vàng / M on hand" placeholder="On hand" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+                  <td style="padding: 8px 12px; text-align: right; color: #667085">—</td><td style="padding: 8px 12px; text-align: right; color: #667085">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p aria-live="polite" style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #667085"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>2 variants will be removed when you save: Đỏ / L, Xanh / L.</p>
+          <p style="margin: 0; font-size: 12px; color: #667085">6 variants · up to 50</p>
+        </section>
+      </div>
+      <div style="position: sticky; bottom: 0; align-self: stretch; margin: 24px -24px -24px; padding: 16px 24px; background: #ffffff; border-top: 1px solid #e4e7ec; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+        <p style="margin: 0; color: #667085">Changes go live as soon as you save.</p>
+        <div style="display: flex; gap: 12px">
+          <a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font-weight: 500; text-decoration: none">Cancel</a>
+          <button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #465fff; color: #ffffff; font: 500 14px 'Outfit','Noto Sans',sans-serif">Save changes</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1760}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

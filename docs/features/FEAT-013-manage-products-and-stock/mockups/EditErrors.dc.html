@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit product errors</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+</style>
+</helmet>
+<div style="width: 1040px; height: 1120px; box-sizing: border-box; padding: 32px; background: #f9fafb; display: flex; flex-direction: column; gap: 20px; font-size: 14px">
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Changed elsewhere (409 catalog.product_changed), notice slot</p>
+  <div role="alert" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fef3f2; color: #b42318">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+      <p style="margin: 0; font-weight: 600">This product was changed elsewhere</p>
+      <p style="margin: 0">Your changes weren't saved. Reload to see the latest version; the changes you made here will be discarded.</p>
+    </div>
+    <button type="button" style="align-self: center; height: 36px; padding: 0 12px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif">Reload</button>
+  </div>
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Reserved stock (409 catalog.stock_reserved): removed variant and below-reserved cell</p>
+  <section aria-labelledby="e-price" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 id="e-price" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Price and stock</h2>
+    <div role="alert" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fef3f2; color: #b42318">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <p style="margin: 0; font-weight: 600">Some variants can't be removed yet</p>
+        <ul style="margin: 0; padding-left: 18px">
+          <li>Đỏ / L: This variant has 3 units reserved and can't be removed yet.</li>
+        </ul>
+        <p style="margin: 0">Add the value back, or try again after the reservations end.</p>
+      </div>
+    </div>
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #e4e7ec">
+      <thead><tr style="background: #f2f4f7; color: #667085; font-size: 12px; text-transform: uppercase; text-align: left">
+        <th scope="col" style="padding: 10px 12px; font-weight: 500">Màu</th><th scope="col" style="padding: 10px 12px; font-weight: 500">Size</th><th scope="col" style="padding: 10px 12px; font-weight: 500; width: 168px">Price (₫)</th><th scope="col" style="padding: 10px 12px; font-weight: 500; width: 132px">On hand</th><th scope="col" style="padding: 10px 12px; font-weight: 500; text-align: right">Reserved</th><th scope="col" style="padding: 10px 12px; font-weight: 500; text-align: right">Available</th>
+      </tr></thead>
+      <tbody style="font-variant-numeric: tabular-nums">
+        <tr>
+          <td style="padding: 8px 12px 4px">Đỏ</td><td style="padding: 8px 12px 4px">M</td>
+          <td style="padding: 8px 12px 4px"><input aria-label="Đỏ / M price" value="150,000" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+          <td style="padding: 8px 12px 4px"><input aria-label="Đỏ / M on hand" value="3" aria-invalid="true" aria-describedby="e-cell" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d92d20; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+          <td style="padding: 8px 12px 4px; text-align: right; color: #667085">4</td><td style="padding: 8px 12px 4px; text-align: right; color: #b54708">0 · Sold out</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e4e7ec"><td colspan="6" style="padding: 0 12px 8px"><p id="e-cell" style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #b42318"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>4 units are reserved; stock cannot be set below that.</p></td></tr>
+        <tr>
+          <td style="padding: 8px 12px">Xanh</td><td style="padding: 8px 12px">M</td>
+          <td style="padding: 8px 12px"><input aria-label="Xanh / M price" value="165,000" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+          <td style="padding: 8px 12px"><input aria-label="Xanh / M on hand" value="18" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+          <td style="padding: 8px 12px; text-align: right; color: #667085">2</td><td style="padding: 8px 12px; text-align: right; color: #667085">16</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Inventory unavailable on save (503), notice slot</p>
+  <div role="alert" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fef3f2; color: #b42318">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <p style="margin: 0">We couldn't save because stock is unavailable right now. Nothing was saved. Try again.</p>
+  </div>
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Stock unavailable on load (stock null), top of Price and stock</p>
+  <section aria-label="Price and stock, stock unavailable" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <div role="status" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fffaeb; color: #b54708">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc6803" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+      <p style="flex: 1; margin: 0">Stock can't be loaded right now. You can still save other changes.</p>
+      <button type="button" style="align-self: center; height: 36px; padding: 0 12px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif">Retry</button>
+    </div>
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #e4e7ec">
+      <thead><tr style="background: #f2f4f7; color: #667085; font-size: 12px; text-transform: uppercase; text-align: left">
+        <th scope="col" style="padding: 10px 12px; font-weight: 500">Màu</th><th scope="col" style="padding: 10px 12px; font-weight: 500">Size</th><th scope="col" style="padding: 10px 12px; font-weight: 500; width: 168px">Price (₫)</th><th scope="col" style="padding: 10px 12px; font-weight: 500; width: 132px">On hand</th><th scope="col" style="padding: 10px 12px; font-weight: 500; text-align: right">Reserved</th><th scope="col" style="padding: 10px 12px; font-weight: 500; text-align: right">Available</th>
+      </tr></thead>
+      <tbody><tr>
+        <td style="padding: 8px 12px">Đỏ</td><td style="padding: 8px 12px">S</td>
+        <td style="padding: 8px 12px"><input aria-label="Đỏ / S price" value="150,000" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; font: 400 14px 'Outfit',sans-serif"></td>
+        <td style="padding: 8px 12px"><input aria-label="Đỏ / S on hand" disabled placeholder="—" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; background: #f2f4f7; color: #98a2b3; font: 400 14px 'Outfit',sans-serif; opacity: 0.5"></td>
+        <td style="padding: 8px 12px; text-align: right; color: #667085">—</td><td style="padding: 8px 12px; text-align: right; color: #667085">—</td>
+      </tr></tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

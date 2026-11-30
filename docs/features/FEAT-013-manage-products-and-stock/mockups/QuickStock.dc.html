@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set stock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+</style>
+</helmet>
+<div style="width: 640px; height: 720px; box-sizing: border-box; padding: 40px; background: #101828b3; display: flex; align-items: flex-start; justify-content: center; font-size: 14px">
+  <section role="dialog" aria-modal="true" aria-labelledby="qs-title" style="width: 560px; box-sizing: border-box; background: #ffffff; border-radius: 12px; box-shadow: 0 20px 24px -4px rgba(16,24,40,0.08), 0 8px 8px -4px rgba(16,24,40,0.03); display: flex; flex-direction: column">
+    <div style="display: flex; justify-content: space-between; gap: 16px; padding: 24px 24px 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h2 id="qs-title" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Set stock</h2>
+        <p style="margin: 0; color: #667085">Áo thun cotton cổ tròn basic</p>
+      </div>
+      <button type="button" aria-label="Close" style="width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #344054; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="padding: 0 24px; display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-size: 12px; color: #667085">Enter the new total on hand for each variant. It can't go below what's reserved. 0–999,999.</p>
+      <table style="width: 100%; border-collapse: collapse; border: 1px solid #e4e7ec; border-radius: 8px">
+        <thead><tr style="background: #f2f4f7; color: #667085; font-size: 12px; text-transform: uppercase; text-align: left">
+          <th scope="col" style="padding: 10px 12px; font-weight: 500">Variant</th>
+          <th scope="col" style="padding: 10px 12px; font-weight: 500; text-align: right">Reserved</th>
+          <th scope="col" style="padding: 10px 12px; font-weight: 500; text-align: right">Available</th>
+          <th scope="col" style="padding: 10px 12px; font-weight: 500; text-align: right; width: 132px">On hand</th>
+        </tr></thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid #e4e7ec">
+            <td style="padding: 8px 12px">Đỏ / S</td>
+            <td style="padding: 8px 12px; text-align: right; color: #667085; font-variant-numeric: tabular-nums">0</td>
+            <td style="padding: 8px 12px; text-align: right; color: #667085; font-variant-numeric: tabular-nums">20</td>
+            <td style="padding: 8px 12px"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Đỏ / S on hand</span><input inputmode="numeric" value="20" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; text-align: right; font: 400 14px 'Outfit',sans-serif; font-variant-numeric: tabular-nums"></label></td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 12px 4px">Đỏ / M</td>
+            <td style="padding: 8px 12px 4px; text-align: right; color: #667085; font-variant-numeric: tabular-nums">4</td>
+            <td style="padding: 8px 12px 4px; text-align: right; color: #b54708; font-variant-numeric: tabular-nums">0</td>
+            <td style="padding: 8px 12px 4px"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Đỏ / M on hand</span><input inputmode="numeric" value="3" aria-invalid="true" aria-describedby="qs-err" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d92d20; border-radius: 8px; text-align: right; font: 400 14px 'Outfit',sans-serif; font-variant-numeric: tabular-nums"></label></td>
+          </tr>
+          <tr style="border-bottom: 1px solid #e4e7ec">
+            <td colspan="4" style="padding: 0 12px 8px"><p id="qs-err" role="alert" style="margin: 0; display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 12px; color: #b42318"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>4 units are reserved; stock cannot be set below that.</p></td>
+          </tr>
+          <tr style="border-bottom: 1px solid #e4e7ec">
+            <td style="padding: 8px 12px">Xanh / S</td>
+            <td style="padding: 8px 12px; text-align: right; color: #667085; font-variant-numeric: tabular-nums">0</td>
+            <td style="padding: 8px 12px; text-align: right; color: #667085; font-variant-numeric: tabular-nums">40</td>
+            <td style="padding: 8px 12px"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Xanh / S on hand</span><input inputmode="numeric" value="40" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; text-align: right; font: 400 14px 'Outfit',sans-serif; font-variant-numeric: tabular-nums"></label></td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 12px">Xanh / M</td>
+            <td style="padding: 8px 12px; text-align: right; color: #667085; font-variant-numeric: tabular-nums">2</td>
+            <td style="padding: 8px 12px; text-align: right; color: #667085; font-variant-numeric: tabular-nums">16</td>
+            <td style="padding: 8px 12px"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Xanh / M on hand</span><input inputmode="numeric" value="18" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #667085; border-radius: 8px; text-align: right; font: 400 14px 'Outfit',sans-serif; font-variant-numeric: tabular-nums"></label></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 12px; padding: 24px">
+      <button type="button" style="height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif; box-shadow: 0 1px 2px rgba(16,24,40,0.05)">Cancel</button>
+      <button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #465fff; color: #ffffff; font: 500 14px 'Outfit','Noto Sans',sans-serif">Save stock</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":720}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product dialogs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#3641f5}a:hover{color:#2a31d8}
+</style>
+</helmet>
+<div style="width: 960px; height: 760px; box-sizing: border-box; padding: 32px; background: #f9fafb; display: flex; flex-direction: column; gap: 24px; font-size: 14px">
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Deactivate (list row or editor)</p>
+      <div style="height: 340px; border-radius: 12px; background: #101828b3; display: flex; align-items: center; justify-content: center">
+        <section role="alertdialog" aria-modal="true" aria-labelledby="d1-t" aria-describedby="d1-b" style="width: 400px; box-sizing: border-box; background: #ffffff; border-radius: 12px; box-shadow: 0 20px 24px -4px rgba(16,24,40,0.08); padding: 24px; display: flex; flex-direction: column; gap: 8px">
+          <h2 id="d1-t" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Deactivate "Áo thun cotton cổ tròn basic"?</h2>
+          <p id="d1-b" style="margin: 0; color: #344054">Buyers won't find it in browse or search and can't add it to a cart. Orders already placed aren't affected. You can reactivate it at any time.</p>
+          <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px">
+            <button type="button" style="height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit',sans-serif">Keep active</button>
+            <button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #d92d20; color: #ffffff; font: 500 14px 'Outfit',sans-serif">Deactivate</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Add option in edit mode (replace all variants)</p>
+      <div style="height: 340px; border-radius: 12px; background: #101828b3; display: flex; align-items: center; justify-content: center">
+        <section role="alertdialog" aria-modal="true" aria-labelledby="d2-t" aria-describedby="d2-b" style="width: 400px; box-sizing: border-box; background: #ffffff; border-radius: 12px; box-shadow: 0 20px 24px -4px rgba(16,24,40,0.08); padding: 24px; display: flex; flex-direction: column; gap: 8px">
+          <h2 id="d2-t" style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600">Replace all variants?</h2>
+          <p id="d2-b" style="margin: 0; color: #344054">Adding an option replaces all 3 current variants. Their price and stock won't carry over; you'll enter them for each new combination. Variants with reserved stock can't be removed.</p>
+          <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px">
+            <button type="button" style="height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit',sans-serif">Keep variants</button>
+            <button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #d92d20; color: #ffffff; font: 500 14px 'Outfit',sans-serif">Replace variants</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">After "Replace variants": warning at the top of Price and stock</p>
+  <div role="status" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fffaeb; color: #b54708">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc6803" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+    <p style="margin: 0">All 3 current variants will be replaced when you save. Enter a price and stock for each new combination.</p>
+  </div>
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Reactivate refused in the editor (409 catalog.shop_not_ready), notice slot</p>
+  <div role="status" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fffaeb; color: #b54708">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc6803" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <p style="margin: 0; font-weight: 600">Finish shop setup to reactivate this product</p>
+      <p style="margin: 0">Missing: Pickup address, Payout details.</p>
+      <a href="#" style="color: #b54708; font-weight: 600">Go to pickup and payout</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":760}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
