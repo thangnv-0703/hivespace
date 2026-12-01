@@ -6,6 +6,10 @@ namespace Catalog.Infrastructure.Persistence;
 
 internal sealed class EfProductStore(CatalogDbContext db) : IProductStore
 {
+    public async Task<IReadOnlySet<Guid>> FindIdempotencyKeysAsync(Guid shopId, CancellationToken cancellationToken) =>
+        (await db.Products.AsNoTracking().Where(p => p.ShopId == shopId).Select(p => p.IdempotencyKey).ToListAsync(cancellationToken).ConfigureAwait(false))
+        .ToHashSet();
+
     public async Task<ProductCreatedSummary?> FindByIdempotencyKeyAsync(Guid shopId, Guid idempotencyKey, CancellationToken cancellationToken)
     {
         var product = await db.Products.AsNoTracking()

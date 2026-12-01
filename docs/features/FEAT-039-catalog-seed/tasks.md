@@ -39,7 +39,7 @@
       - a refused file → exit 2 with every problem;
       - a broken dataset → exit 1 before any category is written.
 
-- [ ] T5 — Catalog `SeedProductsHandler` (design §3.3 products, §5.3 Application; FR-CAT-016, FR-CAT-017, FR-CAT-024, BR-039-3, BR-039-4)
+- [x] T5 — Catalog `SeedProductsHandler` (design §3.3 products, §5.3 Application; FR-CAT-016, FR-CAT-017, FR-CAT-024, BR-039-3, BR-039-4)
       Ports `ICategoryTreeHold` and `IProductStore.FindIdempotencyKeysAsync`; the handler with the snapshot wait, the per-category facts cache and one transaction per product through `ProductValidator`, `Product.Create` and `ProductEventStager`.
       Done when: unit tests with fakes pass for:
       - added;
