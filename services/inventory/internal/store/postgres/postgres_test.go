@@ -184,7 +184,7 @@ func TestTac0129MigrationsApplyDownAndUpAgain(t *testing.T) {
 	if !exists() {
 		t.Fatal("stock is missing after up")
 	}
-	if err := m.Steps(-1); err != nil {
+	if err := m.Down(); err != nil {
 		t.Fatal(err)
 	}
 	if exists() {
@@ -195,5 +195,51 @@ func TestTac0129MigrationsApplyDownAndUpAgain(t *testing.T) {
 	}
 	if !exists() {
 		t.Fatal("stock is missing after up again")
+	}
+}
+
+// TAC-013-8: 0003_stock_changes applies down and up again on an empty database.
+func TestTac0138StockChangesMigrationAppliesDownAndUp(t *testing.T) {
+	pool := startPostgres(t)
+	ctx := context.Background()
+	m, closeMigrator, err := newMigrator(pool)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeMigrator()
+	// An empty database: take everything down, then build it up again.
+	if err := m.Down(); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Up(); err != nil {
+		t.Fatal(err)
+	}
+
+	schema := func() (tables int, retiredColumn bool) {
+		if err := pool.QueryRow(ctx, `SELECT count(*) FROM information_schema.tables
+			WHERE table_schema = 'public' AND table_name IN ('stock_movements', 'stock_changes')`).Scan(&tables); err != nil {
+			t.Fatal(err)
+		}
+		if err := pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+			WHERE table_name = 'stock' AND column_name = 'retired_at')`).Scan(&retiredColumn); err != nil {
+			t.Fatal(err)
+		}
+		return tables, retiredColumn
+	}
+	if tables, column := schema(); tables != 2 || !column {
+		t.Fatalf("after up: %d tables, retired_at %v", tables, column)
+	}
+	// 0003 is the newest migration: one step down removes exactly what it added.
+	if err := m.Steps(-1); err != nil {
+		t.Fatal(err)
+	}
+	if tables, column := schema(); tables != 0 || column {
+		t.Fatalf("after down: %d tables, retired_at %v", tables, column)
+	}
+	if err := m.Up(); err != nil {
+		t.Fatal(err)
+	}
+	if tables, column := schema(); tables != 2 || !column {
+		t.Fatalf("after up again: %d tables, retired_at %v", tables, column)
 	}
 }

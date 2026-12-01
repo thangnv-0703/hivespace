@@ -12,7 +12,7 @@
       - New `contracts/features/catalog/manage-products.feature`, `product-stock.feature` and `product-status.feature`: one scenario per §6 contract row, the UC-006 paths (main, 2a, 2b, 1a, 3a, 3b, 3c), the Inventory-unavailable cases of TAC-013-5 and the authorization cases of TAC-013-7. Tag them with `@operation:<id>`, the FR ids (FR-CAT-006..010, FR-INV-010, FR-SHOP-011, FR-ROLE-004) and `@UC-006`.
       (design §3; D-10, D-16, D-17; TAC-013-11)
       Done when: Spectral shows 0 errors; `buf lint` and `buf breaking` (against `main`) pass; the vi/en key-parity check passes; the stubs and client regenerate with no manual edits; `tests/contract` discovers the new scenarios (red).
-- [ ] T2 — Inventory schema and domain:
+- [x] T2 — Inventory schema and domain:
       - `migrations/0003_stock_changes.{up,down}.sql` (design §4.2).
       - `domain.Stock.Retired`, `Available()` returning 0 when retired, `PlanChanges`, `Target`, `Conflict` (`BelowReserved`, `HasReservations`, `Retired`) and `Movement` (design §5.6; D-2, D-11).
       Done when: Go unit tests cover `PlanChanges`:
