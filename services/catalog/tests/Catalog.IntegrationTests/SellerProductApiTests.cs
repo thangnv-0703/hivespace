@@ -233,6 +233,20 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
     }
 
     [Fact]
+    public async Task Tac_013_12_the_keys_of_an_edit_stay_unknown_when_creating()
+    {
+        var (status, answer) = await SendAsync(HttpMethod.Post, "/v1/seller/products", new
+        {
+            version = 1, categoryId = CategoryId, title = "Áo thun cotton cổ tròn", description = "Mô tả sản phẩm đủ dài.",
+            attributes = Array.Empty<object>(), options = Array.Empty<object>(),
+            variants = new[] { new { variantId = _product.Variants[0].Id, optionValues = Array.Empty<string>(), price = new { amount = 150_000, currency = "VND" }, stock = 1 } },
+        }, idempotencyKey: Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal(["variants[0].variantId", "version"], answer.GetProperty("details").EnumerateArray().Select(d => d.GetProperty("field").GetString()).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task Every_route_needs_a_token_with_the_seller_role()
     {
         // AC-013-2.13, D-14
