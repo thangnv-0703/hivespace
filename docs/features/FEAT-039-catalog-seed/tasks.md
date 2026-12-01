@@ -12,7 +12,7 @@
       - A dataset generator for tests (`tools/datagen/catalog_seed.py`, repo-structure's `tools/datagen/`). It writes a valid dataset of N shops and M products against a given category tree (default `data/category-tree/test/`), with optional planted bad entries. T3–T10 use it.
       Done when: the script's tests pass (each planted pattern caught, the clean fixture passes, `imageUrls` ignored); the generator's output passes the script.
 
-- [ ] T2 — Identity domain and seed logic (design §3.3 shops, §3.4, §5.2 Domain/Application; FR-CAT-016, FR-CAT-024, BR-039-6, BR-039-7)
+- [x] T2 — Identity domain and seed logic (design §3.3 shops, §3.4, §5.2 Domain/Application; FR-CAT-016, FR-CAT-024, BR-039-6, BR-039-7)
       - `Shop.Register(Guid id, …)` overload.
       - `SeedPasswordPattern` (`{name}`, `{ascii}`, missing/invalid, hidden `ToString`).
       - `SeedSellerDetails.For(position, name)`.

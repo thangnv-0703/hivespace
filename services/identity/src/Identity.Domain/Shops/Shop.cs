@@ -39,9 +39,13 @@ public sealed class Shop
 
     /// <summary>UUID v7 id (ADR-0009).</summary>
     public static Shop Register(Guid ownerUserId, ShopName name, SellerType type, DateTimeOffset now) =>
+        Register(Guid.CreateVersion7(now), ownerUserId, name, type, now);
+
+    /// <summary>A shop with a given id: the catalog seed keeps the id its dataset carries, so a re-run recognises the shop (FEAT-039 D-3).</summary>
+    public static Shop Register(Guid id, Guid ownerUserId, ShopName name, SellerType type, DateTimeOffset now) =>
         new()
         {
-            Id = Guid.CreateVersion7(now),
+            Id = id,
             OwnerUserId = ownerUserId,
             Name = name.Value,
             NormalizedName = name.Normalized,
