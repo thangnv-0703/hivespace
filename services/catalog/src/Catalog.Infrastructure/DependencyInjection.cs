@@ -35,6 +35,7 @@ public static class DependencyInjection
 
         builder.Services.AddScoped<ICategoryReadStore, CategoryReadStore>();
         builder.Services.AddScoped<IEventOutbox, EfEventOutbox>();
+        builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<IInventoryClient, InventoryClient>();
         builder.Services.AddScoped<ICategoryTreeSourceReader, JsonCategoryTreeSourceReader>();
         builder.Services.AddScoped<ICategoryTreeStore, EfCategoryTreeStore>();
@@ -48,6 +49,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<ApplyShopEventHandler>();
         builder.Services.AddScoped<IInboxHandler, ShopEventsInboxHandler>();
         builder.Services.AddScoped<IProductStore, EfProductStore>();
+        builder.Services.AddScoped<IProductReadStore, EfProductReadStore>();
         builder.Services.AddScoped<ICatalogUnitOfWork, EfCatalogUnitOfWork>();
         builder.Services.AddScoped<CreateProductHandler>();
         return builder;

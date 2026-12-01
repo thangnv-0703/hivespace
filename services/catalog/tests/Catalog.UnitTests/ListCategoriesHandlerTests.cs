@@ -71,5 +71,11 @@ public sealed class ListCategoriesHandlerTests
     {
         public Task<string> ProbeAsync(CancellationToken cancellationToken) =>
             probe is null ? throw new InvalidOperationException("inventory down") : Task.FromResult(probe);
+
+        public Task<IReadOnlyDictionary<Guid, StockLevel>> GetStockAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<StockLevel>> ApplyStockChangesAsync(StockChange change, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 }

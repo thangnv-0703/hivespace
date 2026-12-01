@@ -57,7 +57,7 @@
       - the FEAT-012 validator tests still pass unchanged (TAC-013-12);
       - `Tac_013_8_ManageProducts…`: the migration applies up and down on an empty database;
       - the architecture tests pass.
-- [ ] T6 — Catalog ports and adapters:
+- [x] T6 — Catalog ports and adapters:
       - `IProductStore.FindForUpdateAsync` / `FindAsync`; new `IProductReadStore` (`ListAsync`, `LiveVariantIdsAsync`) with `EfProductReadStore` (unaccent/lower/escaped `LIKE`, live-variant price range and count, `CategoryRef`, total, order, page of 20).
       - `IInventoryClient.GetStockAsync` / `ApplyStockChangesAsync` with the records and exceptions under `Abstractions/Inventory/` (one per file).
       - `InventoryClient` with the 2 s deadline, `authorization` forwarding, 1000-id chunks and the error mapping.

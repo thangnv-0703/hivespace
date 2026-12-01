@@ -10,9 +10,12 @@
     <PackageReference Include="Grpc.Net.ClientFactory" />
     <PackageReference Include="Grpc.Tools" PrivateAssets="all" />
     <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.StatusProto" />
+    <!-- IHttpContextAccessor: the seller's bearer token goes on to Inventory (ADR-0019). -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="$(ContractsProtoRoot)/hivespace/inventory/v1/inventory.proto" ProtoRoot="$(ContractsProtoRoot)" GrpcServices="Client" Link="Protos/inventory.proto" />
+    <Protobuf Include="$(ContractsProtoRoot)/hivespace/inventory/v1/inventory.proto" ProtoRoot="$(ContractsProtoRoot)" GrpcServices="Both" Link="Protos/inventory.proto" />
   </ItemGroup>
 </Project>

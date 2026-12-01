@@ -8,6 +8,8 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <!-- An in-process Inventory for the InventoryClient tests. -->
+    <PackageReference Include="Grpc.AspNetCore" />
     <PackageReference Include="JsonSchema.Net" />
     <!-- Host.CreateApplicationBuilder, to resolve the read port through AddCatalogInfrastructure (AC-014-2.6). -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
