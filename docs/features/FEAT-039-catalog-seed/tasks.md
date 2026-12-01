@@ -4,7 +4,7 @@
 > Status: pending · Last updated: 2026-12-01
 > Order: dataset contract → Identity (domain, handler, command) → Catalog (reader, categories step, products handler, command) → AppHost command → sample → system test → full-size run → verify. No UI tasks (no screens). No E2E task: UC-020 is not among architecture §8.6's hero flows.
 
-- [ ] T1 — Dataset contract and sample check (design §3.2, §3.3 codes, §5.5, §5.6; NFR-LEG-002, AC-039-5.1..5.3)
+- [x] T1 — Dataset contract and sample check (design §3.2, §3.3 codes, §5.5, §5.6; NFR-LEG-002, AC-039-5.1..5.3)
       - `data/catalog-seed/README.md`: format, email rule, `Seed:Dataset`, report and the `seed.*` reason codes. It must not contain the pattern.
       - `data/catalog-seed/SOURCE.md`: origin, BR-039-9 acceptance, preparation rules BR-039-10..14.
       - `data/catalog-seed/sample/README.md` placeholder until the owner's sample arrives (T8).
