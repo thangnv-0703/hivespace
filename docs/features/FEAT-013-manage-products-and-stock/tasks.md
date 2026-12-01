@@ -110,7 +110,7 @@
 
       (design §5.8; SCR-SEL-003, SCR-SEL-004)
       Done when: seller-centre component tests pass for AC-013-1.2, 1.3, 1.7, 1.8, 1.9, 1.10, 2.1, 2.7, 2.10, 2.11, 2.12, 3.2, 3.5, 4.1, 4.5 and 4.6; each screen renders and conforms to its ui-design spec in the states listed in ux-foundations (loading, no products, filtered empty, error; validation errors, saving).
-- [ ] T13 — System test (real services through the AppHost): extend `tests/system` `ProductCreationFlowTests` with a seller who:
+- [x] T13 — System test (real services through the AppHost): extend `tests/system` `ProductCreationFlowTests` with a seller who:
       1. creates a product with Màu {Đỏ, Xanh} and stock 10 and 5;
       2. lists it;
       3. sets Đỏ's stock to 40 through `/stock`;
