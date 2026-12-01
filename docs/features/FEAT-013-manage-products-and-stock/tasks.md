@@ -94,7 +94,7 @@
       Done when: `cd tests/contract && pnpm test` passes every scenario of the three new feature files and every existing one, including `create-product.feature` (TAC-013-12). This covers AC-013-1.1..1.7, 1.9, 2.1..2.8, 2.10, 2.12..2.14, 3.1..3.6, 3.8, 4.1, 4.4, 4.5, TAC-013-5, TAC-013-6 (token recorded) and TAC-013-7.
 - [x] T10 — Authorization suite (dev-standards §9.2): seller B against seller A's product on all five operations → `404`, and A's product, stock and status unchanged; `q` with SQL-injection text returns only literal matches (TAC-013-7, AC-013-2.13; NFR-SEC-006).
       Done when: the authorization scenarios pass in `tests/contract` and the Catalog integration test `Tac_013_7…` passes.
-- [ ] T11 — Web data layer (no screens):
+- [x] T11 — Web data layer (no screens):
       - `features/products/api.ts` wrappers for the five operations, and `model.ts` additions: edit-mode state with `version` and the per-session `Idempotency-Key`; keeping a kept combination's `variantId` when the grid rebuilds; sending `stock` for changed kept variants only; mapping `409` and `503` to UI states.
       - Routes `/products` and `/products/:productId`.
 
