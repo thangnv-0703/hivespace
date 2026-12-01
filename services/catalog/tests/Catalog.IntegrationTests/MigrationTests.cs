@@ -192,6 +192,56 @@ public sealed class MigrationTests(PostgresFixture postgres) : IClassFixture<Pos
     }
 
     [Fact]
+    public async Task Tac_013_8_ManageProducts_applies_down_to_Products_and_up_again()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using (var admin = postgres.CreateContext())
+        {
+            await admin.Database.ExecuteSqlRawAsync("CREATE DATABASE migration_manage_products", ct);
+        }
+
+        var connection = new NpgsqlConnectionStringBuilder(postgres.ConnectionString) { Database = "migration_manage_products" }.ConnectionString;
+        await using var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>().UseNpgsql(connection).Options);
+        var migrator = db.GetService<IMigrator>();
+        async Task AssertShapeAsync(bool managed)
+        {
+            var columns = await db.Database.SqlQueryRaw<string>(
+                """
+                SELECT table_name || '.' || column_name AS "Value" FROM information_schema.columns
+                WHERE (table_name, column_name) IN (('products', 'LastEditKey'), ('variants', 'RemovedAt')) ORDER BY 1
+                """).ToListAsync(ct);
+            Assert.Equal(managed ? ["products.LastEditKey", "variants.RemovedAt"] : [], columns);
+
+            var indexes = await db.Database.SqlQueryRaw<string>(
+                """SELECT indexdef AS "Value" FROM pg_indexes WHERE indexname IN ('IX_variants_ProductId_Position', 'IX_products_ShopId_UpdatedAt') ORDER BY indexname""")
+                .ToListAsync(ct);
+            Assert.Equal(managed ? 2 : 1, indexes.Count);
+            Assert.Equal(!managed, indexes[^1].Contains("UNIQUE", StringComparison.Ordinal));
+            if (managed)
+            {
+                Assert.Contains("(\"ShopId\", \"UpdatedAt\" DESC, \"Id\" DESC)", indexes[0], StringComparison.Ordinal);
+            }
+
+            var extensions = await db.Database.SqlQueryRaw<string>(
+                """SELECT extname::text AS "Value" FROM pg_extension WHERE extname = 'unaccent'""").ToListAsync(ct);
+            Assert.Equal(managed ? 1 : 0, extensions.Count);
+
+            var check = await db.Database.SqlQueryRaw<string>(
+                """SELECT pg_get_constraintdef(oid) AS "Value" FROM pg_constraint WHERE conname = 'CK_products_Status'""").SingleAsync(ct);
+            Assert.Equal(managed, check.Contains("inactive", StringComparison.Ordinal));
+        }
+
+        await migrator.MigrateAsync(cancellationToken: ct);
+        await AssertShapeAsync(managed: true);
+
+        await migrator.MigrateAsync("20261129151924_Products", ct);
+        await AssertShapeAsync(managed: false);
+
+        await migrator.MigrateAsync(cancellationToken: ct);
+        await AssertShapeAsync(managed: true);
+    }
+
+    [Fact]
     public async Task Tac_012_9_product_checks_and_tree_foreign_keys_hold()
     {
         var ct = TestContext.Current.CancellationToken;

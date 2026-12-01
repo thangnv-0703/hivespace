@@ -45,7 +45,7 @@
       - Inventory gRPC tests (bufconn) cover TAC-013-6 (no token / bad token → `UNAUTHENTICATED`, no `Seller` → `PERMISSION_DENIED`, `GetAvailability` still anonymous) and the status mapping with the violation's subject and reserved count;
       - `golangci-lint` (depguard) passes;
       - the AppHost starts.
-- [ ] T5 — Catalog schema and domain:
+- [x] T5 — Catalog schema and domain:
       - `ProductStatus.Inactive`; `Variant.RemovedAt` with `Remove`, `Reprice` and `MoveTo`; `Product.LastEditKey`, `LiveVariants`, `ApplyEdit`, `Deactivate` and `Reactivate`.
       - `VariantDraft.VariantId` and nullable `Stock`; `ValidVariant.VariantId`.
       - `ProductEdit.Plan`.

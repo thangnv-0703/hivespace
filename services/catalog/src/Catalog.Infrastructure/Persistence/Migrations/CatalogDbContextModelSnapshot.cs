@@ -21,6 +21,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Catalog.Domain.Categories.AttributeDefinition", b =>
@@ -192,6 +193,9 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("IdempotencyKey")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("LastEditKey")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("ShopId")
                         .HasColumnType("uuid");
 
@@ -218,9 +222,13 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.HasIndex("ShopId", "IdempotencyKey")
                         .IsUnique();
 
+                    b.HasIndex("ShopId", "UpdatedAt", "Id")
+                        .IsDescending(false, true, true)
+                        .HasDatabaseName("IX_products_ShopId_UpdatedAt");
+
                     b.ToTable("products", null, t =>
                         {
-                            t.HasCheckConstraint("CK_products_Status", "\"Status\" IN ('active')");
+                            t.HasCheckConstraint("CK_products_Status", "\"Status\" IN ('active', 'inactive')");
                         });
                 });
 
@@ -296,6 +304,9 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Price", "Catalog.Domain.Products.Variant.Price#Money", b1 =>
                         {
                             b1.IsRequired();
@@ -312,8 +323,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductId", "Position")
-                        .IsUnique();
+                    b.HasIndex("ProductId", "Position");
 
                     b.ToTable("variants", null, t =>
                         {
