@@ -25,7 +25,7 @@
       - −1, 1,000,000, and a variant both targeted and retired are invalid.
 
       And `TestTac0138…`: the migration applies up and down on an empty database (TAC-013-8).
-- [ ] T3 — Inventory store and app: `Store.GetStock` (batch) and `Store.ApplyStockChanges` (one transaction: `stock_changes`, missing rows, `FOR UPDATE` in id order, plan, updates, movements); `CreateStock` also writes the initial `adjust` movement; `app.GetStock` and `app.ApplyStockChanges` with their argument checks (design §5.6; D-3, D-11, D-15).
+- [x] T3 — Inventory store and app: `Store.GetStock` (batch) and `Store.ApplyStockChanges` (one transaction: `stock_changes`, missing rows, `FOR UPDATE` in id order, plan, updates, movements); `CreateStock` also writes the initial `adjust` movement; `app.GetStock` and `app.ApplyStockChanges` with their argument checks (design §5.6; D-3, D-11, D-15).
       Done when: Go integration tests against real Postgres show:
       - AC-013-3.1, 3.4 and 3.7 (one movement +30, reason `adjust`, reference, `on_hand_after` 40; 40 → 40 adds none);
       - all-or-nothing: one conflict leaves every row and `stock_changes` untouched (AC-013-2.8, 3.5);

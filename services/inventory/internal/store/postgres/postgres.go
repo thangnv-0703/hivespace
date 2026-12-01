@@ -9,7 +9,6 @@ import (
 	"github.com/golang-migrate/migrate/v4"
 	pgxmigrate "github.com/golang-migrate/migrate/v4/database/pgx/v5"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 
@@ -63,7 +62,7 @@ func newMigrator(pool *pgxpool.Pool) (*migrate.Migrate, func(), error) {
 	return m, func() { _, _ = m.Close(); _ = db.Close() }, nil
 }
 
-// Store implements app.Store. Every method runs one transaction that includes the inbox row (NFR-REL-005).
+// Store implements app.Store. Every write is one transaction; an event's includes the inbox row (NFR-REL-005).
 type Store struct{ Pool *pgxpool.Pool }
 
 const insertInbox = `INSERT INTO inbox (event_id, consumer, processed_at) VALUES ($1, $2, now()) ON CONFLICT DO NOTHING`
@@ -93,24 +92,27 @@ func (s Store) CreateStock(ctx context.Context, eventID, consumer string, stock 
 	if tag.RowsAffected() == 0 {
 		return false, nil
 	}
-	if _, err := tx.Exec(ctx,
+	tag, err = tx.Exec(ctx,
 		`INSERT INTO stock (variant_id, on_hand, reserved, created_at, updated_at) VALUES ($1, $2, $3, now(), now())
 		 ON CONFLICT (variant_id) DO NOTHING`,
-		stock.VariantID, stock.OnHand, stock.Reserved); err != nil {
+		stock.VariantID, stock.OnHand, stock.Reserved)
+	if err != nil {
 		return false, err
+	}
+	if tag.RowsAffected() == 1 && stock.OnHand != 0 {
+		first := domain.Update{VariantID: stock.VariantID, OnHand: stock.OnHand, Reserved: stock.Reserved, Delta: stock.OnHand}
+		if err := insertMovement(ctx, tx, first.Movement("variant-created:"+eventID)); err != nil {
+			return false, err
+		}
 	}
 	return true, tx.Commit(ctx)
 }
 
 // GetStock reads one variant's stock; false when the variant has none (for tests now, FEAT-015 later).
 func (s Store) GetStock(ctx context.Context, variantID string) (domain.Stock, bool, error) {
-	st := domain.Stock{VariantID: variantID}
-	err := s.Pool.QueryRow(ctx, `SELECT on_hand, reserved FROM stock WHERE variant_id = $1`, variantID).Scan(&st.OnHand, &st.Reserved)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.Stock{}, false, nil
-	}
-	if err != nil {
+	items, err := s.GetStocks(ctx, []string{variantID})
+	if err != nil || len(items) == 0 {
 		return domain.Stock{}, false, err
 	}
-	return st, true, nil
+	return items[0], true, nil
 }

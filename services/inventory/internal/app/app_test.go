@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"hivespace.dev/services/inventory/internal/domain"
@@ -35,6 +36,64 @@ func (m *memStore) CreateStock(ctx context.Context, eventID, consumer string, s 
 		}
 	}
 	return isNew, nil
+}
+
+func (m *memStore) GetStocks(_ context.Context, ids []string) ([]domain.Stock, error) {
+	var items []domain.Stock
+	for _, id := range ids {
+		if s, ok := m.stock[id]; ok {
+			items = append(items, s)
+		}
+	}
+	return items, nil
+}
+
+// ApplyStockChanges only runs the planner: the transaction rules are the Postgres store's, tested against Postgres.
+func (m *memStore) ApplyStockChanges(ctx context.Context, c Change, plan Planner) ([]domain.Stock, []domain.Conflict, error) {
+	_, conflicts, err := plan(m.stock)
+	if err != nil || len(conflicts) > 0 {
+		return nil, conflicts, err
+	}
+	var ids []string
+	for _, t := range c.Targets {
+		ids = append(ids, t.VariantID)
+	}
+	items, err := m.GetStocks(ctx, append(ids, c.Retire...))
+	return items, nil, err
+}
+
+func TestStockArgumentsAreChecked(t *testing.T) {
+	const id = "01930000-0000-7000-8000-000000000001"
+	tooMany := make([]string, MaxVariantsPerCall+1)
+	for i := range tooMany {
+		tooMany[i] = id
+	}
+	changes := []struct {
+		name   string
+		change Change
+	}{
+		{"the change id is not a UUID", Change{ID: "x", Retire: []string{id}}},
+		{"a target is not a UUID", Change{ID: id, Targets: []domain.Target{{VariantID: "v", OnHand: 1}}}},
+		{"a retirement is not a UUID", Change{ID: id, Retire: []string{"v"}}},
+		{"the change is empty", Change{ID: id}},
+		{"more than 1000 variants", Change{ID: id, Retire: tooMany}},
+		{"the reference is too long", Change{ID: id, Retire: []string{id}, Reference: strings.Repeat("r", 101)}},
+	}
+	svc := New(newMemStore())
+	for _, tt := range changes {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := svc.ApplyStockChanges(context.Background(), tt.change); !errors.Is(err, ErrInvalidArgument) {
+				t.Fatalf("got %v, want ErrInvalidArgument", err)
+			}
+		})
+	}
+	for name, ids := range map[string][]string{"no ids": nil, "too many ids": tooMany, "a bad id": {"v"}} {
+		t.Run("GetStock with "+name, func(t *testing.T) {
+			if _, err := svc.GetStock(context.Background(), ids); !errors.Is(err, ErrInvalidArgument) {
+				t.Fatalf("got %v, want ErrInvalidArgument", err)
+			}
+		})
+	}
 }
 
 func TestHandleEventIsIdempotent(t *testing.T) {
