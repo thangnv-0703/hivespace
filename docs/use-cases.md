@@ -528,15 +528,16 @@ graph LR
 - **Description:** The operator loads the starting dataset with one command.
 - **Preconditions:** Environment is running.
 - **Postconditions (success):** At least 200 products with sellers, variants, stock and embeddings exist.
-- **Traces to:** FR-CAT-016, FR-CAT-017, FR-CAT-019, FR-CAT-022, FR-CAT-023, FR-NLS-008, NFR-LEG-002, NFR-REL-007
+- **Traces to:** FR-CAT-016, FR-CAT-017, FR-CAT-019, FR-CAT-022, FR-CAT-023, FR-CAT-024, FR-NLS-008, NFR-LEG-002, NFR-REL-007
 
 **Main success scenario**
 1. Operator runs the seed command.
-2. System loads categories, sellers, products, variants and stock.
+2. System loads the category tree, then sellers, products, variants and stock.
 3. System generates embeddings.
 
 **Alternate flows**
-- 1a. Command re-run: no duplicates are created.
+- 1a. Command re-run, also after an interrupted run: only what is missing is added; no duplicates are created and later changes are not overwritten.
+- 2a. A shop or product breaks a rule: the system skips it (with a skipped shop, its products), loads the rest, and reports each skipped entry with its reason.
 
 ### UC-021: Evaluate natural-language search
 
