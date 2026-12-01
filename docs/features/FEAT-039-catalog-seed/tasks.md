@@ -63,7 +63,7 @@
       - a corrected entry is added;
       - a concurrent `load-categories` waits until the step ends (TAC-039-5).
 
-- [ ] T7 — AppHost steps and **Seed catalog** command (design §3.1, §5.4; BR-039-1, BR-039-2; D-1, D-10; TAC-039-6)
+- [x] T7 — AppHost steps and **Seed catalog** command (design §3.1, §5.4; BR-039-1, BR-039-2; D-1, D-10; TAC-039-6)
       - `Resources/Seed.cs` with the four step resources and `DevSecrets.LoadSeedPasswordPattern`.
       - `Seed:Dataset` in AppHost `appsettings.json` (default `sample`).
       - The `seed-catalog` command on `catalog`.
@@ -80,7 +80,7 @@
       Depends on the owner's export (design §8). Replace the placeholder with `data/catalog-seed/sample/` and drop `--allow-missing-sample` from CI.
       Done when: `check_seed_sample.py` passes, and a Catalog integration test loads `data/category-tree` plus the sample with 0 products skipped and ≥ 200 added. If the owner's sample is not yet available, stop here and report T8 as blocked, not done.
 
-- [ ] T9 — System test across the stack (design §6 rows marked "System test"; AC-039-1.1, 1.3, 1.5, 1.9, 2.4, 4.1, 4.2, 4.3, 4.4, 4.5; TAC-039-6)
+- [x] T9 — System test across the stack (design §6 rows marked "System test"; AC-039-1.1, 1.3, 1.5, 1.9, 2.4, 4.1, 4.2, 4.3, 4.4, 4.5; TAC-039-6)
       `tests/system/HiveSpace.SystemTests/CatalogSeedFlowTests.cs`, which runs **Seed catalog** through `Aspire.Hosting.Testing` with a test pattern.
       Done when the system test shows all of these:
       - categories, shops, products and stock rows are present, with `reserved = 0` and VND prices;
