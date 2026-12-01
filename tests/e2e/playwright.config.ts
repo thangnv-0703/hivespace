@@ -37,6 +37,7 @@ export default defineConfig({
     timeout: 10 * 60_000,
     stdout: 'ignore',
     // These suites sign in many users from one loopback address; the real limit is 10 per minute (FEAT-005 D-9, scaffold-notes).
-    env: { RateLimits__PermitLimit: '1000' },
+    // The skeleton spec reads the category tree, so this run starts the operator's load instead of leaving it to the dashboard.
+    env: { RateLimits__PermitLimit: '1000', CategoryTree__LoadOnStart: 'true' },
   },
 })

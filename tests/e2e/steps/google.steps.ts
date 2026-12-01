@@ -41,9 +41,13 @@ When('the visitor continues with Google from the home page', async ({ page }) =>
 
 Then('the account menu shows {string}', async ({ page }, name: string) => {
   await expect(page).toHaveURL(/localhost:5080\/(?!signin)/)
-  const menu = page.getByRole('button', { name: 'Open menu' })
-  if (await menu.isVisible()) await menu.click()
-  await expect(page.getByTestId('account-name')).toHaveText(name)
+  // The header renders one account area per breakpoint, so assert the visible one; below md it is in the menu panel
+  // (design.md §3). The page may still be loading after the redirect, so retry opening the menu until the name shows.
+  await expect(async () => {
+    const menu = page.getByRole('button', { name: 'Open menu' })
+    if (await menu.isVisible()) await menu.click()
+    await expect(page.getByTestId('account-name').filter({ visible: true })).toHaveText(name, { timeout: 1_000 })
+  }).toPass({ timeout: 15_000 })
 })
 
 Then('an email arrives with subject {string}', async ({ world }, subject: string) => {

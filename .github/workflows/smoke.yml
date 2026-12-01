@@ -1,7 +1,7 @@
 name: smoke
 
-# Starts the whole AppHost headless and checks every service, the categories round trip and the event path,
-# then runs the Playwright skeleton test (dev-standards §3 and §12). Runs on main and on demand: it pulls
+# Starts the whole AppHost headless, runs the Playwright suite, then the system tests that check every service,
+# the categories round trip and the event path (dev-standards §3 and §12). Runs on main and on demand: it pulls
 # every container image and is slow.
 on:
   push:
@@ -36,11 +36,13 @@ jobs:
       # The AppHost reads the Postgres password from user-secrets (22b6f37); CI has none, so give it a throwaway one.
       - name: AppHost Postgres password (CI only)
         run: dotnet user-secrets set "Parameters:postgres-password" "ci-only-postgres-password" --project apphost/HiveSpace.AppHost
-      - name: System tests (AppHost via Aspire.Hosting.Testing)
-        run: dotnet test --project tests/system/HiveSpace.SystemTests
       - name: Install Playwright
         working-directory: tests/e2e
         run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
       - name: Playwright skeleton test (starts the AppHost itself)
         working-directory: tests/e2e
         run: pnpm test
+      # After Playwright: on an empty database the system tests seed their own leaf category, and the category load
+      # Playwright runs is refused if the database holds a category that is not in the committed tree.
+      - name: System tests (AppHost via Aspire.Hosting.Testing)
+        run: dotnet test --project tests/system/HiveSpace.SystemTests
