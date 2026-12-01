@@ -1,15 +1,38 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+
+// The committed category tree (FEAT-014). Categories reach the database only through the operator's load (UC-020), which
+// the AppHost runs at start-up for this suite (playwright.config.ts). Array order is sibling order.
+const tree = JSON.parse(readFileSync(new URL('../../../data/category-tree/categories.json', import.meta.url), 'utf8')) as {
+  categories: { externalParentCategoryId: number | null; name: { vi: string; en: string } }[]
+}
+const rootNames = tree.categories.filter((c) => c.externalParentCategoryId === null).map((c) => c.name)
 
 // The walking skeleton's done-when, browser half (docs/implementation-plan.md §2):
 // the storefront shell renders with the design tokens and shows data that came
 // through gateway → Catalog → Postgres; the language switch works; the seller centre loads on its own host (ADR-0027).
 
-test('storefront shows the seeded category from the database, in vi and en', async ({ page }) => {
+test('storefront shows the root categories from the database, in vi and en', async ({ page, request }) => {
+  // The load runs beside the gateway's start-up, and the category bar fetches only once, so wait for the data first.
+  await expect
+    .poll(
+      async () => {
+        const response = await request.get('/v1/categories')
+        return response.ok() ? ((await response.json()) as { items: unknown[] }).items.length : 0
+      },
+      {
+        message:
+          'The category tree is not loaded. On an already running AppHost, start catalog-load-categories from the dashboard; if it reports the load as refused, reset the local Catalog database (data/category-tree/README.md).',
+        timeout: 45_000,
+      },
+    )
+    .toBe(rootNames.length)
+
   await page.addInitScript(() => localStorage.setItem('hs-locale', 'vi'))
   await page.goto('/')
 
   await expect(page.getByTestId('brand').getByRole('img', { name: 'HiveSpace' }).first()).toBeVisible()
-  await expect(page.getByTestId('category')).toHaveText('Thời trang')
+  await expect(page.getByTestId('category')).toHaveText(rootNames.map((name) => name.vi))
 
   // Below md the language switcher lives in the collapsed menu; the toggle's label depends on the locale, its target does not.
   const menuToggle = page.locator('button[aria-controls="storefront-menu"][aria-expanded="false"]')
@@ -17,7 +40,7 @@ test('storefront shows the seeded category from the database, in vi and en', asy
   // The header renders one switcher per breakpoint; only one of them is visible.
   await page.getByTestId('language-switcher').filter({ visible: true }).click()
   await page.getByRole('menuitemradio', { name: 'English' }).click()
-  await expect(page.getByTestId('category')).toHaveText('Fashion')
+  await expect(page.getByTestId('category')).toHaveText(rootNames.map((name) => name.en))
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
