@@ -9,6 +9,7 @@ var infra = builder.AddInfrastructure();
 var go = builder.AddGoServices(infra);
 var python = builder.AddPythonServices(infra);
 var dotnet = builder.AddDotnetServices(infra, go);
+builder.AddSeed(dotnet);
 var web = builder.AddWeb();
 builder.AddGateway(infra, dotnet, go, python, web);
 

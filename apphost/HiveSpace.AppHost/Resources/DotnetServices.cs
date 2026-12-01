@@ -4,6 +4,8 @@ internal sealed record DotnetResources(
     IResourceBuilder<ProjectResource> Catalog,
     IResourceBuilder<ProjectResource> Identity,
     IdentitySecrets IdentitySecrets,
+    IResourceBuilder<PostgresDatabaseResource> CatalogDb,
+    IResourceBuilder<PostgresDatabaseResource> IdentityDb,
     IReadOnlyList<IResourceBuilder<ProjectResource>> Others);
 
 internal static class DotnetServicesExtensions
@@ -109,6 +111,6 @@ internal static class DotnetServicesExtensions
             builder.AddProject<Projects.Media_Api>("media").WithHttpEndpoint().WithReference(infra.Blobs),
         };
 
-        return new DotnetResources(catalog, identity, identitySecrets, others);
+        return new DotnetResources(catalog, identity, identitySecrets, catalogDb, identityDb, others);
     }
 }

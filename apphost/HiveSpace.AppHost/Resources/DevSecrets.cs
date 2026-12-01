@@ -53,6 +53,16 @@ internal static class DevSecrets
         return new GoogleClient(false, "hivespace-local", GetOrCreate(folder, "fake-google-client-secret.txt", NewClientSecret), string.Empty);
     }
 
+    /// <summary>
+    /// The seller password pattern (FEAT-039 BR-039-7) from <c>.local/dev-secrets/seed-password-pattern.txt</c>. It is never generated: the owner
+    /// creates the file, and without it the seed's first step stops (AC-039-4.5). Nothing in the repository holds the pattern.
+    /// </summary>
+    public static string LoadSeedPasswordPattern(string appHostDirectory)
+    {
+        var file = Path.Combine(Path.GetFullPath(Path.Combine(appHostDirectory, "..", "..", ".local", "dev-secrets")), "seed-password-pattern.txt");
+        return File.Exists(file) ? File.ReadAllText(file).Trim() : string.Empty;
+    }
+
     private static string NewClientSecret() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
     private static string GetOrCreate(string folder, string name, Func<string> generate)
