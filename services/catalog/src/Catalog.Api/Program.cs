@@ -15,6 +15,11 @@ if (args.Length > 0 && args[0] == SeedCategoriesCommand.Name)
     return await SeedCategoriesCommand.RunAsync(args);
 }
 
+if (args.Length > 0 && args[0] == SeedProductsCommand.Name)
+{
+    return await SeedProductsCommand.RunAsync(args);
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();

@@ -11,6 +11,7 @@ using Catalog.Infrastructure.Messaging;
 using Catalog.Infrastructure.Persistence;
 using HiveSpace.BuildingBlocks.Messaging;
 using HiveSpace.Contracts.Inventory.V1;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -45,6 +46,10 @@ public static class DependencyInjection
         builder.Services.AddScoped<LoadCategoryTreeHandler>();
         builder.Services.AddSingleton<ISeedDatasetReader, JsonlSeedDatasetReader>();
         builder.Services.AddScoped<SeedCategoriesHandler>();
+        builder.Services.AddScoped<ISeedShopSnapshots, EfSeedShopSnapshots>();
+        builder.Services.AddScoped<ICategoryTreeHold, NpgsqlCategoryTreeHold>();
+        builder.Services.AddScoped<SeedProductsHandler>();
+        builder.Services.AddSingleton(sp => SeedWaitOptions(sp.GetRequiredService<IConfiguration>()));
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ListCategoriesHandler>();
         builder.Services.AddScoped<GetCategoryHandler>();
@@ -63,5 +68,15 @@ public static class DependencyInjection
         builder.Services.AddScoped<SetMyProductStockHandler>();
         builder.Services.AddScoped<SetMyProductStatusHandler>();
         return builder;
+    }
+
+    /// <summary>The wait for Identity's shop events (FEAT-039 D-9); the settings only shorten it for tests.</summary>
+    private static SeedProductsOptions SeedWaitOptions(IConfiguration configuration)
+    {
+        var d = SeedProductsOptions.Default;
+        return new SeedProductsOptions(
+            configuration.GetValue<double?>("Seed:PollIntervalSeconds") is { } p ? TimeSpan.FromSeconds(p) : d.PollInterval,
+            configuration.GetValue<double?>("Seed:ShopWaitIdleSeconds") is { } i ? TimeSpan.FromSeconds(i) : d.ShopWaitIdle,
+            configuration.GetValue<double?>("Seed:ShopWaitMaxSeconds") is { } m ? TimeSpan.FromSeconds(m) : d.ShopWaitMax);
     }
 }

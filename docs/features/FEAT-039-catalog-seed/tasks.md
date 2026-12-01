@@ -52,7 +52,7 @@
       - the wait stops on all ready, on idle and at the cap;
       - facts read once per category.
 
-- [ ] T6 — Catalog `seed-products` command and adapters (design §3.1 step 4, §3.5, §5.3 Infrastructure/Api; AC-039-1.4, 1.6, 1.7, 2.1, 2.2, 2.3, 3.5; TAC-039-4, TAC-039-5)
+- [x] T6 — Catalog `seed-products` command and adapters (design §3.1 step 4, §3.5, §5.3 Infrastructure/Api; AC-039-1.4, 1.6, 1.7, 2.1, 2.2, 2.3, 3.5; TAC-039-4, TAC-039-5)
       `NpgsqlCategoryTreeHold`, `EfProductStore.FindIdempotencyKeysAsync`, `SeedProductsCommand`, report printing, `Program.cs` dispatch.
       Done when: Catalog integration tests pass for all of these:
       - a seeded product matches its entry and is Active in its shop and leaf, with no image data;
