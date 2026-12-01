@@ -78,6 +78,76 @@ paths:
               schema:
                 $ref: './shared/components.yaml#/components/schemas/Error'
   /v1/seller/products:
+    get:
+      operationId: listMyProducts
+      summary: List the products of the caller's shop (FR-CAT-010).
+      description: >-
+        Seller role required. Only the shop of the token's `sub` (FR-ROLE-004). 20 per page, most recently updated first.
+        `availableStock` is `null` when Inventory cannot say.
+      tags: [catalog]
+      security:
+        - bearer: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: q
+          in: query
+          required: false
+          description: Title search ignoring case and accents. Blank means no filter.
+          schema:
+            type: string
+            maxLength: 120
+        - name: status
+          in: query
+          required: false
+          description: "`out_of_stock` keeps products whose variants all have 0 available, whatever their status."
+          schema:
+            type: string
+            enum: [all, active, inactive, out_of_stock]
+            default: all
+      responses:
+        '200':
+          description: One page of the shop's products. A page past the last has no items and the real total.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSummaryPage'
+        '400':
+          description: "`common.validation_failed`: `catalog.page_invalid`, `catalog.product_filter_invalid` or `catalog.search_too_long`."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '401':
+          description: "`common.unauthenticated`: no token, or an expired or wrongly signed one."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '403':
+          description: "`common.forbidden`: the caller does not have the Seller role."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '503':
+          description: "`common.dependency_unavailable`: only for `status=out_of_stock` when Inventory is unavailable."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
     post:
       operationId: createProduct
       summary: Create a product in the caller's shop with its options, variants and category attribute values (FR-CAT-001, FR-CAT-002).
@@ -148,6 +218,255 @@ paths:
             application/json:
               schema:
                 $ref: './shared/components.yaml#/components/schemas/Error'
+  /v1/seller/products/{productId}:
+    get:
+      operationId: getMyProduct
+      summary: Read one product of the caller's shop, with each live variant's stock (FR-CAT-006, FR-CAT-007).
+      description: >-
+        Seller role required. `stock` is `null` when Inventory is unavailable or has no record yet.
+      tags: [catalog]
+      security:
+        - bearer: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: The product as the editor opens it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '401':
+          description: "`common.unauthenticated`: no token, or an expired or wrongly signed one."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '403':
+          description: "`common.forbidden`: the caller does not have the Seller role."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '404':
+          description: "`common.not_found`: unknown or malformed id, another shop's product, or no shop known for the caller."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+    put:
+      operationId: updateMyProduct
+      summary: Replace a product's editable data (FR-CAT-006).
+      description: >-
+        Seller role required. A live variant whose id is not sent is removed; a kept one must keep its option values.
+        Stock is sent only for new variants and for kept variants the seller changed. Nothing is saved on any refusal.
+        `Idempotency-Key` is required: a repeat of the last applied key returns `200` with the current product and changes
+        nothing. The status never changes here.
+      tags: [catalog]
+      security:
+        - bearer: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/ProductId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: A UUID chosen by the client per editing session, reused on retry and renewed after a successful save.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+      responses:
+        '200':
+          description: The saved product, or the current one for a repeated key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '400':
+          description: "`common.validation_failed` with one `details` entry per failure, including a missing or malformed `Idempotency-Key`."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '401':
+          description: "`common.unauthenticated`: no token, or an expired or wrongly signed one."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '403':
+          description: "`common.forbidden`: the caller does not have the Seller role."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '404':
+          description: "`common.not_found`: unknown or malformed id, another shop's product, or no shop known for the caller."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '409':
+          description: "`catalog.product_changed`: `version` is out of date. `catalog.stock_reserved`: details `catalog.variant_has_reservations` at `variants[{variantId}]` or `catalog.stock_below_reserved` at `variants[k].stock`; their messages name the reserved quantity."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '503':
+          description: "`common.dependency_unavailable`: the edit changes stock or removes a variant and Inventory is unavailable."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+  /v1/seller/products/{productId}/stock:
+    put:
+      operationId: setMyProductStock
+      summary: Set the on-hand totals of some of a product's variants (FR-CAT-007, FR-INV-010).
+      description: >-
+        Seller role required. All listed variants change or none does. Changes nothing in the product itself, so its
+        `version` stays. Works on inactive products too.
+      tags: [catalog]
+      security:
+        - bearer: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetStockRequest'
+      responses:
+        '200':
+          description: The listed variants' stock after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockList'
+        '400':
+          description: "`common.validation_failed`: `catalog.variant_not_found`, `catalog.stock_invalid` or `catalog.stock_variants_required`."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '401':
+          description: "`common.unauthenticated`: no token, or an expired or wrongly signed one."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '403':
+          description: "`common.forbidden`: the caller does not have the Seller role."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '404':
+          description: "`common.not_found`: unknown or malformed id, another shop's product, or no shop known for the caller."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '409':
+          description: "`catalog.stock_reserved` (detail `catalog.stock_below_reserved` at `variants[k].onHand`) or `catalog.product_changed` (a variant was just removed)."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '503':
+          description: "`common.dependency_unavailable`: Inventory is unavailable."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+  /v1/seller/products/{productId}/status:
+    put:
+      operationId: setMyProductStatus
+      summary: Deactivate or reactivate a product (FR-CAT-008, FR-CAT-009, FR-SHOP-011).
+      description: >-
+        Seller role required. Setting the current status again changes nothing. Reactivating needs the shop's pickup address
+        and payout details.
+      tags: [catalog]
+      security:
+        - bearer: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetProductStatusRequest'
+      responses:
+        '200':
+          description: The product's status and version after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductStatusResult'
+        '400':
+          description: "`common.validation_failed`: `catalog.status_invalid`."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '401':
+          description: "`common.unauthenticated`: no token, or an expired or wrongly signed one."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '403':
+          description: "`common.forbidden`: the caller does not have the Seller role."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '404':
+          description: "`common.not_found`: unknown or malformed id, another shop's product, or no shop known for the caller."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '409':
+          description: "`catalog.shop_not_ready` with the same details as createProduct."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
   /v1/catalog/ping:
     post:
       operationId: publishPing
@@ -168,6 +487,13 @@ paths:
               schema:
                 $ref: './shared/components.yaml#/components/schemas/Error'
 components:
+  parameters:
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema:
+        $ref: './shared/components.yaml#/components/schemas/Id'
   schemas:
     CategoryList:
       type: object
@@ -371,6 +697,223 @@ components:
           type: integer
           description: Sum of the variants' initial stock.
         createdAt:
+          type: string
+          format: date-time
+    ProductStatus:
+      type: string
+      enum: [active, inactive]
+    ProductSummaryPage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+        page:
+          $ref: './shared/components.yaml#/components/schemas/PageMeta'
+    ProductSummary:
+      type: object
+      required: [productId, version, title, category, status, priceRange, variantCount, availableStock, updatedAt]
+      properties:
+        productId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        version:
+          type: integer
+        title:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryRef'
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+        priceRange:
+          $ref: '#/components/schemas/PriceRange'
+        variantCount:
+          type: integer
+          description: Live variants.
+        availableStock:
+          type: [integer, 'null']
+          description: Sum of the live variants' available stock; null when unknown.
+        updatedAt:
+          type: string
+          format: date-time
+    PriceRange:
+      type: object
+      description: Lowest and highest live variant price; equal when every variant costs the same.
+      required: [min, max]
+      properties:
+        min:
+          $ref: './shared/components.yaml#/components/schemas/Money'
+        max:
+          $ref: './shared/components.yaml#/components/schemas/Money'
+    ProductDetail:
+      type: object
+      required: [productId, version, status, category, categoryId, title, description, attributes, options, variants, createdAt, updatedAt]
+      properties:
+        productId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+        category:
+          $ref: '#/components/schemas/CategoryRef'
+        categoryId:
+          type: integer
+          format: int32
+        title:
+          type: string
+        description:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductAttributeInput'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOptionInput'
+        variants:
+          type: array
+          description: Live variants in grid order.
+          items:
+            $ref: '#/components/schemas/VariantDetail'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    VariantDetail:
+      type: object
+      required: [variantId, optionValues, price, stock]
+      properties:
+        variantId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        optionValues:
+          type: array
+          items:
+            type: string
+        price:
+          $ref: './shared/components.yaml#/components/schemas/Money'
+        stock:
+          description: Null when Inventory is unavailable or has no record for the variant yet.
+          oneOf:
+            - $ref: '#/components/schemas/StockLevel'
+            - type: 'null'
+    StockLevel:
+      type: object
+      required: [onHand, reserved, available]
+      properties:
+        onHand:
+          type: integer
+        reserved:
+          type: integer
+        available:
+          type: integer
+    UpdateProductRequest:
+      type: object
+      description: The full editable product. Field rules are those of CreateProductRequest.
+      required: [version, categoryId, title, description, attributes, options, variants]
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          description: The version the editor opened.
+        categoryId:
+          type: integer
+          format: int32
+        title:
+          type: string
+        description:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductAttributeInput'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOptionInput'
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdateVariantInput'
+    UpdateVariantInput:
+      type: object
+      required: [optionValues, price]
+      additionalProperties: false
+      properties:
+        variantId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        optionValues:
+          type: array
+          items:
+            type: string
+        price:
+          $ref: './shared/components.yaml#/components/schemas/Money'
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 999999
+          description: Required for a new variant (no `variantId`); for a kept one, sent only when the seller changed it.
+    SetStockRequest:
+      type: object
+      required: [variants]
+      additionalProperties: false
+      properties:
+        variants:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/StockTargetInput'
+    StockTargetInput:
+      type: object
+      required: [variantId, onHand]
+      additionalProperties: false
+      properties:
+        variantId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        onHand:
+          type: integer
+          minimum: 0
+          maximum: 999999
+          description: The new on-hand total (not a delta).
+    StockList:
+      type: object
+      required: [variants]
+      properties:
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantStockLevel'
+    VariantStockLevel:
+      type: object
+      required: [variantId, stock]
+      properties:
+        variantId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        stock:
+          $ref: '#/components/schemas/StockLevel'
+    SetProductStatusRequest:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+    ProductStatusResult:
+      type: object
+      required: [productId, status, version, updatedAt]
+      properties:
+        productId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+        version:
+          type: integer
+        updatedAt:
           type: string
           format: date-time
     PingAccepted:

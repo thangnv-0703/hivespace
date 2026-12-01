@@ -10,13 +10,21 @@ import (
 	"hivespace.dev/services/inventory/internal/domain"
 )
 
-// Store is the persistence port. Each method is one transaction that also records the inbox row, so an event's effect
-// and its "processed" mark commit together (NFR-REL-005, ADR-0002); false means the event id was already processed.
+// Store is the persistence port. Each write is one transaction. An event's write also records the inbox row, so its
+// effect and its "processed" mark commit together (NFR-REL-005, ADR-0002); false means the event id was already
+// processed.
 type Store interface {
 	// RecordEvent records an event that has no effect here (inbox row only).
 	RecordEvent(ctx context.Context, eventID, consumer string) (bool, error)
 	// CreateStock records the event and, only if it was new, inserts the variant's stock unless a row already exists.
+	// A new row with stock also records its first movement (D-11).
 	CreateStock(ctx context.Context, eventID, consumer string, stock domain.Stock) (bool, error)
+	// GetStocks reads the stock of the given variants; variants without stock are left out.
+	GetStocks(ctx context.Context, variantIDs []string) ([]domain.Stock, error)
+	// ApplyStockChanges runs plan against the locked stock of every variant the change names and writes its result
+	// with its movements. With conflicts nothing is kept. A change id applied before writes nothing. It returns the
+	// current stock of the named variants.
+	ApplyStockChanges(ctx context.Context, change Change, plan Planner) ([]domain.Stock, []domain.Conflict, error)
 }
 
 // Consumer is this service's inbox consumer name.

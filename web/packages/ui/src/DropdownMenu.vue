@@ -7,6 +7,7 @@ export interface MenuItem {
   label: string
   to?: string
   onClick?: () => void
+  icon?: Component
   /** Draws a separator above the item (for example before "Sign out"). */
   divided?: boolean
 }
@@ -87,6 +88,7 @@ const attrs = (item: MenuItem) => (item.to ? (props.linkAs ? { to: item.to } : {
       <template v-for="item in items" :key="item.label">
         <div v-if="item.divided" role="separator" class="my-1 h-px bg-border-default" />
         <component :is="tag(item)" ref="rows" v-bind="attrs(item)" role="menuitem" :class="row" @click="pick(item)">
+          <component :is="item.icon" v-if="item.icon" class="mr-2 size-4 shrink-0" aria-hidden="true" />
           {{ item.label }}
         </component>
       </template>

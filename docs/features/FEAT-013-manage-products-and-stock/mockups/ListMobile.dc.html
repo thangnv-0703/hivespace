@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Products, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#3641f5}a:hover{color:#2a31d8}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1320px; background: #f9fafb; font-size: 14px; display: flex; flex-direction: column">
+  <header style="height: 64px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #ffffff; border-bottom: 1px solid #e4e7ec">
+    <button type="button" aria-label="Open menu" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <span style="font: 700 20px 'Outfit',sans-serif">HiveSpace</span>
+    <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; background: #dde9ff; color: #2a31d8; font-size: 12px; font-weight: 600">LN</span>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+    <nav aria-label="Breadcrumb" style="color: #667085; display: flex; gap: 6px; align-items: center"><a href="#" style="color: #667085; text-decoration: none">Home</a><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span aria-current="page" style="color: #101828">Products</span></nav>
+    <h1 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 600">Products</h1>
+    <a href="#" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 8px; background: #465fff; color: #ffffff; font-weight: 500; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create product</a>
+
+    <section aria-label="Product list" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1)">
+      <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #e4e7ec">
+        <div role="tablist" aria-label="Status" style="display: flex; gap: 20px; overflow-x: auto; white-space: nowrap">
+          <button type="button" role="tab" aria-selected="true" style="height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid #465fff; background: transparent; color: #3641f5; font: 500 14px 'Outfit',sans-serif">All</button>
+          <button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #667085; font: 500 14px 'Outfit',sans-serif">Active</button>
+          <button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #667085; font: 500 14px 'Outfit',sans-serif">Inactive</button>
+          <button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #667085; font: 500 14px 'Outfit',sans-serif">Out of stock</button>
+        </div>
+        <label style="position: relative; display: flex; align-items: center">
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search products</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 12px"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" placeholder="Search by product name" style="width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #667085; border-radius: 8px; font: 400 16px 'Outfit','Noto Sans',sans-serif">
+        </label>
+      </div>
+
+      <article style="padding: 16px; border-bottom: 1px solid #e4e7ec; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start"><a href="#" style="color: #101828; font-weight: 500; text-decoration: none">Áo thun cotton cổ tròn basic</a><span style="flex-shrink: 0; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; background: #ecfdf3; color: #027a48; font-size: 12px; font-weight: 500">Active</span></div>
+        <p style="margin: 0; font-size: 12px; color: #667085">Áo thun</p>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px">
+          <dt style="color: #667085">Price</dt><dd style="margin: 0; text-align: right; font-variant-numeric: tabular-nums">₫150,000 – ₫220,000</dd>
+          <dt style="color: #667085">Stock</dt><dd style="margin: 0; text-align: right; font-variant-numeric: tabular-nums">108</dd>
+          <dt style="color: #667085">Variants</dt><dd style="margin: 0; text-align: right; font-variant-numeric: tabular-nums">6</dd>
+        </dl>
+        <div style="display: flex; gap: 8px; margin-top: 4px">
+          <button type="button" style="flex: 1; height: 44px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit',sans-serif">Stock</button>
+          <button type="button" aria-label="More actions for Áo thun cotton cổ tròn basic" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+        </div>
+      </article>
+
+      <article style="padding: 16px; border-bottom: 1px solid #e4e7ec; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start"><a href="#" style="color: #101828; font-weight: 500; text-decoration: none">Quần jean ống suông nữ</a><span style="flex-shrink: 0; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; background: #ecfdf3; color: #027a48; font-size: 12px; font-weight: 500">Active</span></div>
+        <p style="margin: 0; font-size: 12px; color: #667085">Quần jean</p>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px">
+          <dt style="color: #667085">Price</dt><dd style="margin: 0; text-align: right; font-variant-numeric: tabular-nums">₫320,000</dd>
+          <dt style="color: #667085">Stock</dt><dd style="margin: 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-variant-numeric: tabular-nums">0 <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; background: #fffaeb; color: #b54708; font-size: 12px; font-weight: 500">Out of stock</span></dd>
+          <dt style="color: #667085">Variants</dt><dd style="margin: 0; text-align: right; font-variant-numeric: tabular-nums">4</dd>
+        </dl>
+        <div style="display: flex; gap: 8px; margin-top: 4px">
+          <button type="button" style="flex: 1; height: 44px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit',sans-serif">Stock</button>
+          <button type="button" aria-label="More actions for Quần jean ống suông nữ" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+        </div>
+      </article>
+
+      <article style="padding: 16px; border-bottom: 1px solid #e4e7ec; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start"><a href="#" style="color: #101828; font-weight: 500; text-decoration: none">Váy liền thân hoa nhí</a><span style="flex-shrink: 0; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; background: #f2f4f7; color: #344054; font-size: 12px; font-weight: 500">Inactive</span></div>
+        <p style="margin: 0; font-size: 12px; color: #667085">Váy liền</p>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px">
+          <dt style="color: #667085">Price</dt><dd style="margin: 0; text-align: right; font-variant-numeric: tabular-nums">₫259,000 – ₫289,000</dd>
+          <dt style="color: #667085">Stock</dt><dd style="margin: 0; text-align: right; font-variant-numeric: tabular-nums">35</dd>
+          <dt style="color: #667085">Variants</dt><dd style="margin: 0; text-align: right; font-variant-numeric: tabular-nums">3</dd>
+        </dl>
+        <div style="display: flex; gap: 8px; margin-top: 4px">
+          <button type="button" style="flex: 1; height: 44px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit',sans-serif">Stock</button>
+          <button type="button" aria-label="More actions for Váy liền thân hoa nhí" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+        </div>
+      </article>
+
+      <div style="padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+        <p aria-live="polite" style="margin: 0; color: #667085">Showing 1–20 of 45</p>
+        <nav aria-label="Pagination" style="display: flex; gap: 4px">
+          <button type="button" aria-label="Previous page" disabled style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054; opacity: 0.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button type="button" aria-current="page" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #465fff; color: #ffffff; font: 500 14px 'Outfit',sans-serif">1</button>
+          <button type="button" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054; font: 500 14px 'Outfit',sans-serif">2</button>
+          <button type="button" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054; font: 500 14px 'Outfit',sans-serif">3</button>
+          <button type="button" aria-label="Next page" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #344054"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </nav>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

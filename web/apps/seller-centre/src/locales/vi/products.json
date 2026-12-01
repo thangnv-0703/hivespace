@@ -115,7 +115,128 @@
       "summary": "{variants} · {stock} trong kho",
       "variants": "không có phân loại | 1 phân loại | {n} phân loại",
       "back": "Về trang tổng quan",
-      "another": "Tạo sản phẩm khác"
+      "another": "Tạo sản phẩm khác",
+      "view": "Xem sản phẩm của tôi"
+    },
+    "status": {
+      "active": "Đang bán",
+      "inactive": "Ngừng bán",
+      "deactivate": "Ngừng bán",
+      "reactivate": "Bán lại",
+      "deactivateTitle": "Ngừng bán \"{title}\"?",
+      "deactivateBody": "Người mua sẽ không thấy sản phẩm khi duyệt hoặc tìm kiếm và không thể thêm vào giỏ hàng. Đơn đã đặt không bị ảnh hưởng. Bạn có thể bán lại bất cứ lúc nào.",
+      "keep": "Tiếp tục bán",
+      "deactivated": "Đã ngừng bán sản phẩm",
+      "reactivated": "Sản phẩm đã được bán lại",
+      "notReadyList": "Hoàn tất thiết lập gian hàng để bán lại sản phẩm",
+      "notReadyProduct": "Hoàn tất thiết lập gian hàng để bán lại sản phẩm này"
+    },
+    "list": {
+      "create": "Tạo sản phẩm",
+      "searchPlaceholder": "Tìm theo tên sản phẩm",
+      "searchLabel": "Tìm sản phẩm",
+      "clearSearch": "Xóa tìm kiếm",
+      "filters": {
+        "all": "Tất cả",
+        "active": "Đang bán",
+        "inactive": "Ngừng bán",
+        "out_of_stock": "Hết hàng"
+      },
+      "columns": {
+        "product": "Sản phẩm",
+        "status": "Trạng thái",
+        "price": "Giá",
+        "stock": "Tồn kho",
+        "variants": "Phân loại",
+        "actions": "Thao tác"
+      },
+      "caption": "Sản phẩm của bạn, trang {page} trên {pages}",
+      "showing": "Hiển thị {from}–{to} trên {total}",
+      "pages": "Phân trang",
+      "previous": "Trang trước",
+      "next": "Trang sau",
+      "unknown": "chưa rõ",
+      "stockButton": "Tồn kho",
+      "stockFor": "Cập nhật tồn kho cho {title}",
+      "moreFor": "Thao tác khác cho {title}",
+      "edit": "Chỉnh sửa",
+      "defaultVariant": "Mặc định",
+      "dismiss": "Đóng",
+      "actionFailed": "Không cập nhật được \"{title}\". Hãy thử lại.",
+      "stockUnknownNotice": "Hiện chưa lấy được số tồn kho. Cột tồn kho hiển thị — cho đến khi lấy lại được.",
+      "loadFailed": "Không tải được sản phẩm của bạn.",
+      "stockFilterUnavailable": "Hiện chưa kiểm tra được tồn kho nên chưa dùng được bộ lọc Hết hàng. Hãy thử lại hoặc chọn bộ lọc khác.",
+      "empty": {
+        "title": "Chưa có sản phẩm nào",
+        "body": "Sản phẩm bạn tạo sẽ xuất hiện ở đây cùng giá và tồn kho."
+      },
+      "noMatch": {
+        "title": "Không có sản phẩm phù hợp",
+        "query": "Không có gì khớp \"{q}\" trong {filter}.",
+        "filter": "Không có gì trong {filter}.",
+        "clear": "Xóa tìm kiếm và bộ lọc",
+        "emptyPage": "Trang này không có sản phẩm.",
+        "firstPage": "Về trang 1"
+      },
+      "stock": {
+        "title": "Cập nhật tồn kho",
+        "help": "Nhập tổng tồn kho mới cho từng phân loại. Không được thấp hơn số đang giữ chỗ. 0–{max}.",
+        "variant": "Phân loại",
+        "reserved": "Giữ chỗ",
+        "available": "Có thể bán",
+        "onHand": "Tồn kho",
+        "onHandOf": "Tồn kho {combination}",
+        "save": "Lưu tồn kho",
+        "saved": "Đã lưu tồn kho",
+        "unavailable": "Hiện chưa lấy được tồn kho.",
+        "loadFailed": "Không tải được sản phẩm này.",
+        "changed": "Sản phẩm đã thay đổi trong lúc đó.",
+        "failed": "Không lưu được tồn kho. Hãy thử lại."
+      }
+    },
+    "edit": {
+      "title": "Chỉnh sửa sản phẩm",
+      "save": "Lưu thay đổi",
+      "saved": "Đã lưu thay đổi",
+      "reload": "Tải lại",
+      "noteActive": "Thay đổi hiển thị ngay khi bạn lưu.",
+      "noteInactive": "Sản phẩm đang ngừng bán. Lưu thay đổi vẫn giữ trạng thái ngừng bán.",
+      "loadFailed": "Không tải được sản phẩm này.",
+      "notFound": {
+        "title": "Không tìm thấy sản phẩm",
+        "body": "Sản phẩm có thể đã bị gỡ hoặc thuộc gian hàng khác.",
+        "back": "Về danh sách sản phẩm"
+      },
+      "stockUnavailable": "Hiện chưa lấy được tồn kho. Bạn vẫn có thể lưu các thay đổi khác.",
+      "saveUnavailable": "Không lưu được vì hiện chưa truy cập được tồn kho. Chưa có gì được lưu. Hãy thử lại.",
+      "saveFailed": "Không lưu được thay đổi. Hãy thử lại.",
+      "changedTitle": "Sản phẩm đã được thay đổi ở nơi khác",
+      "changedBody": "Thay đổi của bạn chưa được lưu. Tải lại để xem phiên bản mới nhất; những gì bạn sửa ở đây sẽ bị bỏ.",
+      "reservedTitle": "Một số phân loại chưa thể xóa",
+      "reservedHint": "Thêm lại giá trị, hoặc thử lại sau khi hết giữ chỗ.",
+      "removed": "Không phân loại nào bị xóa. | 1 phân loại sẽ bị xóa khi bạn lưu: {list}. | {n} phân loại sẽ bị xóa khi bạn lưu: {list}.",
+      "removedMore": "và {k} phân loại khác",
+      "replaced": "Toàn bộ {n} phân loại hiện tại sẽ được thay thế khi bạn lưu. Hãy nhập giá và tồn kho cho từng tổ hợp mới.",
+      "replace": {
+        "title": "Thay toàn bộ phân loại?",
+        "add": "Thêm phân loại sẽ thay toàn bộ {n} phân loại hiện tại. Giá và tồn kho không được chuyển sang; bạn sẽ nhập cho từng tổ hợp mới. Phân loại đang được giữ chỗ không thể xóa.",
+        "remove": "Xóa phân loại sẽ thay toàn bộ {n} phân loại hiện tại. Giá và tồn kho không được chuyển sang; bạn sẽ nhập cho từng tổ hợp mới. Phân loại đang được giữ chỗ không thể xóa.",
+        "keep": "Giữ phân loại",
+        "confirm": "Thay phân loại"
+      },
+      "leaveBody": "Các thay đổi sẽ mất. Sản phẩm giữ nguyên như trước.",
+      "errorSummary": "Sửa {n} lỗi để lưu",
+      "stockLine": "Giữ chỗ {reserved} · Có thể bán {available}",
+      "matrix": {
+        "onHand": "Tồn kho",
+        "onHandCell": "Tồn kho {combination}",
+        "reserved": "Giữ chỗ",
+        "available": "Có thể bán",
+        "new": "Mới",
+        "soldOut": "Hết hàng",
+        "changed": "đã đổi",
+        "description": "Giữ chỗ {reserved}, có thể bán {available}"
+      }
     }
   }
 }

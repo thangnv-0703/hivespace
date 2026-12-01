@@ -170,6 +170,334 @@ func (x *VariantAvailability) GetAvailable() int64 {
 	return 0
 }
 
+type GetStockRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VariantIds    []string               `protobuf:"bytes,1,rep,name=variant_ids,json=variantIds,proto3" json:"variant_ids,omitempty"` // 1..1000
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetStockRequest) Reset() {
+	*x = GetStockRequest{}
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetStockRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetStockRequest) ProtoMessage() {}
+
+func (x *GetStockRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetStockRequest.ProtoReflect.Descriptor instead.
+func (*GetStockRequest) Descriptor() ([]byte, []int) {
+	return file_hivespace_inventory_v1_inventory_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *GetStockRequest) GetVariantIds() []string {
+	if x != nil {
+		return x.VariantIds
+	}
+	return nil
+}
+
+type GetStockResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*VariantStock        `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"` // variants without a stock record are omitted
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetStockResponse) Reset() {
+	*x = GetStockResponse{}
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetStockResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetStockResponse) ProtoMessage() {}
+
+func (x *GetStockResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetStockResponse.ProtoReflect.Descriptor instead.
+func (*GetStockResponse) Descriptor() ([]byte, []int) {
+	return file_hivespace_inventory_v1_inventory_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetStockResponse) GetItems() []*VariantStock {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type VariantStock struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VariantId     string                 `protobuf:"bytes,1,opt,name=variant_id,json=variantId,proto3" json:"variant_id,omitempty"`
+	OnHand        int64                  `protobuf:"varint,2,opt,name=on_hand,json=onHand,proto3" json:"on_hand,omitempty"`
+	Reserved      int64                  `protobuf:"varint,3,opt,name=reserved,proto3" json:"reserved,omitempty"`
+	Available     int64                  `protobuf:"varint,4,opt,name=available,proto3" json:"available,omitempty"` // 0 when retired
+	Retired       bool                   `protobuf:"varint,5,opt,name=retired,proto3" json:"retired,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VariantStock) Reset() {
+	*x = VariantStock{}
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VariantStock) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VariantStock) ProtoMessage() {}
+
+func (x *VariantStock) ProtoReflect() protoreflect.Message {
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VariantStock.ProtoReflect.Descriptor instead.
+func (*VariantStock) Descriptor() ([]byte, []int) {
+	return file_hivespace_inventory_v1_inventory_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *VariantStock) GetVariantId() string {
+	if x != nil {
+		return x.VariantId
+	}
+	return ""
+}
+
+func (x *VariantStock) GetOnHand() int64 {
+	if x != nil {
+		return x.OnHand
+	}
+	return 0
+}
+
+func (x *VariantStock) GetReserved() int64 {
+	if x != nil {
+		return x.Reserved
+	}
+	return 0
+}
+
+func (x *VariantStock) GetAvailable() int64 {
+	if x != nil {
+		return x.Available
+	}
+	return 0
+}
+
+func (x *VariantStock) GetRetired() bool {
+	if x != nil {
+		return x.Retired
+	}
+	return false
+}
+
+type ApplyStockChangesRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	ChangeId         string                 `protobuf:"bytes,1,opt,name=change_id,json=changeId,proto3" json:"change_id,omitempty"`                           // UUID; a repeat is a no-op that returns the current stock
+	Targets          []*StockTarget         `protobuf:"bytes,2,rep,name=targets,proto3" json:"targets,omitempty"`                                             // set on-hand totals (0..999999); a missing record is created
+	RetireVariantIds []string               `protobuf:"bytes,3,rep,name=retire_variant_ids,json=retireVariantIds,proto3" json:"retire_variant_ids,omitempty"` // a missing record is created retired
+	Reference        string                 `protobuf:"bytes,4,opt,name=reference,proto3" json:"reference,omitempty"`                                         // stored on each movement, at most 100 characters, e.g. "product:<uuid>"
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ApplyStockChangesRequest) Reset() {
+	*x = ApplyStockChangesRequest{}
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApplyStockChangesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApplyStockChangesRequest) ProtoMessage() {}
+
+func (x *ApplyStockChangesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApplyStockChangesRequest.ProtoReflect.Descriptor instead.
+func (*ApplyStockChangesRequest) Descriptor() ([]byte, []int) {
+	return file_hivespace_inventory_v1_inventory_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ApplyStockChangesRequest) GetChangeId() string {
+	if x != nil {
+		return x.ChangeId
+	}
+	return ""
+}
+
+func (x *ApplyStockChangesRequest) GetTargets() []*StockTarget {
+	if x != nil {
+		return x.Targets
+	}
+	return nil
+}
+
+func (x *ApplyStockChangesRequest) GetRetireVariantIds() []string {
+	if x != nil {
+		return x.RetireVariantIds
+	}
+	return nil
+}
+
+func (x *ApplyStockChangesRequest) GetReference() string {
+	if x != nil {
+		return x.Reference
+	}
+	return ""
+}
+
+type StockTarget struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VariantId     string                 `protobuf:"bytes,1,opt,name=variant_id,json=variantId,proto3" json:"variant_id,omitempty"`
+	OnHand        int64                  `protobuf:"varint,2,opt,name=on_hand,json=onHand,proto3" json:"on_hand,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StockTarget) Reset() {
+	*x = StockTarget{}
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StockTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StockTarget) ProtoMessage() {}
+
+func (x *StockTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StockTarget.ProtoReflect.Descriptor instead.
+func (*StockTarget) Descriptor() ([]byte, []int) {
+	return file_hivespace_inventory_v1_inventory_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *StockTarget) GetVariantId() string {
+	if x != nil {
+		return x.VariantId
+	}
+	return ""
+}
+
+func (x *StockTarget) GetOnHand() int64 {
+	if x != nil {
+		return x.OnHand
+	}
+	return 0
+}
+
+type ApplyStockChangesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*VariantStock        `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"` // every target and retired variant
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApplyStockChangesResponse) Reset() {
+	*x = ApplyStockChangesResponse{}
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApplyStockChangesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApplyStockChangesResponse) ProtoMessage() {}
+
+func (x *ApplyStockChangesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_hivespace_inventory_v1_inventory_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApplyStockChangesResponse.ProtoReflect.Descriptor instead.
+func (*ApplyStockChangesResponse) Descriptor() ([]byte, []int) {
+	return file_hivespace_inventory_v1_inventory_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ApplyStockChangesResponse) GetItems() []*VariantStock {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
 var File_hivespace_inventory_v1_inventory_proto protoreflect.FileDescriptor
 
 const file_hivespace_inventory_v1_inventory_proto_rawDesc = "" +
@@ -184,9 +512,34 @@ const file_hivespace_inventory_v1_inventory_proto_rawDesc = "" +
 	"\x13VariantAvailability\x12\x1d\n" +
 	"\n" +
 	"variant_id\x18\x01 \x01(\tR\tvariantId\x12\x1c\n" +
-	"\tavailable\x18\x02 \x01(\x03R\tavailable2\x86\x01\n" +
+	"\tavailable\x18\x02 \x01(\x03R\tavailable\"2\n" +
+	"\x0fGetStockRequest\x12\x1f\n" +
+	"\vvariant_ids\x18\x01 \x03(\tR\n" +
+	"variantIds\"N\n" +
+	"\x10GetStockResponse\x12:\n" +
+	"\x05items\x18\x01 \x03(\v2$.hivespace.inventory.v1.VariantStockR\x05items\"\x9a\x01\n" +
+	"\fVariantStock\x12\x1d\n" +
+	"\n" +
+	"variant_id\x18\x01 \x01(\tR\tvariantId\x12\x17\n" +
+	"\aon_hand\x18\x02 \x01(\x03R\x06onHand\x12\x1a\n" +
+	"\breserved\x18\x03 \x01(\x03R\breserved\x12\x1c\n" +
+	"\tavailable\x18\x04 \x01(\x03R\tavailable\x12\x18\n" +
+	"\aretired\x18\x05 \x01(\bR\aretired\"\xc2\x01\n" +
+	"\x18ApplyStockChangesRequest\x12\x1b\n" +
+	"\tchange_id\x18\x01 \x01(\tR\bchangeId\x12=\n" +
+	"\atargets\x18\x02 \x03(\v2#.hivespace.inventory.v1.StockTargetR\atargets\x12,\n" +
+	"\x12retire_variant_ids\x18\x03 \x03(\tR\x10retireVariantIds\x12\x1c\n" +
+	"\treference\x18\x04 \x01(\tR\treference\"E\n" +
+	"\vStockTarget\x12\x1d\n" +
+	"\n" +
+	"variant_id\x18\x01 \x01(\tR\tvariantId\x12\x17\n" +
+	"\aon_hand\x18\x02 \x01(\x03R\x06onHand\"W\n" +
+	"\x19ApplyStockChangesResponse\x12:\n" +
+	"\x05items\x18\x01 \x03(\v2$.hivespace.inventory.v1.VariantStockR\x05items2\xdf\x02\n" +
 	"\x10InventoryService\x12r\n" +
-	"\x0fGetAvailability\x12..hivespace.inventory.v1.GetAvailabilityRequest\x1a/.hivespace.inventory.v1.GetAvailabilityResponseB\xe4\x01\n" +
+	"\x0fGetAvailability\x12..hivespace.inventory.v1.GetAvailabilityRequest\x1a/.hivespace.inventory.v1.GetAvailabilityResponse\x12]\n" +
+	"\bGetStock\x12'.hivespace.inventory.v1.GetStockRequest\x1a(.hivespace.inventory.v1.GetStockResponse\x12x\n" +
+	"\x11ApplyStockChanges\x120.hivespace.inventory.v1.ApplyStockChangesRequest\x1a1.hivespace.inventory.v1.ApplyStockChangesResponseB\xe4\x01\n" +
 	"\x1acom.hivespace.inventory.v1B\x0eInventoryProtoP\x01Z<hivespace.dev/libs/go/gen/hivespace/inventory/v1;inventoryv1\xa2\x02\x03HIX\xaa\x02\x16Hivespace.Inventory.V1\xca\x02\x16Hivespace\\Inventory\\V1\xe2\x02\"Hivespace\\Inventory\\V1\\GPBMetadata\xea\x02\x18Hivespace::Inventory::V1b\x06proto3"
 
 var (
@@ -201,21 +554,34 @@ func file_hivespace_inventory_v1_inventory_proto_rawDescGZIP() []byte {
 	return file_hivespace_inventory_v1_inventory_proto_rawDescData
 }
 
-var file_hivespace_inventory_v1_inventory_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_hivespace_inventory_v1_inventory_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_hivespace_inventory_v1_inventory_proto_goTypes = []any{
-	(*GetAvailabilityRequest)(nil),  // 0: hivespace.inventory.v1.GetAvailabilityRequest
-	(*GetAvailabilityResponse)(nil), // 1: hivespace.inventory.v1.GetAvailabilityResponse
-	(*VariantAvailability)(nil),     // 2: hivespace.inventory.v1.VariantAvailability
+	(*GetAvailabilityRequest)(nil),    // 0: hivespace.inventory.v1.GetAvailabilityRequest
+	(*GetAvailabilityResponse)(nil),   // 1: hivespace.inventory.v1.GetAvailabilityResponse
+	(*VariantAvailability)(nil),       // 2: hivespace.inventory.v1.VariantAvailability
+	(*GetStockRequest)(nil),           // 3: hivespace.inventory.v1.GetStockRequest
+	(*GetStockResponse)(nil),          // 4: hivespace.inventory.v1.GetStockResponse
+	(*VariantStock)(nil),              // 5: hivespace.inventory.v1.VariantStock
+	(*ApplyStockChangesRequest)(nil),  // 6: hivespace.inventory.v1.ApplyStockChangesRequest
+	(*StockTarget)(nil),               // 7: hivespace.inventory.v1.StockTarget
+	(*ApplyStockChangesResponse)(nil), // 8: hivespace.inventory.v1.ApplyStockChangesResponse
 }
 var file_hivespace_inventory_v1_inventory_proto_depIdxs = []int32{
 	2, // 0: hivespace.inventory.v1.GetAvailabilityResponse.items:type_name -> hivespace.inventory.v1.VariantAvailability
-	0, // 1: hivespace.inventory.v1.InventoryService.GetAvailability:input_type -> hivespace.inventory.v1.GetAvailabilityRequest
-	1, // 2: hivespace.inventory.v1.InventoryService.GetAvailability:output_type -> hivespace.inventory.v1.GetAvailabilityResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	5, // 1: hivespace.inventory.v1.GetStockResponse.items:type_name -> hivespace.inventory.v1.VariantStock
+	7, // 2: hivespace.inventory.v1.ApplyStockChangesRequest.targets:type_name -> hivespace.inventory.v1.StockTarget
+	5, // 3: hivespace.inventory.v1.ApplyStockChangesResponse.items:type_name -> hivespace.inventory.v1.VariantStock
+	0, // 4: hivespace.inventory.v1.InventoryService.GetAvailability:input_type -> hivespace.inventory.v1.GetAvailabilityRequest
+	3, // 5: hivespace.inventory.v1.InventoryService.GetStock:input_type -> hivespace.inventory.v1.GetStockRequest
+	6, // 6: hivespace.inventory.v1.InventoryService.ApplyStockChanges:input_type -> hivespace.inventory.v1.ApplyStockChangesRequest
+	1, // 7: hivespace.inventory.v1.InventoryService.GetAvailability:output_type -> hivespace.inventory.v1.GetAvailabilityResponse
+	4, // 8: hivespace.inventory.v1.InventoryService.GetStock:output_type -> hivespace.inventory.v1.GetStockResponse
+	8, // 9: hivespace.inventory.v1.InventoryService.ApplyStockChanges:output_type -> hivespace.inventory.v1.ApplyStockChangesResponse
+	7, // [7:10] is the sub-list for method output_type
+	4, // [4:7] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_hivespace_inventory_v1_inventory_proto_init() }
@@ -229,7 +595,7 @@ func file_hivespace_inventory_v1_inventory_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_hivespace_inventory_v1_inventory_proto_rawDesc), len(file_hivespace_inventory_v1_inventory_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -33,6 +33,18 @@ public sealed class Variant
 
     public Money Price { get; private set; }
 
+    /// <summary>When an edit removed the variant; <c>null</c> while it is on offer (FEAT-013 D-2).</summary>
+    public DateTimeOffset? RemovedAt { get; private set; }
+
+    public bool IsLive => RemovedAt is null;
+
     /// <summary>The seller's initial stock, carried to <c>VariantCreated</c> and the response; not stored in Catalog (D-9).</summary>
     public int InitialStock { get; private set; }
+
+    /// <summary>Keeps the row with its price and combination, which earlier orders still show (AC-013-2.9).</summary>
+    internal void Remove(DateTimeOffset now) => RemovedAt = now;
+
+    internal void Reprice(Money price) => Price = price;
+
+    internal void MoveTo(int position) => Position = position;
 }

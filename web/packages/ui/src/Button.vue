@@ -15,7 +15,7 @@ const props = withDefaults(
     iconOnly?: boolean
     startIcon?: Component
     endIcon?: Component
-    /** Required when `iconOnly`. */
+    /** Required when `iconOnly`; otherwise it names the button more fully than its text. */
     ariaLabel?: string
   }>(),
   {
@@ -52,7 +52,7 @@ const squares = { sm: 'size-9', md: 'size-11', lg: 'size-12' }
     :type="href ? undefined : type"
     :disabled="href ? undefined : disabled || loading"
     :aria-busy="loading || undefined"
-    :aria-label="iconOnly ? ariaLabel : undefined"
+    :aria-label="ariaLabel"
     :class="[
       'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50',
       iconOnly ? squares[props.size] : [heights[props.size], props.size === 'lg' ? 'px-5' : 'px-4'],

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateProductData, CreateProductErrors, CreateProductResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, PublishPingData, PublishPingErrors, PublishPingResponses } from './types.gen';
+import type { CreateProductData, CreateProductErrors, CreateProductResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, GetMyProductData, GetMyProductErrors, GetMyProductResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListMyProductsData, ListMyProductsErrors, ListMyProductsResponses, PublishPingData, PublishPingErrors, PublishPingResponses, SetMyProductStatusData, SetMyProductStatusErrors, SetMyProductStatusResponses, SetMyProductStockData, SetMyProductStockErrors, SetMyProductStockResponses, UpdateMyProductData, UpdateMyProductErrors, UpdateMyProductResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -33,6 +33,17 @@ export const listCategories = <ThrowOnError extends boolean = false>(options?: O
 export const getCategory = <ThrowOnError extends boolean = false>(options: Options<GetCategoryData, ThrowOnError>): RequestResult<GetCategoryResponses, GetCategoryErrors, ThrowOnError> => (options.client ?? client).get<GetCategoryResponses, GetCategoryErrors, ThrowOnError>({ url: '/v1/categories/{id}', ...options });
 
 /**
+ * List the products of the caller's shop (FR-CAT-010).
+ *
+ * Seller role required. Only the shop of the token's `sub` (FR-ROLE-004). 20 per page, most recently updated first. `availableStock` is `null` when Inventory cannot say.
+ */
+export const listMyProducts = <ThrowOnError extends boolean = false>(options?: Options<ListMyProductsData, ThrowOnError>): RequestResult<ListMyProductsResponses, ListMyProductsErrors, ThrowOnError> => (options?.client ?? client).get<ListMyProductsResponses, ListMyProductsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/seller/products',
+    ...options
+});
+
+/**
  * Create a product in the caller's shop with its options, variants and category attribute values (FR-CAT-001, FR-CAT-002).
  *
  * Seller role required (FR-ROLE-003). The shop is always the one the token's `sub` owns (FR-ROLE-004); the body has no shop field. The product is Active at once (no drafts). The shop must have a pickup address and payout details (FR-SHOP-011). Every invalid value is reported in one response, one `details` entry per field (FR-CAT-005). `Idempotency-Key` is required: a repeat with the same key in the same shop returns the first result (`201` and the same body), even if the body changed, and creates nothing. Each variant's initial stock reaches Inventory by event within seconds (FR-INV-001).
@@ -40,6 +51,62 @@ export const getCategory = <ThrowOnError extends boolean = false>(options: Optio
 export const createProduct = <ThrowOnError extends boolean = false>(options: Options<CreateProductData, ThrowOnError>): RequestResult<CreateProductResponses, CreateProductErrors, ThrowOnError> => (options.client ?? client).post<CreateProductResponses, CreateProductErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/seller/products',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read one product of the caller's shop, with each live variant's stock (FR-CAT-006, FR-CAT-007).
+ *
+ * Seller role required. `stock` is `null` when Inventory is unavailable or has no record yet.
+ */
+export const getMyProduct = <ThrowOnError extends boolean = false>(options: Options<GetMyProductData, ThrowOnError>): RequestResult<GetMyProductResponses, GetMyProductErrors, ThrowOnError> => (options.client ?? client).get<GetMyProductResponses, GetMyProductErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/seller/products/{productId}',
+    ...options
+});
+
+/**
+ * Replace a product's editable data (FR-CAT-006).
+ *
+ * Seller role required. A live variant whose id is not sent is removed; a kept one must keep its option values. Stock is sent only for new variants and for kept variants the seller changed. Nothing is saved on any refusal. `Idempotency-Key` is required: a repeat of the last applied key returns `200` with the current product and changes nothing. The status never changes here.
+ */
+export const updateMyProduct = <ThrowOnError extends boolean = false>(options: Options<UpdateMyProductData, ThrowOnError>): RequestResult<UpdateMyProductResponses, UpdateMyProductErrors, ThrowOnError> => (options.client ?? client).put<UpdateMyProductResponses, UpdateMyProductErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/seller/products/{productId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set the on-hand totals of some of a product's variants (FR-CAT-007, FR-INV-010).
+ *
+ * Seller role required. All listed variants change or none does. Changes nothing in the product itself, so its `version` stays. Works on inactive products too.
+ */
+export const setMyProductStock = <ThrowOnError extends boolean = false>(options: Options<SetMyProductStockData, ThrowOnError>): RequestResult<SetMyProductStockResponses, SetMyProductStockErrors, ThrowOnError> => (options.client ?? client).put<SetMyProductStockResponses, SetMyProductStockErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/seller/products/{productId}/stock',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Deactivate or reactivate a product (FR-CAT-008, FR-CAT-009, FR-SHOP-011).
+ *
+ * Seller role required. Setting the current status again changes nothing. Reactivating needs the shop's pickup address and payout details.
+ */
+export const setMyProductStatus = <ThrowOnError extends boolean = false>(options: Options<SetMyProductStatusData, ThrowOnError>): RequestResult<SetMyProductStatusResponses, SetMyProductStatusErrors, ThrowOnError> => (options.client ?? client).put<SetMyProductStatusResponses, SetMyProductStatusErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/seller/products/{productId}/status',
     ...options,
     headers: {
         'Content-Type': 'application/json',

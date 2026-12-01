@@ -12,6 +12,7 @@ Before({ tags: '@service:identity' }, async function (this: ContractWorld) {
 
 Before({ tags: '@service:catalog' }, async function (this: ContractWorld) {
   this.service = await getService('catalog')
+  this.service.inventory!.reset()
 })
 
 AfterAll(async () => {

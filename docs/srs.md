@@ -1,6 +1,6 @@
 # Software Requirements Specification: HiveSpace (MVP)
 
-> Version: 0.21 · Status: Draft (pending user confirmation of "Inferred" items) · Last updated: 2026-11-26
+> Version: 0.22 · Status: Draft (pending user confirmation of "Inferred" items) · Last updated: 2026-11-30
 > Requirement syntax: EARS   *(governs §3.1 statements and all amendments)*
 
 ## Revision History
@@ -10,6 +10,7 @@
 | 0.9 | 2026-11-14 | Requirements engineering (Claude) | Initial draft derived from `docs/product/prd.md` v1 and `docs/product/brainstorm-notes.md`. Not yet finalized. |
 | 0.10 | 2026-11-15 | Requirements engineering (Claude) | Change request CR-1 (all Must, user-requested, beyond the PRD): Google sign-in, change password, user profile, image upload (avatar, shop, product), email through Resend, extensible money model (VND only), vi/en localization. New areas FR-PROF, FR-MEDIA, FR-LOC, FR-CUR; new FR-AUTH-020..027, FR-NOTIF-014..015; new NFR-PERF-007, NFR-SEC-013..015, NFR-MNT-008..010, NFR-L10N-004, NFR-COST-004; EIR-SW-006..007, EIR-COM-005; use cases UC-025..028. FR-CAT-011 promoted to Must and reworded; OQ-10, OQ-11, OQ-25 resolved. |
 | 0.17 | 2026-11-25 | Clarify-feature (Claude), FEAT-012 | Modified FR-CAT-005: a value outside the product limits is also invalid; the limits are listed in its notes (user decision in the FEAT-012 feature spec). UC-005 4a updated. No requirement added or removed. |
+| 0.22 | 2026-11-30 | Clarify-feature (Claude), FEAT-013 | UC-006 updated: alt 2b (reactivate, refused when the shop is not ready, FR-SHOP-011), exc 3b (removing a variant with reserved stock is refused), exc 3c (the product changed since it was opened). No requirement added, changed or removed. |
 | 0.21 | 2026-11-27 | Clarify-feature (Claude), FEAT-014 review fixes | Modified FR-CAT-022 notes: picked and typed values together count toward a multi-value list's maximum; the first category file offers up to 1,000 options per such list. No requirement added or removed. |
 | 0.20 | 2026-11-26 | Clarify-feature (Claude), FEAT-014 amendment | Added FR-CAT-022 (a list attribute may accept seller-entered text besides its list values) and FR-CAT-023 (a leaf with no attributes of its own uses its nearest ancestor's). Modified FR-CAT-019: closing a list that accepts other values is a tightening; giving a leaf with products its own attributes that drop inherited ones is refused. UC-005 and UC-020 traces updated. |
 | 0.19 | 2026-11-26 | Clarify-feature (Claude), FEAT-014 | Added FR-CAT-021 (a top-level category shows its image, or a placeholder; images come from the category file). UC-007 traces updated. |

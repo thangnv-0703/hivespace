@@ -102,3 +102,16 @@ codes:
   catalog.price_not_whole: { http: 400 }
   catalog.price_out_of_range: { http: 400 }
   catalog.stock_invalid: { http: 400 }
+  # Manage products and stock (FEAT-013). The reservation details carry {reserved}.
+  catalog.product_changed: { http: 409 }
+  catalog.stock_reserved: { http: 409 }
+  catalog.variant_has_reservations: { http: 409 }
+  catalog.stock_below_reserved: { http: 409 }
+  catalog.variant_not_found: { http: 400 }
+  catalog.variant_combination_changed: { http: 400 }
+  catalog.version_required: { http: 400 }
+  catalog.stock_variants_required: { http: 400 }
+  catalog.status_invalid: { http: 400 }
+  catalog.page_invalid: { http: 400 }
+  catalog.product_filter_invalid: { http: 400 }
+  catalog.search_too_long: { http: 400 }

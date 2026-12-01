@@ -15,19 +15,28 @@ type Config struct {
 	MessagingConn      string
 	EventsTopic        string
 	EventsSubscription string
+	// AuthIssuer and AuthMetadataAddress say whose access tokens the seller RPCs accept (FEAT-013 D-9).
+	AuthIssuer          string
+	AuthMetadataAddress string
 }
 
 // Load reads and validates the configuration.
 func Load() (Config, error) {
 	c := Config{
-		HTTPPort:           os.Getenv("PORT"),
-		GRPCPort:           os.Getenv("GRPC_PORT"),
-		DatabaseURL:        os.Getenv("DATABASE_URL"),
-		MessagingConn:      os.Getenv("ConnectionStrings__messaging"),
-		EventsTopic:        os.Getenv("EVENTS_TOPIC"),
-		EventsSubscription: os.Getenv("EVENTS_SUBSCRIPTION"),
+		HTTPPort:            os.Getenv("PORT"),
+		GRPCPort:            os.Getenv("GRPC_PORT"),
+		DatabaseURL:         os.Getenv("DATABASE_URL"),
+		MessagingConn:       os.Getenv("ConnectionStrings__messaging"),
+		EventsTopic:         os.Getenv("EVENTS_TOPIC"),
+		EventsSubscription:  os.Getenv("EVENTS_SUBSCRIPTION"),
+		AuthIssuer:          os.Getenv("AUTH_ISSUER"),
+		AuthMetadataAddress: os.Getenv("AUTH_METADATA_ADDRESS"),
 	}
-	for name, v := range map[string]string{"PORT": c.HTTPPort, "GRPC_PORT": c.GRPCPort, "DATABASE_URL": c.DatabaseURL} {
+	required := map[string]string{
+		"PORT": c.HTTPPort, "GRPC_PORT": c.GRPCPort, "DATABASE_URL": c.DatabaseURL,
+		"AUTH_ISSUER": c.AuthIssuer, "AUTH_METADATA_ADDRESS": c.AuthMetadataAddress,
+	}
+	for name, v := range required {
 		if v == "" {
 			return c, fmt.Errorf("missing required environment variable %s", name)
 		}

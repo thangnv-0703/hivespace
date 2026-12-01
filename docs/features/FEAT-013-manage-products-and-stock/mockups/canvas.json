@@ -1,0 +1,30 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-30T10:00:00Z" },
+  "title": "FEAT-013 · Manage products and stock (SCR-SEL-003, SCR-SEL-004 edit)",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 1040, "title": "SCR-SEL-003 Product list (populated, row menu open)", "expand": "fill" },
+    "ListStates.dc.html": { "x": 1360, "y": 0, "w": 1040, "h": 1480, "title": "List states: loading, no products, nothing matches, errors" },
+    "QuickStock.dc.html": { "x": 2480, "y": 0, "w": 640, "h": 720, "title": "Quick stock modal (below-reserved error)" },
+    "ListMobile.dc.html": { "x": 3200, "y": 0, "w": 390, "h": 1320, "title": "Product list, mobile 390 px", "expand": "fill" },
+    "Edit.dc.html": { "x": 0, "y": 1880, "w": 1280, "h": 1760, "title": "SCR-SEL-004 Edit product (edit mode)", "expand": "fill" },
+    "EditErrors.dc.html": { "x": 1360, "y": 1880, "w": 1040, "h": 1120, "title": "Edit errors: changed elsewhere, reserved stock, Inventory unavailable" },
+    "Dialogs.dc.html": { "x": 2480, "y": 1880, "w": 960, "h": 760, "title": "Dialogs and refusal: deactivate, replace variants, shop not ready" }
+  },
+  "order": [
+    "Main.dc.html",
+    "ListStates.dc.html",
+    "QuickStock.dc.html",
+    "ListMobile.dc.html",
+    "Edit.dc.html",
+    "EditErrors.dc.html",
+    "Dialogs.dc.html"
+  ],
+  "notes": {
+    "t1": { "x": 0, "y": -260, "text": "FEAT-013: Product list (SCR-SEL-003)", "kind": "title1", "maxW": 3590 },
+    "t2": { "x": 0, "y": 1620, "text": "FEAT-013: Product editor, edit mode (SCR-SEL-004)", "kind": "title1", "maxW": 3440 }
+  },
+  "designSystems": []
+}

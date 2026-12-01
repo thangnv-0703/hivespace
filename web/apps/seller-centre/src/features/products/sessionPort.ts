@@ -1,3 +1,4 @@
+import type { ToastData } from '@hivespace/ui'
 import { inject, type InjectionKey } from 'vue'
 
 /**
@@ -9,6 +10,8 @@ export interface ProductsSession {
   refresh(): Promise<void>
   /** A call answered 401: the session is gone. */
   markSignedOut(): void
+  /** Shows a toast in the app's stack. */
+  notify(toast: Omit<ToastData, 'id'>): void
 }
 
 export const productsSessionKey: InjectionKey<ProductsSession> = Symbol('products-session')

@@ -19,7 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	InventoryService_GetAvailability_FullMethodName = "/hivespace.inventory.v1.InventoryService/GetAvailability"
+	InventoryService_GetAvailability_FullMethodName   = "/hivespace.inventory.v1.InventoryService/GetAvailability"
+	InventoryService_GetStock_FullMethodName          = "/hivespace.inventory.v1.InventoryService/GetStock"
+	InventoryService_ApplyStockChanges_FullMethodName = "/hivespace.inventory.v1.InventoryService/ApplyStockChanges"
 )
 
 // InventoryServiceClient is the client API for InventoryService service.
@@ -31,6 +33,15 @@ type InventoryServiceClient interface {
 	// GetAvailability returns available quantity per variant.
 	// Walking skeleton: returns a fixed stub value; FEAT-012 and FEAT-015 make it real.
 	GetAvailability(ctx context.Context, in *GetAvailabilityRequest, opts ...grpc.CallOption) (*GetAvailabilityResponse, error)
+	// GetStock returns on-hand, reserved and available per variant. Seller-facing: needs a bearer token with
+	// role Seller in the `authorization` metadata (FEAT-013 D-9).
+	GetStock(ctx context.Context, in *GetStockRequest, opts ...grpc.CallOption) (*GetStockResponse, error)
+	// ApplyStockChanges sets on-hand totals and retires removed variants, all or nothing (FEAT-013 D-1, D-2).
+	// Same authorization as GetStock. FAILED_PRECONDITION: nothing applied; details are ErrorInfo
+	// {reason "inventory.stock_conflict"} and PreconditionFailure with one violation per conflict: type
+	// BELOW_RESERVED, HAS_RESERVATIONS or RETIRED; subject = variant id; description = reserved quantity (decimal).
+	// INVALID_ARGUMENT: ErrorInfo {reason "inventory.invalid_argument"}.
+	ApplyStockChanges(ctx context.Context, in *ApplyStockChangesRequest, opts ...grpc.CallOption) (*ApplyStockChangesResponse, error)
 }
 
 type inventoryServiceClient struct {
@@ -51,6 +62,26 @@ func (c *inventoryServiceClient) GetAvailability(ctx context.Context, in *GetAva
 	return out, nil
 }
 
+func (c *inventoryServiceClient) GetStock(ctx context.Context, in *GetStockRequest, opts ...grpc.CallOption) (*GetStockResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetStockResponse)
+	err := c.cc.Invoke(ctx, InventoryService_GetStock_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inventoryServiceClient) ApplyStockChanges(ctx context.Context, in *ApplyStockChangesRequest, opts ...grpc.CallOption) (*ApplyStockChangesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ApplyStockChangesResponse)
+	err := c.cc.Invoke(ctx, InventoryService_ApplyStockChanges_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // InventoryServiceServer is the server API for InventoryService service.
 // All implementations must embed UnimplementedInventoryServiceServer
 // for forward compatibility.
@@ -60,6 +91,15 @@ type InventoryServiceServer interface {
 	// GetAvailability returns available quantity per variant.
 	// Walking skeleton: returns a fixed stub value; FEAT-012 and FEAT-015 make it real.
 	GetAvailability(context.Context, *GetAvailabilityRequest) (*GetAvailabilityResponse, error)
+	// GetStock returns on-hand, reserved and available per variant. Seller-facing: needs a bearer token with
+	// role Seller in the `authorization` metadata (FEAT-013 D-9).
+	GetStock(context.Context, *GetStockRequest) (*GetStockResponse, error)
+	// ApplyStockChanges sets on-hand totals and retires removed variants, all or nothing (FEAT-013 D-1, D-2).
+	// Same authorization as GetStock. FAILED_PRECONDITION: nothing applied; details are ErrorInfo
+	// {reason "inventory.stock_conflict"} and PreconditionFailure with one violation per conflict: type
+	// BELOW_RESERVED, HAS_RESERVATIONS or RETIRED; subject = variant id; description = reserved quantity (decimal).
+	// INVALID_ARGUMENT: ErrorInfo {reason "inventory.invalid_argument"}.
+	ApplyStockChanges(context.Context, *ApplyStockChangesRequest) (*ApplyStockChangesResponse, error)
 	mustEmbedUnimplementedInventoryServiceServer()
 }
 
@@ -72,6 +112,12 @@ type UnimplementedInventoryServiceServer struct{}
 
 func (UnimplementedInventoryServiceServer) GetAvailability(context.Context, *GetAvailabilityRequest) (*GetAvailabilityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetAvailability not implemented")
+}
+func (UnimplementedInventoryServiceServer) GetStock(context.Context, *GetStockRequest) (*GetStockResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetStock not implemented")
+}
+func (UnimplementedInventoryServiceServer) ApplyStockChanges(context.Context, *ApplyStockChangesRequest) (*ApplyStockChangesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ApplyStockChanges not implemented")
 }
 func (UnimplementedInventoryServiceServer) mustEmbedUnimplementedInventoryServiceServer() {}
 func (UnimplementedInventoryServiceServer) testEmbeddedByValue()                          {}
@@ -112,6 +158,42 @@ func _InventoryService_GetAvailability_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InventoryService_GetStock_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetStockRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InventoryServiceServer).GetStock(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InventoryService_GetStock_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InventoryServiceServer).GetStock(ctx, req.(*GetStockRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InventoryService_ApplyStockChanges_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ApplyStockChangesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InventoryServiceServer).ApplyStockChanges(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InventoryService_ApplyStockChanges_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InventoryServiceServer).ApplyStockChanges(ctx, req.(*ApplyStockChangesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // InventoryService_ServiceDesc is the grpc.ServiceDesc for InventoryService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -122,6 +204,14 @@ var InventoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetAvailability",
 			Handler:    _InventoryService_GetAvailability_Handler,
+		},
+		{
+			MethodName: "GetStock",
+			Handler:    _InventoryService_GetStock_Handler,
+		},
+		{
+			MethodName: "ApplyStockChanges",
+			Handler:    _InventoryService_ApplyStockChanges_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

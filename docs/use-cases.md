@@ -1,6 +1,6 @@
 # Use Cases: HiveSpace (MVP)
 
-> Source: `docs/srs.md` v0.16 · Last updated: 2026-11-16
+> Source: `docs/srs.md` v0.22 · Last updated: 2026-11-30
 > Priority follows the SRS: UC-001..021 trace to Must/Should requirements; UC-022..024 are Could (PRD P1).
 
 ## Actors
@@ -232,7 +232,7 @@ graph LR
 - **Description:** A seller changes product data, adjusts stock, or deactivates and reactivates a product.
 - **Preconditions:** The seller owns the product.
 - **Postconditions (success):** Changes are saved and reflected in search within 60 s.
-- **Traces to:** FR-CAT-006, FR-CAT-007, FR-CAT-008, FR-CAT-009, FR-CAT-010, FR-CAT-018, FR-INV-010, FR-NLS-007, FR-ROLE-004, FR-MEDIA-003, FR-MEDIA-005
+- **Traces to:** FR-CAT-006, FR-CAT-007, FR-CAT-008, FR-CAT-009, FR-CAT-010, FR-CAT-018, FR-INV-010, FR-INV-011, FR-NLS-007, FR-ROLE-004, FR-SHOP-011, FR-MEDIA-003, FR-MEDIA-005
 
 **Main success scenario**
 1. Seller opens own product list and selects a product.
@@ -241,9 +241,12 @@ graph LR
 
 **Alternate flows**
 - 2a. Seller deactivates the product: it disappears from browse and search; existing orders are unaffected.
+- 2b. Seller reactivates a deactivated product: it shows in browse and search again; if the shop has no pickup address or payout details, the system rejects it and names what is missing (FR-SHOP-011).
 
 **Exception flows**
 - 3a. On-hand set below reserved quantity: system rejects and states the reserved quantity.
+- 3b. The edit removes a variant (or replaces all variants by adding or removing an option) while a removed variant has reserved stock: system rejects and states the reserved quantity.
+- 3c. The product changed after the seller opened it: system saves nothing, says so, and offers to reload the latest version.
 - 1a. Product belongs to another seller: system rejects.
 
 ### UC-007: Browse and search by keyword

@@ -402,7 +402,7 @@ public sealed class ProductCreateTests(PostgresFixture postgres) : IClassFixture
     private static readonly Dictionary<string, JsonSchema> Schemas = [];
 
     /// <summary>Each schema is parsed once: the library's registry refuses a second schema with the same <c>$id</c>.</summary>
-    private static JsonSchema Schema(string name)
+    internal static JsonSchema Schema(string name)
     {
         lock (Schemas)
         {

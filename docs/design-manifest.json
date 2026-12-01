@@ -78,7 +78,7 @@
         ],
         "gaps": [
           "order counts by status (FEAT-025)",
-          "low-stock variants (FEAT-013)"
+          "low-stock variants (not assigned to a feature; FEAT-013 feature-spec section 4)"
         ],
         "supplements": []
       },
@@ -105,6 +105,64 @@
         "note": "visual reference; ui-design.md is authoritative"
       }
     },
+    "SCR-SEL-003": {
+      "name": "Product list",
+      "surface": "SEL",
+      "feature": "FEAT-013",
+      "strategy": "code-native",
+      "source": {
+        "tool": null,
+        "locator": "docs/features/FEAT-013-manage-products-and-stock/ui-design.md#scr-sel-003--product-list"
+      },
+      "reference": "references/hivespace.web/apps/seller/src/pages/Products/ProductListPage.vue",
+      "states": {
+        "covered": [
+          "default",
+          "loading",
+          "no products",
+          "filtered empty",
+          "error (list failed, Out of stock filter unavailable, stock unavailable, invalid query)",
+          "row actions (deactivate confirm, reactivate, reactivation refused, action failed)",
+          "quick stock (loading, stock unavailable, saving, below reserved, changed meanwhile, network, saved)"
+        ],
+        "gaps": [],
+        "supplements": []
+      },
+      "contract_bindings": [
+        "GET /v1/seller/products",
+        "GET /v1/seller/products/{productId}",
+        "PUT /v1/seller/products/{productId}/stock",
+        "PUT /v1/seller/products/{productId}/status"
+      ],
+      "conformance": {
+        "result": "corrected",
+        "corrections": [
+          "reference raw palette classes (gray-*, blue-500) replaced by role tokens",
+          "full-area spinner loading -> Skeleton rows (design.md 4.4)",
+          "delete (trash) action dropped; Deactivate replaces it (no hard delete, BR-013-8)",
+          "status Select -> Tabs (U-24)",
+          "page size 10 -> 20 (BR-013-12)"
+        ],
+        "escalations": [],
+        "notes": [
+          "O-1 toward ux-foundations (non-blocking): product status Badge tones (Active success, Inactive neutral, Out of stock warning) are not in design.md 4.3, which maps order status only",
+          "Table (design.md 4.5) not yet in web/packages/ui; built there in T12"
+        ]
+      },
+      "status": "designed",
+      "designed_at": "2026-11-30",
+      "mockups": {
+        "files": [
+          "docs/features/FEAT-013-manage-products-and-stock/mockups/Main.dc.html",
+          "docs/features/FEAT-013-manage-products-and-stock/mockups/ListStates.dc.html",
+          "docs/features/FEAT-013-manage-products-and-stock/mockups/QuickStock.dc.html",
+          "docs/features/FEAT-013-manage-products-and-stock/mockups/ListMobile.dc.html",
+          "docs/features/FEAT-013-manage-products-and-stock/mockups/Dialogs.dc.html"
+        ],
+        "canvas": "https://claude.ai/artifact/H7WRrAXMuYBJfhT5j248Bw",
+        "note": "visual reference; ui-design.md is authoritative"
+      }
+    },
     "SCR-SEL-004": {
       "name": "Product editor",
       "surface": "SEL",
@@ -112,7 +170,8 @@
       "strategy": "code-native",
       "source": {
         "tool": null,
-        "locator": "docs/features/FEAT-012-create-a-product-with-variants-and-stock/ui-design.md#scr-sel-004--product-editor"
+        "locator": "docs/features/FEAT-012-create-a-product-with-variants-and-stock/ui-design.md#scr-sel-004--product-editor",
+        "locator_edit_mode": "docs/features/FEAT-013-manage-products-and-stock/ui-design.md#scr-sel-004--product-editor-edit-mode"
       },
       "reference": "references/hivespace.web/apps/seller/src/pages/Products/UpsertProductPage.vue",
       "states": {
@@ -125,10 +184,11 @@
           "shop not ready",
           "saving",
           "published",
-          "leaving with unsaved changes"
+          "leaving with unsaved changes",
+          "edit mode: default, loading, not found, stock unavailable (load and save), replacing all variants, error (below reserved, reserved removal, changed elsewhere, network), saving, status change (deactivate, reactivate, refused), leaving with unsaved changes (FEAT-013)",
+          "published with View my products (FEAT-013)"
         ],
         "gaps": [
-          "edit mode (FEAT-013)",
           "images (FEAT-036)"
         ],
         "supplements": []
@@ -137,7 +197,10 @@
         "GET /v1/categories",
         "GET /v1/categories/{id}",
         "GET /v1/shops/me",
-        "POST /v1/seller/products"
+        "POST /v1/seller/products",
+        "GET /v1/seller/products/{productId}",
+        "PUT /v1/seller/products/{productId}",
+        "PUT /v1/seller/products/{productId}/status"
       ],
       "conformance": {
         "result": "pass",
@@ -149,6 +212,9 @@
           "E-1 Combobox added to design.md §4.2",
           "E-2 ProductForm amended in design.md §4.8",
           "E-3 VariantMatrix amended in design.md §4.8 (2026-11-29)"
+        ],
+        "notes": [
+          "FEAT-013 edit mode: pass; VariantMatrix gains read-only Reserved and Available columns (arrangement of existing cells, no new component); O-1 product status tones apply to the header badge"
         ]
       },
       "status": "designed",
@@ -161,11 +227,15 @@
           "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Errors.dc.html",
           "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/NotReady.dc.html",
           "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Published.dc.html",
-          "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Mobile.dc.html"
+          "docs/features/FEAT-012-create-a-product-with-variants-and-stock/mockups/Mobile.dc.html",
+          "docs/features/FEAT-013-manage-products-and-stock/mockups/Edit.dc.html",
+          "docs/features/FEAT-013-manage-products-and-stock/mockups/EditErrors.dc.html",
+          "docs/features/FEAT-013-manage-products-and-stock/mockups/Dialogs.dc.html"
         ],
         "canvas": "https://claude.ai/artifact/4XnnBDYApJhdbXLRb6sVbi",
-        "note": "visual reference; ui-design.md is authoritative"
-      }
+        "note": "visual reference; ui-design.md is authoritative. canvas = FEAT-012 create mode; FEAT-013 edit-mode artboards (Edit, EditErrors, Dialogs) are on https://claude.ai/artifact/H7WRrAXMuYBJfhT5j248Bw"
+      },
+      "updated_at": "2026-11-30"
     },
     "SCR-SEL-007": {
       "name": "Shop profile",

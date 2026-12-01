@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product list states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#3641f5}a:hover{color:#2a31d8}
+</style>
+</helmet>
+<div style="width: 1040px; height: 1480px; box-sizing: border-box; padding: 32px; background: #f9fafb; display: flex; flex-direction: column; gap: 24px; font-size: 14px">
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Loading (skeleton rows)</p>
+  <section aria-label="Loading" aria-busy="true" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1)">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid #e4e7ec">
+      <div style="display: flex; gap: 24px; color: #667085; font-weight: 500"><span style="color: #3641f5; border-bottom: 2px solid #465fff; padding-bottom: 8px">All</span><span>Active</span><span>Inactive</span><span>Out of stock</span></div>
+      <div style="width: 280px; height: 36px; box-sizing: border-box; border: 1px solid #667085; border-radius: 8px; padding: 0 12px 0 36px; display: flex; align-items: center; color: #667085">Search by product name</div>
+    </div>
+    <div style="background: #f2f4f7; height: 40px"></div>
+    <div style="display: flex; flex-direction: column">
+      <div style="display: grid; grid-template-columns: 4fr 1.2fr 2fr 1.4fr 1fr 1.4fr; gap: 16px; align-items: center; height: 56px; padding: 0 16px; border-bottom: 1px solid #e4e7ec">
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="width: 60%; height: 12px; border-radius: 4px; background: #f2f4f7"></div><div style="width: 30%; height: 10px; border-radius: 4px; background: #f2f4f7"></div></div>
+        <div style="width: 64px; height: 22px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 120px; height: 12px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 40px; height: 12px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 24px; height: 12px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 110px; height: 36px; border-radius: 8px; background: #f2f4f7"></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 4fr 1.2fr 2fr 1.4fr 1fr 1.4fr; gap: 16px; align-items: center; height: 56px; padding: 0 16px; border-bottom: 1px solid #e4e7ec">
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="width: 60%; height: 12px; border-radius: 4px; background: #f2f4f7"></div><div style="width: 30%; height: 10px; border-radius: 4px; background: #f2f4f7"></div></div>
+        <div style="width: 64px; height: 22px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 120px; height: 12px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 40px; height: 12px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 24px; height: 12px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 110px; height: 36px; border-radius: 8px; background: #f2f4f7"></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 4fr 1.2fr 2fr 1.4fr 1fr 1.4fr; gap: 16px; align-items: center; height: 56px; padding: 0 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="width: 60%; height: 12px; border-radius: 4px; background: #f2f4f7"></div><div style="width: 30%; height: 10px; border-radius: 4px; background: #f2f4f7"></div></div>
+        <div style="width: 64px; height: 22px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 120px; height: 12px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 40px; height: 12px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 24px; height: 12px; border-radius: 4px; background: #f2f4f7"></div>
+        <div style="justify-self: end; width: 110px; height: 36px; border-radius: 8px; background: #f2f4f7"></div>
+      </div>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">No products</p>
+      <section aria-label="No products" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 56px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <h2 style="margin: 8px 0 0; font-size: 16px; line-height: 24px; font-weight: 500">No products yet</h2>
+        <p style="margin: 0; color: #667085">Products you create appear here, with their price and stock.</p>
+        <a href="#" style="margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; background: #465fff; color: #ffffff; font-weight: 500; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create product</a>
+      </section>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Nothing matches (search "khăn", tab Active)</p>
+      <section aria-label="Nothing matches" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); padding: 56px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <h2 style="margin: 8px 0 0; font-size: 16px; line-height: 24px; font-weight: 500">No products match</h2>
+        <p style="margin: 0; color: #667085">Nothing matches "khăn" in Active.</p>
+        <button type="button" style="margin-top: 16px; height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif; box-shadow: 0 1px 2px rgba(16,24,40,0.05)">Clear search and filter</button>
+      </section>
+    </div>
+  </div>
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">List failed to load</p>
+  <div role="alert" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fef3f2; color: #b42318">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+      <p style="margin: 0; font-weight: 600">We couldn't load your products.</p>
+      <p style="margin: 0; font-size: 12px">Support code: 4f2a9c1e</p>
+    </div>
+    <button type="button" style="align-self: center; height: 36px; padding: 0 12px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif">Retry</button>
+  </div>
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Out of stock filter while Inventory is unavailable (503)</p>
+  <div role="alert" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fef3f2; color: #b42318">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <p style="flex: 1; margin: 0">Stock can't be checked right now, so the Out of stock filter isn't available. Try again, or choose another filter.</p>
+    <button type="button" style="align-self: center; height: 36px; padding: 0 12px; border: 1px solid #d0d5dd; border-radius: 8px; background: #ffffff; color: #344054; font: 500 14px 'Outfit','Noto Sans',sans-serif">Retry</button>
+  </div>
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Stock numbers unavailable on a page (availableStock null)</p>
+  <div role="status" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #f0f9ff; color: #026aa2">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0086c9" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <p style="margin: 0">Stock numbers are unavailable right now. They show as — until they're back.</p>
+  </div>
+  <section aria-label="Rows with unknown stock" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); overflow: hidden">
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+      <thead><tr style="background: #f2f4f7; color: #667085; font-size: 12px; text-transform: uppercase; text-align: left">
+        <th scope="col" style="padding: 12px 16px; font-weight: 500">Product</th><th scope="col" style="padding: 12px 16px; font-weight: 500">Status</th><th scope="col" style="padding: 12px 16px; font-weight: 500; text-align: right">Price</th><th scope="col" style="padding: 12px 16px; font-weight: 500; text-align: right">Stock</th><th scope="col" style="padding: 12px 16px; font-weight: 500; text-align: right">Variants</th>
+      </tr></thead>
+      <tbody><tr>
+        <td style="padding: 10px 16px"><a href="#" style="color: #101828; font-weight: 500; text-decoration: none">Áo thun cotton cổ tròn basic</a><div style="font-size: 12px; color: #667085">Áo thun</div></td>
+        <td style="padding: 10px 16px"><span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; background: #ecfdf3; color: #027a48; font-size: 12px; font-weight: 500">Active</span></td>
+        <td style="padding: 10px 16px; text-align: right; font-variant-numeric: tabular-nums">₫150,000 – ₫220,000</td>
+        <td style="padding: 10px 16px; text-align: right; color: #667085">—<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">unknown</span></td>
+        <td style="padding: 10px 16px; text-align: right; font-variant-numeric: tabular-nums">6</td>
+      </tr></tbody>
+    </table>
+  </section>
+
+  <p style="margin: 0; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #667085">Reactivation refused (shop not ready)</p>
+  <div role="status" style="display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: #fffaeb; color: #b54708">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc6803" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+      <p style="margin: 0; font-weight: 600">Finish shop setup to reactivate products</p>
+      <p style="margin: 0">Missing: Payout details.</p>
+      <a href="#" style="color: #b54708; font-weight: 600">Go to pickup and payout</a>
+    </div>
+    <button type="button" aria-label="Dismiss" style="width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #b54708; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":1480}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

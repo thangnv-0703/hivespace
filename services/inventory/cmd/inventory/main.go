@@ -15,6 +15,7 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 
+	"hivespace.dev/libs/go/authx"
 	"hivespace.dev/libs/go/eventbus"
 	inventoryv1 "hivespace.dev/libs/go/gen/hivespace/inventory/v1"
 	"hivespace.dev/libs/go/otelx"
@@ -55,8 +56,14 @@ func run() error {
 
 	svc := app.New(postgres.Store{Pool: pool})
 
-	// gRPC on its own port (h2c), internal only (ADR-0019).
-	grpcServer := grpc.NewServer(grpc.StatsHandler(otelgrpc.NewServerHandler()))
+	validator, err := authx.NewValidator(ctx, cfg.AuthIssuer, cfg.AuthMetadataAddress)
+	if err != nil {
+		return err
+	}
+
+	// gRPC on its own port (h2c), internal only (ADR-0019). The seller RPCs still validate the caller's token.
+	grpcServer := grpc.NewServer(grpc.StatsHandler(otelgrpc.NewServerHandler()),
+		grpc.UnaryInterceptor(authx.RequireRole(validator, "Seller", grpctransport.SellerMethods...)))
 	inventoryv1.RegisterInventoryServiceServer(grpcServer, grpctransport.Server{App: svc})
 	lis, err := net.Listen("tcp", ":"+cfg.GRPCPort)
 	if err != nil {

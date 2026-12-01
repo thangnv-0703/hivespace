@@ -254,14 +254,16 @@ public static class ProductValidator
     private static List<ValidVariant>? CheckVariants(IReadOnlyList<VariantDraft> drafts, List<ValidOption>? options, List<DomainError> errors)
     {
         var before = errors.Count;
-        var priced = new List<(VariantDraft Draft, Money Price, int Stock)>();
+        var priced = new Dictionary<int, (Money Price, int? Stock)>();
         for (var k = 0; k < drafts.Count; k++)
         {
             var price = CheckPrice(drafts[k], $"variants[{k}].price", errors);
-            var stock = CheckStock(drafts[k].Stock, $"variants[{k}].stock", errors);
-            if (price is { } p && stock is { } s)
+            // A kept variant may leave its stock out; a new one may not (FEAT-013 §3.4).
+            var stockOmitted = drafts[k].Stock is null && drafts[k].VariantId is not null;
+            var stock = stockOmitted ? null : CheckStock(drafts[k].Stock, $"variants[{k}].stock", errors);
+            if (price is { } p && (stockOmitted || stock is not null))
             {
-                priced.Add((drafts[k], p, s));
+                priced[k] = (p, stock);
             }
         }
 
@@ -300,7 +302,7 @@ public static class ProductValidator
         return [.. grid.Select(combination =>
         {
             var k = byCombination[string.Join('\u001F', combination)];
-            return new ValidVariant(combination, priced[k].Price, priced[k].Stock);
+            return new ValidVariant(combination, priced[k].Price, priced[k].Stock, drafts[k].VariantId, k);
         })];
     }
 
@@ -332,9 +334,9 @@ public static class ProductValidator
         return new Money((long)draft.PriceAmount, currency.Code);
     }
 
-    private static int? CheckStock(decimal stock, string field, List<DomainError> errors)
+    private static int? CheckStock(decimal? value, string field, List<DomainError> errors)
     {
-        if (stock != decimal.Truncate(stock) || stock < 0 || stock > ProductLimits.StockMax)
+        if (value is not { } stock || stock != decimal.Truncate(stock) || stock < 0 || stock > ProductLimits.StockMax)
         {
             errors.Add(new DomainError(field, "catalog.stock_invalid", Max(ProductLimits.StockMax)));
             return null;

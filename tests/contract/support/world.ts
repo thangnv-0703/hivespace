@@ -27,6 +27,15 @@ export class ContractWorld extends World {
   seller?: { userId: string; shopId: string; roles: string[] }
   idempotencyKey?: string
   firstProductBody?: any
+  /** FEAT-013: the product in play, the ids its variants had when it was created, and the edit the editor holds. */
+  productId?: string
+  createdVariantIds: string[] = []
+  edit?: any
+  /** The last save's request key, and every bearer token the scenario's seller requests carried (TAC-013-6). */
+  editKey?: string
+  sentTokens: string[] = []
+  /** The stored product just before the last change request, for "the stored product is unchanged". */
+  storedBefore?: unknown
 
   async send(method: string, route: string, payload?: unknown, language?: string, bearer?: string | null, spoofedUserId?: string): Promise<void> {
     const headers: Record<string, string> = {}

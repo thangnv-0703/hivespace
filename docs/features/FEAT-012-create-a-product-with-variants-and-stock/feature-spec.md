@@ -3,8 +3,8 @@
 > Feature from: docs/implementation-plan.md · Epic: E3 Catalog
 > Implements: FR-CAT-001, FR-CAT-002, FR-CAT-004, FR-CAT-005, FR-CAT-020, FR-CAT-022, FR-CAT-023 (applied to products), FR-SHOP-011, FR-INV-001, FR-CUR-003 (product prices) · Uses: FR-CAT-003 (category tree, from FEAT-014), FR-ROLE-003, FR-ROLE-004, FR-LOC-004, FR-LOC-007, FR-CUR-002 · Realizes: UC-005 (main 1, 2, 3, 4; exc 4a, 4b) · Screens: SCR-SEL-004 (create mode)
 > Status: Agreed
-> Signed off: 2026-11-27
-> Date: 2026-11-27 (reopened for FEAT-014's open lists and attribute inheritance; review fix Q13; Q14–Q18)
+> Signed off: 2026-11-30
+> Date: 2026-11-30 (reopened for FEAT-013 Q10: the confirmation also offers "View my products")
 
 ## 1. Summary
 A seller whose shop is set up (FEAT-010) can list a product: they pick a category, fill in the title, description and the category's attributes, and describe what they sell as one or more variants, each with its own price in dong and its own stock. The product is live as soon as it is created. This is the first step that puts goods on the marketplace; without it buyers have nothing to find, put in a cart or order.
@@ -17,7 +17,7 @@ Traces: FR-CAT-001, FR-CAT-003, FR-CAT-004, FR-CAT-020, FR-CAT-022, FR-CAT-023, 
 
 Acceptance criteria:
 - **AC-012-1.1** Given a seller whose shop has a pickup address and payout details, when they submit a product with a leaf category, a valid title and description, every required attribute filled and at least one valid variant, then the product is created in their shop with status Active.
-- **AC-012-1.2** Given the product was just created, when the confirmation appears, then it shows the product's title, its number of variants and its total stock, with the actions "Create another product" and "Back to dashboard".
+- **AC-012-1.2** Given the product was just created, when the confirmation appears, then it shows the product's title, its number of variants and its total stock, with the actions "Create another product", "View my products" (opens the product list, FEAT-013) and "Back to dashboard".
 - **AC-012-1.3** Given the category picker, when the seller chooses a category, then only leaf categories can be selected, and category and attribute names show in the seller's language (vi or en).
 - **AC-012-1.4** Given a category with attributes, when the seller fills the form, then each attribute is a pick-from-list or a free-text field as the category defines; a list attribute takes one value, or several up to its maximum, as the category defines; required attributes must be filled and optional ones may stay blank.
 - **AC-012-1.5** Given the seller submits without a required attribute, then the product is not created and that attribute is named as missing.
@@ -94,7 +94,7 @@ Acceptance criteria:
 - **The category tree itself** and its attribute definitions — FEAT-014. FEAT-012 depends on it (see Q1 and §7).
 - **Product images** — FEAT-036 (FR-CAT-011, FR-MEDIA-003). Nothing about images is created or shown here.
 - **Showing the product in browse and search** within 60 s (FR-CAT-018, FR-NLS-007, UC-005 main 5) — FEAT-018 and FEAT-019; the product page — FEAT-015; the public shop page — FEAT-011.
-- **Editing a product, changing stock later, deactivating and reactivating, the product list** — FEAT-013 (FR-CAT-006..010, FR-INV-010, FR-INV-011). After FEAT-013 ships, the confirmation may lead to the product list instead.
+- **Editing a product, changing stock later, deactivating and reactivating, the product list** — FEAT-013 (FR-CAT-006..010, FR-INV-010, FR-INV-011). FEAT-013 adds the "View my products" action to the confirmation (Q19).
 - **Drafts** — not in the MVP (BR-012-1).
 - **AI listing draft** (UC-005 alt 2a, UC-023) — FEAT-016.
 - **Notifications** — no one is notified when a product is created.
@@ -120,6 +120,7 @@ Acceptance criteria:
 | Q16 | Agent | No drafts: what happens if the seller leaves the form halfway? | Warn before leaving with unsaved changes; if they leave, nothing is kept. | 2026-11-27 | BR-012-13; added AC-012-1.18 |
 | Q17 | Agent | If the seller changes the category after filling attributes, what happens to the values? | Clear all attribute values, after the seller confirms. | 2026-11-27 | BR-012-14; added AC-012-1.19 |
 | Q18 | User | Add a rule: a product has at most 2 variant options. | Already BR-012-3 and BR-012-4 (FR-CAT-005 notes); added an acceptance criterion so it is checked. | 2026-11-27 | Added AC-012-3.7 |
+| Q19 | Agent | FEAT-013 Q10: now that the product list exists, should the confirmation also offer "View my products"? | Yes; built in FEAT-013 (AC-013-1.10). | 2026-11-30 | AC-012-1.2; status back to Draft |
 
 Open, deferred: none.
 

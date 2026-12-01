@@ -14,5 +14,17 @@ public interface IProductStore
     /// </summary>
     Task<ProductCreatedSummary?> FindByIdempotencyKeyAsync(Guid shopId, Guid idempotencyKey, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// The shop's product with its options, attributes and every variant, removed ones too, for reading only;
+    /// <c>null</c> when it is not this shop's (FR-ROLE-004).
+    /// </summary>
+    Task<Product?> FindAsync(Guid shopId, Guid productId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// As <see cref="FindAsync"/>, tracked and with the product row locked (<c>FOR UPDATE</c>) until the open transaction
+    /// ends, so two saves of one product run one after the other (FEAT-013 §3.3).
+    /// </summary>
+    Task<Product?> FindForUpdateAsync(Guid shopId, Guid productId, CancellationToken cancellationToken);
+
     void Add(Product product);
 }

@@ -87,6 +87,9 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         });
 
         // FEAT-012 §4.1: the shop snapshot fed by Identity's events (D-2).
+        // Title search ignores accents (FEAT-013 D-8).
+        modelBuilder.HasPostgresExtension("unaccent");
+
         modelBuilder.Entity<ShopSnapshot>(e =>
         {
             e.ToTable("shop_snapshots");
@@ -98,19 +101,22 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
         modelBuilder.Entity<Product>(e =>
         {
-            e.ToTable("products", t => t.HasCheckConstraint("CK_products_Status", "\"Status\" IN ('active')"));
+            e.ToTable("products", t => t.HasCheckConstraint("CK_products_Status", "\"Status\" IN ('active', 'inactive')"));
             e.HasKey(p => p.Id);
             e.Property(p => p.Id).ValueGeneratedNever();
             e.Property(p => p.Title).HasMaxLength(120);
             e.Property(p => p.Description).HasMaxLength(5000);
             e.Property(p => p.Status).HasMaxLength(16).HasConversion(new ValueConverter<ProductStatus, string>(
-                s => "active",
-                s => ProductStatus.Active));
+                s => s == ProductStatus.Inactive ? "inactive" : "active",
+                s => s == "inactive" ? ProductStatus.Inactive : ProductStatus.Active));
+            e.Ignore(p => p.LiveVariants);
             e.Ignore(p => p.TotalStock);
             // Restrict: a category load never removes a category a product uses (BR-014-7).
             e.HasOne<Category>().WithMany().HasForeignKey(p => p.CategoryId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(p => new { p.ShopId, p.IdempotencyKey }).IsUnique();
             e.HasIndex(p => p.CategoryId);
+            // The seller's list, newest change first (BR-013-12).
+            e.HasIndex(p => new { p.ShopId, p.UpdatedAt, p.Id }).IsDescending(false, true, true).HasDatabaseName("IX_products_ShopId_UpdatedAt");
             e.HasMany(p => p.Options).WithOne().HasForeignKey(o => o.ProductId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(p => p.Variants).WithOne().HasForeignKey(v => v.ProductId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(p => p.Attributes).WithOne().HasForeignKey(a => a.ProductId).OnDelete(DeleteBehavior.Cascade);
@@ -136,7 +142,9 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
                 m.Property(x => x.Currency).HasColumnName("PriceCurrency").HasColumnType("character(3)");
             });
             e.Ignore(v => v.InitialStock);
-            e.HasIndex(v => new { v.ProductId, v.Position }).IsUnique();
+            e.Ignore(v => v.IsLive);
+            // Not unique: removed variants keep their old positions, and the domain owns the order of the live ones.
+            e.HasIndex(v => new { v.ProductId, v.Position });
         });
 
         modelBuilder.Entity<ProductAttributeValue>(e =>
