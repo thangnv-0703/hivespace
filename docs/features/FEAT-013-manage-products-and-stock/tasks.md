@@ -121,7 +121,7 @@
 
       Inventory's `stock` and `stock_movements` match each step, and Catalog's bearer reaches Inventory (TAC-013-6 end-to-end) (design §5.1; D-13).
       Done when: `dotnet test --project tests/system/HiveSpace.SystemTests` passes with `Parameters__postgres-password` set.
-- [ ] T14 — Verify: every row of design §6 (AC-013-1.1..4.6, TAC-013-1..12) demonstrably passes.
+- [x] T14 — Verify: every row of design §6 (AC-013-1.1..4.6, TAC-013-1..12) demonstrably passes.
       - `dotnet build HiveSpace.slnx && dotnet test --solution HiveSpace.slnx`, the Go suite with and without `-short`, `pnpm turbo run lint typecheck test build`, `tests/contract`, Spectral, `buf lint`/`breaking`, and the vi/en parity check are all green.
       - Write-backs: none beyond the RTM Design ref, which is done at design time.
       - No E2E task is owed: UC-006 is not an architecture §8.6 hero flow.
