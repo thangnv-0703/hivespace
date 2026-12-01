@@ -115,7 +115,128 @@
       "summary": "{variants} · {stock} in stock",
       "variants": "no variants | 1 variant | {n} variants",
       "back": "Back to dashboard",
-      "another": "Create another product"
+      "another": "Create another product",
+      "view": "View my products"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "deactivateTitle": "Deactivate \"{title}\"?",
+      "deactivateBody": "Buyers won't find it in browse or search and can't add it to a cart. Orders already placed aren't affected. You can reactivate it at any time.",
+      "keep": "Keep active",
+      "deactivated": "Product deactivated",
+      "reactivated": "Product is active again",
+      "notReadyList": "Finish shop setup to reactivate products",
+      "notReadyProduct": "Finish shop setup to reactivate this product"
+    },
+    "list": {
+      "create": "Create product",
+      "searchPlaceholder": "Search by product name",
+      "searchLabel": "Search products",
+      "clearSearch": "Clear search",
+      "filters": {
+        "all": "All",
+        "active": "Active",
+        "inactive": "Inactive",
+        "out_of_stock": "Out of stock"
+      },
+      "columns": {
+        "product": "Product",
+        "status": "Status",
+        "price": "Price",
+        "stock": "Stock",
+        "variants": "Variants",
+        "actions": "Actions"
+      },
+      "caption": "Your products, page {page} of {pages}",
+      "showing": "Showing {from}–{to} of {total}",
+      "pages": "Pages",
+      "previous": "Previous page",
+      "next": "Next page",
+      "unknown": "unknown",
+      "stockButton": "Stock",
+      "stockFor": "Set stock for {title}",
+      "moreFor": "More actions for {title}",
+      "edit": "Edit",
+      "defaultVariant": "Default",
+      "dismiss": "Dismiss",
+      "actionFailed": "We couldn't update \"{title}\". Try again.",
+      "stockUnknownNotice": "Stock numbers are unavailable right now. They show as — until they're back.",
+      "loadFailed": "We couldn't load your products.",
+      "stockFilterUnavailable": "Stock can't be checked right now, so the Out of stock filter isn't available. Try again, or choose another filter.",
+      "empty": {
+        "title": "No products yet",
+        "body": "Products you create appear here, with their price and stock."
+      },
+      "noMatch": {
+        "title": "No products match",
+        "query": "Nothing matches \"{q}\" in {filter}.",
+        "filter": "Nothing is in {filter}.",
+        "clear": "Clear search and filter",
+        "emptyPage": "This page is empty.",
+        "firstPage": "Go to page 1"
+      },
+      "stock": {
+        "title": "Set stock",
+        "help": "Enter the new total on hand for each variant. It can't go below what's reserved. 0–{max}.",
+        "variant": "Variant",
+        "reserved": "Reserved",
+        "available": "Available",
+        "onHand": "On hand",
+        "onHandOf": "{combination} on hand",
+        "save": "Save stock",
+        "saved": "Stock saved",
+        "unavailable": "Stock can't be loaded right now.",
+        "loadFailed": "We couldn't load this product.",
+        "changed": "This product changed meanwhile.",
+        "failed": "We couldn't save the stock. Try again."
+      }
+    },
+    "edit": {
+      "title": "Edit product",
+      "save": "Save changes",
+      "saved": "Changes saved",
+      "reload": "Reload",
+      "noteActive": "Changes go live as soon as you save.",
+      "noteInactive": "This product is inactive. Saving keeps it inactive.",
+      "loadFailed": "We couldn't load this product.",
+      "notFound": {
+        "title": "Product not found",
+        "body": "It may have been removed, or it belongs to another shop.",
+        "back": "Back to products"
+      },
+      "stockUnavailable": "Stock can't be loaded right now. You can still save other changes.",
+      "saveUnavailable": "We couldn't save because stock is unavailable right now. Nothing was saved. Try again.",
+      "saveFailed": "We couldn't save your changes. Try again.",
+      "changedTitle": "This product was changed elsewhere",
+      "changedBody": "Your changes weren't saved. Reload to see the latest version; the changes you made here will be discarded.",
+      "reservedTitle": "Some variants can't be removed yet",
+      "reservedHint": "Add the value back, or try again after the reservations end.",
+      "removed": "No variants will be removed. | 1 variant will be removed when you save: {list}. | {n} variants will be removed when you save: {list}.",
+      "removedMore": "and {k} more",
+      "replaced": "All {n} current variants will be replaced when you save. Enter a price and stock for each new combination.",
+      "replace": {
+        "title": "Replace all variants?",
+        "add": "Adding an option replaces all {n} current variants. Their price and stock won't carry over; you'll enter them for each new combination. Variants with reserved stock can't be removed.",
+        "remove": "Removing an option replaces all {n} current variants. Their price and stock won't carry over; you'll enter them for each new combination. Variants with reserved stock can't be removed.",
+        "keep": "Keep variants",
+        "confirm": "Replace variants"
+      },
+      "leaveBody": "Your changes will be lost. The product stays as it was.",
+      "errorSummary": "Fix {n} problems to save",
+      "stockLine": "Reserved {reserved} · Available {available}",
+      "matrix": {
+        "onHand": "On hand",
+        "onHandCell": "{combination} on hand",
+        "reserved": "Reserved",
+        "available": "Available",
+        "new": "New",
+        "soldOut": "Sold out",
+        "changed": "changed",
+        "description": "Reserved {reserved}, available {available}"
+      }
     }
   }
 }

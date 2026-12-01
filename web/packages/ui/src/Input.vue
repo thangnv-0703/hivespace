@@ -33,6 +33,9 @@ defineExpose({ focus: () => input.value?.focus() })
       {{ label }}<span v-if="required" class="text-feedback-error-fg" aria-hidden="true"> *</span>
     </label>
     <div class="relative">
+      <div v-if="$slots.prepend" class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-text-muted">
+        <slot name="prepend" />
+      </div>
       <input
         :id="id"
         ref="input"
@@ -47,6 +50,7 @@ defineExpose({ focus: () => input.value?.focus() })
         :class="[
           'min-h-11 w-full rounded-lg border bg-bg-surface px-4 text-base text-text-primary sm:text-sm placeholder:text-text-muted focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50',
           error ? 'border-feedback-error-icon' : 'border-border-control',
+          $slots.prepend ? 'pl-10' : '',
           $slots.append ? 'pr-12' : '',
         ]"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"

@@ -36,11 +36,12 @@ const detail = (id = 1795, name = phones[0]!.name): CategoryDetail => ({
 
 async function mountEditor(language: 'vi' | 'en' = 'en') {
   localStorage.setItem('hs-locale', language)
-  const session: ProductsSession = { refresh: vi.fn<() => Promise<void>>().mockResolvedValue(undefined), markSignedOut: vi.fn<() => void>() }
+  const session: ProductsSession = { refresh: vi.fn<() => Promise<void>>().mockResolvedValue(undefined), markSignedOut: vi.fn<() => void>(), notify: vi.fn<ProductsSession['notify']>() }
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
       { path: '/', component: { template: '<p data-testid="dashboard">dashboard</p>' } },
+      { path: '/products', component: { template: '<p/>' } },
       { path: '/products/new', component: ProductEditorPage },
       { path: '/settings/pickup-payout', component: { template: '<p/>' } },
     ],
@@ -169,6 +170,19 @@ describe('ProductEditorPage (SCR-SEL-004)', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(vi.mocked(publishProduct).mock.calls[1]![1]).not.toBe(key)
+  })
+
+  it('AC-013-1.10: the confirmation offers View my products, which opens the list', async () => {
+    vi.mocked(publishProduct).mockResolvedValue({ ok: true, data: { productId: 'p1', title: 't', status: 'active', variantCount: 1, totalStock: 1 } })
+    const { wrapper, router } = await mountEditor()
+    await fillValid(wrapper)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid=view-products]').text()).toBe('View my products')
+    await wrapper.get('[data-testid=view-products]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/products')
   })
 
   it('reuses the Idempotency-Key on a retry after a network failure', async () => {

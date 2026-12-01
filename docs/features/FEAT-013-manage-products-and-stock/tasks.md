@@ -102,7 +102,7 @@
       Done when:
       - seller-centre unit tests: rebuilding the grid after adding the value "Vàng" keeps the Đỏ/Xanh ids and adds one without (AC-013-2.4); adding an option drops all ids (AC-013-2.7); an unchanged stock input is not sent (D-4); the key is reused on retry and renewed after success (TAC-013-1);
       - `pnpm turbo run lint typecheck test` passes, with Sheriff green.
-- [ ] T12 — UI integration (screens from ui-design's manifest for SCR-SEL-003 and SCR-SEL-004 edit mode; wiring only):
+- [x] T12 — UI integration (screens from ui-design's manifest for SCR-SEL-003 and SCR-SEL-004 edit mode; wiring only):
       - **List:** filters, search, pager, empty states, row actions, the quick stock panel, the deactivate confirm, and the shop-not-ready link.
       - **Editor, edit mode:** stock numbers, the option-change warning, the reserved and changed-meanwhile messages, Reload, and the leave and category guards.
       - **FEAT-012 confirmation:** "View my products".

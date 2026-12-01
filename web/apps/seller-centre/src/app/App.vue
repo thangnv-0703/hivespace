@@ -34,6 +34,7 @@ provide(settingsSessionKey, {
 provide(productsSessionKey, {
   refresh: () => session.refresh(),
   markSignedOut: () => session.markSignedOut(),
+  notify,
 })
 provide(dashboardSessionKey, {
   refresh: () => session.refresh(),

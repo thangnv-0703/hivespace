@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Card with an optional header (the reference's ComponentCard). Padding follows design.md §4.10 (16 to 24 px). */
-defineProps<{ title?: string; description?: string }>()
+defineProps<{ title?: string; description?: string; /** The body has no padding, for a table that runs to the edges. */ flush?: boolean }>()
 </script>
 
 <template>
@@ -11,6 +11,6 @@ defineProps<{ title?: string; description?: string }>()
         <p v-if="description" class="mt-1 text-sm text-text-muted">{{ description }}</p>
       </slot>
     </header>
-    <div class="p-4 sm:p-6"><slot /></div>
+    <div :class="flush ? '' : 'p-4 sm:p-6'"><slot /></div>
   </section>
 </template>
