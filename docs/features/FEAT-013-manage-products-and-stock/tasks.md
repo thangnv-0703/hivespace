@@ -85,7 +85,7 @@
       - TAC-013-5 at the handler level (an edit of details only works with Inventory down; with stock → `dependency_unavailable`);
       - D-12 (`/stock` leaves `UpdatedAt` and `Version` unchanged);
       - FEAT-012's create tests unchanged.
-- [ ] T8 — Catalog Api: the five routes with `SellerPolicy`; `ProductBodyReader` update mode (`version`, `variantId`, optional `stock`; still unknown keys for create), `StockBodyReader`, status reader and string-read list query; error mapping with `{reserved}` args; `AddHttpContextAccessor` (design §3.1, §3.2, §5.5; D-14).
+- [x] T8 — Catalog Api: the five routes with `SellerPolicy`; `ProductBodyReader` update mode (`version`, `variantId`, optional `stock`; still unknown keys for create), `StockBodyReader`, status reader and string-read list query; error mapping with `{reserved}` args; `AddHttpContextAccessor` (design §3.1, §3.2, §5.5; D-14).
       Done when:
       - Catalog unit tests for the readers: an unknown key, `variantId` in create → unknown key, `stock: 2.5` → `catalog.stock_invalid`, `page=abc` → `catalog.page_invalid`;
       - an Api integration test shows `409 catalog.stock_reserved` with `details[].message` naming the reserved count in vi and en;
