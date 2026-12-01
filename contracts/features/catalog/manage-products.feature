@@ -386,9 +386,21 @@ Feature: List, read and edit my products
     And the seller opens the product
     And the caller is now another seller with a ready shop
     When the edit field "title" is "\"Tên của người khác đặt\""
+    And the edit sets the stock of variant "default" to 40
     And the seller saves the edit
     Then the response status is 404
     And the stored product is unchanged
+    And the inventory received no change
+    And the inventory has 25 on hand for variant "default"
+
+  @operation:listMyProducts @FR-ROLE-004
+  Scenario: Another seller's list and search never show the product
+    Given the seller has a product "Áo thun cotton"
+    And the caller is now another seller with a ready shop
+    When the seller lists their products
+    Then the list total is 0
+    When the seller lists their products with "q=áo thun"
+    Then the list total is 0
 
   @operation:getMyProduct @FR-ROLE-004
   Scenario Outline: An unknown or malformed product id is not found

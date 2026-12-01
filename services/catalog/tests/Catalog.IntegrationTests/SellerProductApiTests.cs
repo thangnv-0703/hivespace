@@ -39,12 +39,13 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
     private readonly ReservedInventory _inventory = new();
     private WebApplicationFactory<Program> _factory = null!;
     private Product _product = null!;
+    private string _connection = null!;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     public async ValueTask InitializeAsync()
     {
-        var connection = await postgres.NewDatabaseAsync();
+        var connection = _connection = await postgres.NewDatabaseAsync();
         var shop = Guid.CreateVersion7();
         var now = new DateTimeOffset(2026, 11, 30, 8, 0, 0, TimeSpan.Zero);
         _product = Product.Create(
@@ -90,7 +91,8 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
     public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
 
     private async Task<(HttpStatusCode Status, JsonElement Body)> SendAsync(
-        HttpMethod method, string path, object? body = null, string? language = null, string? role = "Seller")
+        HttpMethod method, string path, object? body = null, string? language = null, string? role = "Seller",
+        Guid? user = null, Guid? idempotencyKey = null)
     {
         using var client = _factory.CreateClient();
         using var request = new HttpRequestMessage(method, path);
@@ -99,7 +101,7 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
             var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
             {
                 Issuer = Issuer,
-                Subject = new ClaimsIdentity([new Claim("sub", _seller.ToString()), new Claim("role", role)]),
+                Subject = new ClaimsIdentity([new Claim("sub", (user ?? _seller).ToString()), new Claim("role", role)]),
                 Expires = DateTime.UtcNow.AddMinutes(5),
                 SigningCredentials = new SigningCredentials(_key, SecurityAlgorithms.EcdsaSha256),
             });
@@ -111,6 +113,11 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
             request.Headers.AcceptLanguage.ParseAdd(language);
         }
 
+        if (idempotencyKey is { } key)
+        {
+            request.Headers.Add("Idempotency-Key", key.ToString());
+        }
+
         if (body is not null)
         {
             request.Content = JsonContent.Create(body);
@@ -119,6 +126,60 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
         var response = await client.SendAsync(request, Ct);
         var text = await response.Content.ReadAsStringAsync(Ct);
         return (response.StatusCode, text.Length > 0 ? JsonDocument.Parse(text).RootElement.Clone() : default);
+    }
+
+    [Fact]
+    public async Task Tac_013_7_another_seller_reaches_none_of_the_five_operations_and_search_text_stays_text()
+    {
+        // NFR-SEC-006, FR-ROLE-004: the other seller has a shop of their own and the Seller role.
+        var other = Guid.CreateVersion7();
+        await using var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>().UseNpgsql(_connection).Options);
+        db.ShopSnapshots.Add(ShopSnapshot.FromChange(Guid.CreateVersion7(), other, "Tiệm Khác", true, true, 2, DateTimeOffset.UtcNow));
+        await db.SaveChangesAsync(Ct);
+        var before = await StoredAsync(db);
+
+        var (listStatus, list) = await SendAsync(HttpMethod.Get, "/v1/seller/products", user: other);
+        Assert.Equal((HttpStatusCode.OK, 0), (listStatus, list.GetProperty("page").GetProperty("total").GetInt32()));
+
+        var one = $"/v1/seller/products/{_product.Id}";
+        var edit = new
+        {
+            version = 1, categoryId = CategoryId, title = "Tên của người khác đặt", description = "Mô tả của người khác đặt.",
+            attributes = Array.Empty<object>(), options = Array.Empty<object>(),
+            variants = new[] { new { variantId = _product.Variants[0].Id, optionValues = Array.Empty<string>(), price = new { amount = 1000, currency = "VND" }, stock = 9 } },
+        };
+        (HttpMethod, string, object?)[] attempts =
+        [
+            (HttpMethod.Get, one, null), (HttpMethod.Put, one, edit),
+            (HttpMethod.Put, one + "/stock", Stock(9)), (HttpMethod.Put, one + "/status", new { status = "inactive" }),
+        ];
+        foreach (var (method, path, body) in attempts)
+        {
+            var (status, answer) = await SendAsync(method, path, body, user: other, idempotencyKey: Guid.NewGuid());
+            Assert.Equal((HttpStatusCode.NotFound, "common.not_found"), (status, answer.GetProperty("code").GetString()));
+        }
+
+        Assert.Empty(_inventory.Changes);
+        Assert.Equal(before, await StoredAsync(db));
+
+        // Search text is data: SQL in it matches no title, and the owner's own words still do.
+        foreach (var (query, total) in new[] { ("' OR 1=1 --", 0), ("%' OR '1'='1", 0), ("'; DROP TABLE products; --", 0), ("%", 0), ("áo thun", 1) })
+        {
+            var (status, found) = await SendAsync(HttpMethod.Get, "/v1/seller/products?q=" + Uri.EscapeDataString(query));
+            Assert.Equal((HttpStatusCode.OK, total), (status, found.GetProperty("page").GetProperty("total").GetInt32()));
+        }
+
+        Assert.Equal(before, await StoredAsync(db));
+    }
+
+    /// <summary>The product's row and its variants as the database holds them, and how many events exist.</summary>
+    private async Task<string> StoredAsync(CatalogDbContext db)
+    {
+        db.ChangeTracker.Clear();
+        var product = await db.Products.AsNoTracking().Include(p => p.Variants).SingleAsync(p => p.Id == _product.Id, Ct);
+        var variants = product.Variants.OrderBy(v => v.Id).Select(v => $"{v.Id}:{v.Price.Amount}:{v.RemovedAt}");
+        var events = await db.Set<OutboxMessage>().CountAsync(Ct);
+        return $"{product.Title}|{product.Description}|{product.Status}|{product.Version}|{product.UpdatedAt:O}|{string.Join(",", variants)}|{events}";
     }
 
     private string StockPath => $"/v1/seller/products/{_product.Id}/stock";
