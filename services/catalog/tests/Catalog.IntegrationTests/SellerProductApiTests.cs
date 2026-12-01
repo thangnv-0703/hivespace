@@ -144,8 +144,12 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
         var one = $"/v1/seller/products/{_product.Id}";
         var edit = new
         {
-            version = 1, categoryId = CategoryId, title = "Tên của người khác đặt", description = "Mô tả của người khác đặt.",
-            attributes = Array.Empty<object>(), options = Array.Empty<object>(),
+            version = 1,
+            categoryId = CategoryId,
+            title = "Tên của người khác đặt",
+            description = "Mô tả của người khác đặt.",
+            attributes = Array.Empty<object>(),
+            options = Array.Empty<object>(),
             variants = new[] { new { variantId = _product.Variants[0].Id, optionValues = Array.Empty<string>(), price = new { amount = 1000, currency = "VND" }, stock = 9 } },
         };
         (HttpMethod, string, object?)[] attempts =
@@ -237,8 +241,12 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
     {
         var (status, answer) = await SendAsync(HttpMethod.Post, "/v1/seller/products", new
         {
-            version = 1, categoryId = CategoryId, title = "Áo thun cotton cổ tròn", description = "Mô tả sản phẩm đủ dài.",
-            attributes = Array.Empty<object>(), options = Array.Empty<object>(),
+            version = 1,
+            categoryId = CategoryId,
+            title = "Áo thun cotton cổ tròn",
+            description = "Mô tả sản phẩm đủ dài.",
+            attributes = Array.Empty<object>(),
+            options = Array.Empty<object>(),
             variants = new[] { new { variantId = _product.Variants[0].Id, optionValues = Array.Empty<string>(), price = new { amount = 150_000, currency = "VND" }, stock = 1 } },
         }, idempotencyKey: Guid.NewGuid());
 
