@@ -2,6 +2,8 @@ using Catalog.Application.Abstractions;
 using Catalog.Application.Features.Categories;
 using Catalog.Application.Features.Ping;
 using Catalog.Application.Features.Products;
+using Catalog.Application.Features.Seed;
+using Catalog.Infrastructure.SeedSource;
 using Catalog.Application.Features.Shops;
 using Catalog.Infrastructure.CategorySource;
 using Catalog.Infrastructure.GrpcClients;
@@ -41,6 +43,8 @@ public static class DependencyInjection
         builder.Services.AddScoped<ICategoryTreeStore, EfCategoryTreeStore>();
         builder.Services.AddScoped<ICategoryUsage, EfCategoryUsage>();
         builder.Services.AddScoped<LoadCategoryTreeHandler>();
+        builder.Services.AddSingleton<ISeedDatasetReader, JsonlSeedDatasetReader>();
+        builder.Services.AddScoped<SeedCategoriesHandler>();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ListCategoriesHandler>();
         builder.Services.AddScoped<GetCategoryHandler>();

@@ -32,7 +32,7 @@
       - argon2id hash and encrypted payout (TAC-039-2);
       - stdout, stderr and logs hold neither the pattern nor any password (AC-039-4.6).
 
-- [ ] T4 — Catalog dataset reader and `seed-categories` step (design §3.1 step 2, §3.2 "cannot be read", §5.3 `SeedCategoriesHandler`, `JsonlSeedDatasetReader`; AC-039-1.1, 1.8, 1.9)
+- [x] T4 — Catalog dataset reader and `seed-categories` step (design §3.1 step 2, §3.2 "cannot be read", §5.3 `SeedCategoriesHandler`, `JsonlSeedDatasetReader`; AC-039-1.1, 1.8, 1.9)
       Port `ISeedDatasetReader`, adapter `JsonlSeedDatasetReader` (streamed, line numbers, ignores `aiFilled`/`imageUrls`, unknown key → entry invalid), `SeedCategoriesHandler`, `SeedCategoriesCommand`, `Program.cs` dispatch.
       Done when: unit tests for the reader pass (each "cannot be read" case with its file and line; field type errors skip only the entry; mapping to `ProductDraft` with decimals). Catalog integration tests pass for three cases:
       - an empty database plus `data/category-tree/test` → `APPLIED`, exit 0;

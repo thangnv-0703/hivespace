@@ -10,6 +10,11 @@ if (args.Length > 0 && args[0] == LoadCategoriesCommand.Name)
     return await LoadCategoriesCommand.RunAsync(args);
 }
 
+if (args.Length > 0 && args[0] == SeedCategoriesCommand.Name)
+{
+    return await SeedCategoriesCommand.RunAsync(args);
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
