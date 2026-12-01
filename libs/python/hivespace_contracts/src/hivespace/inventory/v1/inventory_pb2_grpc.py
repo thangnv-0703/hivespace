@@ -20,6 +20,16 @@ class InventoryServiceStub:
                 request_serializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetAvailabilityRequest.SerializeToString,
                 response_deserializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetAvailabilityResponse.FromString,
                 _registered_method=True)
+        self.GetStock = channel.unary_unary(
+                '/hivespace.inventory.v1.InventoryService/GetStock',
+                request_serializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetStockRequest.SerializeToString,
+                response_deserializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetStockResponse.FromString,
+                _registered_method=True)
+        self.ApplyStockChanges = channel.unary_unary(
+                '/hivespace.inventory.v1.InventoryService/ApplyStockChanges',
+                request_serializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.ApplyStockChangesRequest.SerializeToString,
+                response_deserializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.ApplyStockChangesResponse.FromString,
+                _registered_method=True)
 
 
 class InventoryServiceServicer:
@@ -34,6 +44,25 @@ class InventoryServiceServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetStock(self, request, context):
+        """GetStock returns on-hand, reserved and available per variant. Seller-facing: needs a bearer token with
+        role Seller in the `authorization` metadata (FEAT-013 D-9).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ApplyStockChanges(self, request, context):
+        """ApplyStockChanges sets on-hand totals and retires removed variants, all or nothing (FEAT-013 D-1, D-2).
+        Same authorization as GetStock. FAILED_PRECONDITION: nothing applied; details are ErrorInfo
+        {reason "inventory.stock_conflict"} and PreconditionFailure with one violation per conflict: type
+        BELOW_RESERVED, HAS_RESERVATIONS or RETIRED; subject = variant id; description = reserved quantity (decimal).
+        INVALID_ARGUMENT: ErrorInfo {reason "inventory.invalid_argument"}.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_InventoryServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -41,6 +70,16 @@ def add_InventoryServiceServicer_to_server(servicer, server):
                     servicer.GetAvailability,
                     request_deserializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetAvailabilityRequest.FromString,
                     response_serializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetAvailabilityResponse.SerializeToString,
+            ),
+            'GetStock': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetStock,
+                    request_deserializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetStockRequest.FromString,
+                    response_serializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetStockResponse.SerializeToString,
+            ),
+            'ApplyStockChanges': grpc.unary_unary_rpc_method_handler(
+                    servicer.ApplyStockChanges,
+                    request_deserializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.ApplyStockChangesRequest.FromString,
+                    response_serializer=hivespace_dot_inventory_dot_v1_dot_inventory__pb2.ApplyStockChangesResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -71,6 +110,60 @@ class InventoryService:
             '/hivespace.inventory.v1.InventoryService/GetAvailability',
             hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetAvailabilityRequest.SerializeToString,
             hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetAvailabilityResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetStock(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/hivespace.inventory.v1.InventoryService/GetStock',
+            hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetStockRequest.SerializeToString,
+            hivespace_dot_inventory_dot_v1_dot_inventory__pb2.GetStockResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ApplyStockChanges(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/hivespace.inventory.v1.InventoryService/ApplyStockChanges',
+            hivespace_dot_inventory_dot_v1_dot_inventory__pb2.ApplyStockChangesRequest.SerializeToString,
+            hivespace_dot_inventory_dot_v1_dot_inventory__pb2.ApplyStockChangesResponse.FromString,
             options,
             channel_credentials,
             insecure,

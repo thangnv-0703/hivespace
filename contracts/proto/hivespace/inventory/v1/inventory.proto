@@ -9,6 +9,17 @@ service InventoryService {
   // GetAvailability returns available quantity per variant.
   // Walking skeleton: returns a fixed stub value; FEAT-012 and FEAT-015 make it real.
   rpc GetAvailability(GetAvailabilityRequest) returns (GetAvailabilityResponse);
+
+  // GetStock returns on-hand, reserved and available per variant. Seller-facing: needs a bearer token with
+  // role Seller in the `authorization` metadata (FEAT-013 D-9).
+  rpc GetStock(GetStockRequest) returns (GetStockResponse);
+
+  // ApplyStockChanges sets on-hand totals and retires removed variants, all or nothing (FEAT-013 D-1, D-2).
+  // Same authorization as GetStock. FAILED_PRECONDITION: nothing applied; details are ErrorInfo
+  // {reason "inventory.stock_conflict"} and PreconditionFailure with one violation per conflict: type
+  // BELOW_RESERVED, HAS_RESERVATIONS or RETIRED; subject = variant id; description = reserved quantity (decimal).
+  // INVALID_ARGUMENT: ErrorInfo {reason "inventory.invalid_argument"}.
+  rpc ApplyStockChanges(ApplyStockChangesRequest) returns (ApplyStockChangesResponse);
 }
 
 message GetAvailabilityRequest {
@@ -24,4 +35,36 @@ message GetAvailabilityResponse {
 message VariantAvailability {
   string variant_id = 1;
   int64 available = 2;
+}
+
+message GetStockRequest {
+  repeated string variant_ids = 1; // 1..1000
+}
+
+message GetStockResponse {
+  repeated VariantStock items = 1; // variants without a stock record are omitted
+}
+
+message VariantStock {
+  string variant_id = 1;
+  int64 on_hand = 2;
+  int64 reserved = 3;
+  int64 available = 4; // 0 when retired
+  bool retired = 5;
+}
+
+message ApplyStockChangesRequest {
+  string change_id = 1; // UUID; a repeat is a no-op that returns the current stock
+  repeated StockTarget targets = 2; // set on-hand totals (0..999999); a missing record is created
+  repeated string retire_variant_ids = 3; // a missing record is created retired
+  string reference = 4; // stored on each movement, at most 100 characters, e.g. "product:<uuid>"
+}
+
+message StockTarget {
+  string variant_id = 1;
+  int64 on_hand = 2;
+}
+
+message ApplyStockChangesResponse {
+  repeated VariantStock items = 1; // every target and retired variant
 }

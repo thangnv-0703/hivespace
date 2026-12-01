@@ -153,6 +153,131 @@ export type ProductCreated = {
     createdAt: string;
 };
 
+export type ProductStatus = 'active' | 'inactive';
+
+export type ProductSummaryPage = {
+    items: Array<ProductSummary>;
+    page: PageMeta;
+};
+
+export type ProductSummary = {
+    productId: Id;
+    version: number;
+    title: string;
+    category: CategoryRef;
+    status: ProductStatus;
+    priceRange: PriceRange;
+    /**
+     * Live variants.
+     */
+    variantCount: number;
+    /**
+     * Sum of the live variants' available stock; null when unknown.
+     */
+    availableStock: number | null;
+    updatedAt: string;
+};
+
+/**
+ * Lowest and highest live variant price; equal when every variant costs the same.
+ */
+export type PriceRange = {
+    min: Money;
+    max: Money;
+};
+
+export type ProductDetail = {
+    productId: Id;
+    version: number;
+    status: ProductStatus;
+    category: CategoryRef;
+    categoryId: number;
+    title: string;
+    description: string;
+    attributes: Array<ProductAttributeInput>;
+    options: Array<ProductOptionInput>;
+    /**
+     * Live variants in grid order.
+     */
+    variants: Array<VariantDetail>;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type VariantDetail = {
+    variantId: Id;
+    optionValues: Array<string>;
+    price: Money;
+    /**
+     * Null when Inventory is unavailable or has no record for the variant yet.
+     */
+    stock: StockLevel | null;
+};
+
+export type StockLevel = {
+    onHand: number;
+    reserved: number;
+    available: number;
+};
+
+/**
+ * The full editable product. Field rules are those of CreateProductRequest.
+ */
+export type UpdateProductRequest = {
+    /**
+     * The version the editor opened.
+     */
+    version: number;
+    categoryId: number;
+    title: string;
+    description: string;
+    attributes: Array<ProductAttributeInput>;
+    options: Array<ProductOptionInput>;
+    variants: Array<UpdateVariantInput>;
+};
+
+export type UpdateVariantInput = {
+    variantId?: Id;
+    optionValues: Array<string>;
+    price: Money;
+    /**
+     * Required for a new variant (no `variantId`); for a kept one, sent only when the seller changed it.
+     */
+    stock?: number;
+};
+
+export type SetStockRequest = {
+    variants: Array<StockTargetInput>;
+};
+
+export type StockTargetInput = {
+    variantId: Id;
+    /**
+     * The new on-hand total (not a delta).
+     */
+    onHand: number;
+};
+
+export type StockList = {
+    variants: Array<VariantStockLevel>;
+};
+
+export type VariantStockLevel = {
+    variantId: Id;
+    stock: StockLevel;
+};
+
+export type SetProductStatusRequest = {
+    status: ProductStatus;
+};
+
+export type ProductStatusResult = {
+    productId: Id;
+    status: ProductStatus;
+    version: number;
+    updatedAt: string;
+};
+
 export type PingAccepted = {
     eventId: Id;
 };
@@ -182,6 +307,14 @@ export type Money = {
     amount: number;
     currency: string;
 };
+
+export type PageMeta = {
+    page: number;
+    pageSize: number;
+    total: number;
+};
+
+export type ProductId = Id;
 
 /**
  * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
@@ -265,6 +398,63 @@ export type GetCategoryResponses = {
 
 export type GetCategoryResponse = GetCategoryResponses[keyof GetCategoryResponses];
 
+export type ListMyProductsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        page?: number;
+        /**
+         * Title search ignoring case and accents. Blank means no filter.
+         */
+        q?: string;
+        /**
+         * `out_of_stock` keeps products whose variants all have 0 available, whatever their status.
+         */
+        status?: 'all' | 'active' | 'inactive' | 'out_of_stock';
+    };
+    url: '/v1/seller/products';
+};
+
+export type ListMyProductsErrors = {
+    /**
+     * `common.validation_failed`: `catalog.page_invalid`, `catalog.product_filter_invalid` or `catalog.search_too_long`.
+     */
+    400: Error;
+    /**
+     * `common.unauthenticated`: no token, or an expired or wrongly signed one.
+     */
+    401: Error;
+    /**
+     * `common.forbidden`: the caller does not have the Seller role.
+     */
+    403: Error;
+    /**
+     * `common.dependency_unavailable`: only for `status=out_of_stock` when Inventory is unavailable.
+     */
+    503: Error;
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ListMyProductsError = ListMyProductsErrors[keyof ListMyProductsErrors];
+
+export type ListMyProductsResponses = {
+    /**
+     * One page of the shop's products. A page past the last has no items and the real total.
+     */
+    200: ProductSummaryPage;
+};
+
+export type ListMyProductsResponse = ListMyProductsResponses[keyof ListMyProductsResponses];
+
 export type CreateProductData = {
     body: CreateProductRequest;
     headers: {
@@ -315,6 +505,222 @@ export type CreateProductResponses = {
 };
 
 export type CreateProductResponse = CreateProductResponses[keyof CreateProductResponses];
+
+export type GetMyProductData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        productId: Id;
+    };
+    query?: never;
+    url: '/v1/seller/products/{productId}';
+};
+
+export type GetMyProductErrors = {
+    /**
+     * `common.unauthenticated`: no token, or an expired or wrongly signed one.
+     */
+    401: Error;
+    /**
+     * `common.forbidden`: the caller does not have the Seller role.
+     */
+    403: Error;
+    /**
+     * `common.not_found`: unknown or malformed id, another shop's product, or no shop known for the caller.
+     */
+    404: Error;
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type GetMyProductError = GetMyProductErrors[keyof GetMyProductErrors];
+
+export type GetMyProductResponses = {
+    /**
+     * The product as the editor opens it.
+     */
+    200: ProductDetail;
+};
+
+export type GetMyProductResponse = GetMyProductResponses[keyof GetMyProductResponses];
+
+export type UpdateMyProductData = {
+    body: UpdateProductRequest;
+    headers: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+        /**
+         * A UUID chosen by the client per editing session, reused on retry and renewed after a successful save.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        productId: Id;
+    };
+    query?: never;
+    url: '/v1/seller/products/{productId}';
+};
+
+export type UpdateMyProductErrors = {
+    /**
+     * `common.validation_failed` with one `details` entry per failure, including a missing or malformed `Idempotency-Key`.
+     */
+    400: Error;
+    /**
+     * `common.unauthenticated`: no token, or an expired or wrongly signed one.
+     */
+    401: Error;
+    /**
+     * `common.forbidden`: the caller does not have the Seller role.
+     */
+    403: Error;
+    /**
+     * `common.not_found`: unknown or malformed id, another shop's product, or no shop known for the caller.
+     */
+    404: Error;
+    /**
+     * `catalog.product_changed`: `version` is out of date. `catalog.stock_reserved`: details `catalog.variant_has_reservations` at `variants[{variantId}]` or `catalog.stock_below_reserved` at `variants[k].stock`; their messages name the reserved quantity.
+     */
+    409: Error;
+    /**
+     * `common.dependency_unavailable`: the edit changes stock or removes a variant and Inventory is unavailable.
+     */
+    503: Error;
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type UpdateMyProductError = UpdateMyProductErrors[keyof UpdateMyProductErrors];
+
+export type UpdateMyProductResponses = {
+    /**
+     * The saved product, or the current one for a repeated key.
+     */
+    200: ProductDetail;
+};
+
+export type UpdateMyProductResponse = UpdateMyProductResponses[keyof UpdateMyProductResponses];
+
+export type SetMyProductStockData = {
+    body: SetStockRequest;
+    headers?: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        productId: Id;
+    };
+    query?: never;
+    url: '/v1/seller/products/{productId}/stock';
+};
+
+export type SetMyProductStockErrors = {
+    /**
+     * `common.validation_failed`: `catalog.variant_not_found`, `catalog.stock_invalid` or `catalog.stock_variants_required`.
+     */
+    400: Error;
+    /**
+     * `common.unauthenticated`: no token, or an expired or wrongly signed one.
+     */
+    401: Error;
+    /**
+     * `common.forbidden`: the caller does not have the Seller role.
+     */
+    403: Error;
+    /**
+     * `common.not_found`: unknown or malformed id, another shop's product, or no shop known for the caller.
+     */
+    404: Error;
+    /**
+     * `catalog.stock_reserved` (detail `catalog.stock_below_reserved` at `variants[k].onHand`) or `catalog.product_changed` (a variant was just removed).
+     */
+    409: Error;
+    /**
+     * `common.dependency_unavailable`: Inventory is unavailable.
+     */
+    503: Error;
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type SetMyProductStockError = SetMyProductStockErrors[keyof SetMyProductStockErrors];
+
+export type SetMyProductStockResponses = {
+    /**
+     * The listed variants' stock after the change.
+     */
+    200: StockList;
+};
+
+export type SetMyProductStockResponse = SetMyProductStockResponses[keyof SetMyProductStockResponses];
+
+export type SetMyProductStatusData = {
+    body: SetProductStatusRequest;
+    headers?: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        productId: Id;
+    };
+    query?: never;
+    url: '/v1/seller/products/{productId}/status';
+};
+
+export type SetMyProductStatusErrors = {
+    /**
+     * `common.validation_failed`: `catalog.status_invalid`.
+     */
+    400: Error;
+    /**
+     * `common.unauthenticated`: no token, or an expired or wrongly signed one.
+     */
+    401: Error;
+    /**
+     * `common.forbidden`: the caller does not have the Seller role.
+     */
+    403: Error;
+    /**
+     * `common.not_found`: unknown or malformed id, another shop's product, or no shop known for the caller.
+     */
+    404: Error;
+    /**
+     * `catalog.shop_not_ready` with the same details as createProduct.
+     */
+    409: Error;
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type SetMyProductStatusError = SetMyProductStatusErrors[keyof SetMyProductStatusErrors];
+
+export type SetMyProductStatusResponses = {
+    /**
+     * The product's status and version after the change.
+     */
+    200: ProductStatusResult;
+};
+
+export type SetMyProductStatusResponse = SetMyProductStatusResponses[keyof SetMyProductStatusResponses];
 
 export type PublishPingData = {
     body?: never;

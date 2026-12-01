@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hivespace.dev/events/ProductChanged/v1.schema.json",
-  "title": "ProductChanged v1 (producer: catalog). A full snapshot of a product after it was created or changed (FEAT-012). Correlation id is the product id. Consumers drop a version not higher than the one they hold. Carries no stock (Inventory owns it).",
+  "title": "ProductChanged v1 (producer: catalog). A full snapshot of a product after it was created, edited or changed status (FEAT-012, FEAT-013). Lists live variants only. Correlation id is the product id. Consumers drop a version not higher than the one they hold. Carries no stock (Inventory owns it).",
   "type": "object",
   "required": ["productId", "shopId", "categoryId", "title", "description", "status", "attributes", "options", "variants", "version", "changedAt"],
   "properties": {
@@ -10,7 +10,7 @@
     "categoryId": { "type": "integer" },
     "title": { "type": "string", "minLength": 1, "maxLength": 120 },
     "description": { "type": "string", "minLength": 1, "maxLength": 5000 },
-    "status": { "type": "string", "enum": ["active"] },
+    "status": { "type": "string", "enum": ["active", "inactive"] },
     "attributes": {
       "type": "array",
       "items": {

@@ -4,7 +4,7 @@
 > Status: pending | in-progress | done per task · Last updated: 2026-11-30
 > Prerequisites: feature-spec Agreed (2026-11-30). T12 needs ui-design's SCR-SEL-003 and SCR-SEL-004 (edit mode) designs; T1–T11 do not. AC-013-1.10 also needs FEAT-012's amended spec signed off again (design §8). FEAT-012 is merged.
 
-- [ ] T1 — Contracts first:
+- [x] T1 — Contracts first:
       - `catalog.yaml`: `listMyProducts`, `getMyProduct`, `updateMyProduct` (`Idempotency-Key` header), `setMyProductStock` and `setMyProductStatus`, all `security: [bearer]` with `AcceptLanguage`. Schemas: `ProductSummaryPage` (with `PageMeta`), `ProductSummary` (`priceRange` min/max `Money`, `category` `CategoryRef`, `availableStock` nullable), `ProductDetail`, `UpdateProductRequest` (`version`, `variants[].variantId`, optional `stock`), `SetStockRequest`, `StockList`, `ProductStatusResult`; responses `200`, `400`, `401`, `403`, `404`, `409`, `503` as in design §3.1.
       - `ProductChanged/v1`: `status` enum `["active", "inactive"]`.
       - Error codes and vi/en messages: `catalog.product_changed`, `catalog.stock_reserved` (409); `catalog.variant_has_reservations`, `catalog.stock_below_reserved` (409 details, `{reserved}`); `catalog.variant_not_found`, `catalog.variant_combination_changed`, `catalog.version_required`, `catalog.stock_variants_required`, `catalog.status_invalid`, `catalog.page_invalid`, `catalog.product_filter_invalid`, `catalog.search_too_long` `{max}` (400).
