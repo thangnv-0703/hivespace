@@ -51,7 +51,13 @@ public static class DependencyInjection
         builder.Services.AddScoped<IProductStore, EfProductStore>();
         builder.Services.AddScoped<IProductReadStore, EfProductReadStore>();
         builder.Services.AddScoped<ICatalogUnitOfWork, EfCatalogUnitOfWork>();
+        builder.Services.AddScoped<ProductEventStager>();
         builder.Services.AddScoped<CreateProductHandler>();
+        builder.Services.AddScoped<ListMyProductsHandler>();
+        builder.Services.AddScoped<GetMyProductHandler>();
+        builder.Services.AddScoped<UpdateMyProductHandler>();
+        builder.Services.AddScoped<SetMyProductStockHandler>();
+        builder.Services.AddScoped<SetMyProductStatusHandler>();
         return builder;
     }
 }

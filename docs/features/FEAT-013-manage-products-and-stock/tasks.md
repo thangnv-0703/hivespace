@@ -68,7 +68,7 @@
       - a `FindForUpdateAsync` second transaction blocks until the first commits;
       - `InventoryClient` tests against an in-process gRPC test server: conflict → `InventoryConflictException` with reserved counts; unavailable or past the deadline → `InventoryUnavailableException`; metadata carries the bearer;
       - `PortLayoutTests` pass.
-- [ ] T7 — Catalog handlers:
+- [x] T7 — Catalog handlers:
       - `ListMyProducts` (with the Out of stock path), `GetMyProduct`, `UpdateMyProduct` (design §3.3 order of checks), `SetMyProductStock` and `SetMyProductStatus`.
       - Extract `ProductEventStager` (live variants, status) and `ShopReadiness` from `CreateProductHandler`, with no behaviour change.
 
