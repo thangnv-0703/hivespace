@@ -11,6 +11,12 @@ importers:
       '@cucumber/cucumber':
         specifier: ^12.0.0
         version: 12.9.0
+      '@grpc/grpc-js':
+        specifier: ^1.14.7
+        version: 1.14.7
+      '@grpc/proto-loader':
+        specifier: ^0.8.1
+        version: 0.8.1
       '@testcontainers/postgresql':
         specifier: ^11.0.0
         version: 11.14.0(bare-buffer@3.7.3)

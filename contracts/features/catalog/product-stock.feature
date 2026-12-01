@@ -62,7 +62,7 @@ Feature: Set the stock of my product's variants
     When the seller sets the stock of variant "Đỏ" to "<total>" in "en"
     Then the response status is 400
     And the details include "catalog.stock_invalid" at "variants[0].onHand"
-    And the message of the detail at "variants[0].onHand" contains "999999"
+    And the message of the detail at "variants[0].onHand" contains "999,999"
     And the inventory received no change
 
     Examples:

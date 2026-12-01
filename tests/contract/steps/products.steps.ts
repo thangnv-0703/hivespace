@@ -6,11 +6,11 @@ import type { ContractWorld } from '../support/world.ts'
 // Steps for contracts/features/catalog/create-product.feature (FEAT-012). The shop snapshot is seeded by SQL, as the Identity
 // events would leave it (D-2); tokens come from the fake issuer the catalog trusts in these runs (T8, D-4).
 
-interface Detail { field: string; code: string; message?: string }
+export interface Detail { field: string; code: string; message?: string }
 
-const details = (world: ContractWorld) => (world.body?.details ?? []) as Detail[]
+export const details = (world: ContractWorld) => (world.body?.details ?? []) as Detail[]
 
-const validProduct = (categoryId: number) => ({
+export const validProduct = (categoryId: number) => ({
   categoryId,
   title: 'Điện thoại Samsung Galaxy A55',
   description: 'Màn hình 6,6 inch, pin 5000 mAh, bảo hành chính hãng 12 tháng.',
@@ -20,7 +20,7 @@ const validProduct = (categoryId: number) => ({
 })
 
 /** Sets a value at a path such as `variants[0].price.amount` (missing objects are created). */
-function setPath(target: any, path: string, value: unknown) {
+export function setPath(target: any, path: string, value: unknown) {
   const keys = path.split(/\.|\[(\d+)\]/).filter((k) => k !== undefined && k !== '')
   let node = target
   for (const key of keys.slice(0, -1)) node = node[key] ??= {}
@@ -32,7 +32,7 @@ function setAttribute(world: ContractWorld, id: string, valueIds: number[], text
   world.product.attributes = [...attributes.filter((a) => a.attributeId !== Number(id)), { attributeId: Number(id), valueIds, texts }]
 }
 
-async function seedSeller(world: ContractWorld, snapshot: { address: boolean; payout: boolean } | null, roles = ['Buyer', 'Seller']) {
+export async function seedSeller(world: ContractWorld, snapshot: { address: boolean; payout: boolean } | null, roles = ['Buyer', 'Seller']) {
   const userId = randomUUID()
   const shopId = randomUUID()
   world.seller = { userId, shopId, roles }
@@ -46,7 +46,7 @@ async function seedSeller(world: ContractWorld, snapshot: { address: boolean; pa
 
 interface SendOptions { language?: string; token?: string | null; key?: string | null }
 
-async function create(world: ContractWorld, { language, token, key }: SendOptions = {}) {
+export async function create(world: ContractWorld, { language, token, key }: SendOptions = {}) {
   const headers: Record<string, string> = { 'content-type': 'application/json' }
   const bearer = token === undefined ? world.service.issuer!.mint({ sub: world.seller!.userId, roles: world.seller!.roles }) : token
   if (bearer) headers.authorization = `Bearer ${bearer}`
