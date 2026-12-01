@@ -19,7 +19,7 @@
       - `CheckSeedShopsHandler` and `SeedShopsHandler`, with ports `ISeedShopReader` and `IShopStore.FindByIdAsync`.
       Done when: unit tests pass for the pattern (both placeholders, Vietnamese marks and `đ`, missing, empty, no placeholder, `ToString` hides it), the generated details (pass every domain factory; email from key), and the handler with fakes. The handler cases: added, already there by id after a rename, `identity.email_in_use`, `identity.shop_name_taken`, `identity.password_*`, all reasons at once, duplicates in the file, and outbox rows limited to `ShopRegistered` + one `ShopChanged` with both flags true (AC-039-3.3, 3.4, 4.4, 4.5).
 
-- [ ] T3 — Identity `seed-shops` command and adapters (design §3.1 steps 1 and 3, §3.5, §5.2 Infrastructure/Api; AC-039-1.7, 1.8, 2.1, 2.2, 2.5, 3.4, 3.5, 4.3, 4.5, 4.6; TAC-039-2)
+- [x] T3 — Identity `seed-shops` command and adapters (design §3.1 steps 1 and 3, §3.5, §5.2 Infrastructure/Api; AC-039-1.7, 1.8, 2.1, 2.2, 2.5, 3.4, 3.5, 4.3, 4.5, 4.6; TAC-039-2)
       `JsonSeedShopReader`, `EfShopStore.FindByIdAsync`, `SeedShopsCommand` (with `--check`), `SeedReportPrinter`, and `Program.cs` dispatch.
       Done when: Identity integration tests (Testcontainers) pass for all of these:
       - unreadable dataset and missing pattern → exit 1 with no rows;
