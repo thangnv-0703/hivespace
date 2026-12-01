@@ -93,6 +93,12 @@ internal static class DotnetServicesExtensions
             .WithEnvironment("Auth__MetadataAddress", ReferenceExpression.Create($"{identity.GetEndpoint("http")}/.well-known/openid-configuration"))
             .WaitFor(identity);
 
+        // Inventory validates the same tokens on its seller gRPC methods (FEAT-013 D-9). Its keys are fetched on first use.
+        go.Inventory
+            .WithEnvironment("AUTH_ISSUER", PublicOrigin)
+            .WithEnvironment("AUTH_METADATA_ADDRESS", ReferenceExpression.Create($"{identity.GetEndpoint("http")}/.well-known/openid-configuration"))
+            .WaitFor(identity);
+
         // Stubs generated from templates/dotnet-service; each grows its database and references in its slice.
         // They have no launchSettings.json, so they need an explicit endpoint: without one Aspire assigns none
         // and every stub falls back to Kestrel's default port 5000 and collides with the others.

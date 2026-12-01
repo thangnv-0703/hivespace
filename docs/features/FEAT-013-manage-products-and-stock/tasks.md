@@ -33,7 +33,7 @@
       - a missing row is created by a target or a retire;
       - `VariantCreated` writes one +25 movement and a duplicate none (TAC-013-10);
       - TAC-013-2: a concurrent `ApplyStockChanges` and a conditional reservation update (`UPDATE stock SET reserved = reserved + $q WHERE variant_id = $1 AND reserved + $q <= on_hand AND retired_at IS NULL`), 200 iterations under `go test -race`, never break `reserved <= on_hand`.
-- [ ] T4 — Go auth and Inventory gRPC:
+- [x] T4 — Go auth and Inventory gRPC:
       - New `libs/go/authx` (validator over discovery and JWKS; `RequireRole` interceptor).
       - Inventory config `AUTH_ISSUER` / `AUTH_METADATA_ADDRESS`.
       - `transport/grpc` `GetStock` and `ApplyStockChanges` with the status mapping (`FAILED_PRECONDITION` + `ErrorInfo` + `PreconditionFailure`, `INVALID_ARGUMENT`); the interceptor on those two methods only.
