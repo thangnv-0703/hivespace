@@ -13,8 +13,8 @@ public sealed record UpdateMyProductCommand(
 
 /// <summary>
 /// FR-CAT-006: saves an edit in the order of §3.3. Inventory is the gate for stock and removals: it answers before
-/// Catalog commits, and the same <c>Idempotency-Key</c> heals a commit that failed after it (D-1, D-3, D-6). An edit of
-/// details and prices alone never calls it.
+/// Catalog commits, and a retry heals a commit that failed after it. Each attempt sends a new change id, because a retry may
+/// carry a changed body that Inventory must check again (D-1, D-3, D-6). An edit of details and prices alone never calls it.
 /// </summary>
 public sealed class UpdateMyProductHandler(
     IShopSnapshotStore shops,
@@ -105,7 +105,7 @@ public sealed class UpdateMyProductHandler(
             try
             {
                 applied = await inventory.ApplyStockChangesAsync(
-                    new StockChange(key, plan.Targets, plan.Retire, $"product:{product.Id}"), cancellationToken).ConfigureAwait(false);
+                    new StockChange(Guid.CreateVersion7(now), plan.Targets, plan.Retire, $"product:{product.Id}"), cancellationToken).ConfigureAwait(false);
             }
             catch (InventoryConflictException ex)
             {

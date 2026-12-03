@@ -128,7 +128,7 @@
 
       Done when: every command above passes from a clean checkout, and any red is recorded with its cause.
 
-- [ ] T15 — Rework for DD-1: `UpdateMyProductHandler` sends `ApplyStockChanges` with a new UUID v7 `change_id` on every attempt, not the `Idempotency-Key` (`LastEditKey` is unchanged). No contract, schema, Inventory or web change (design §3.3 step 8; D-3, D-6; TAC-013-1, TAC-013-13).
+- [x] T15 — Rework for DD-1: `UpdateMyProductHandler` sends `ApplyStockChanges` with a new UUID v7 `change_id` on every attempt, not the `Idempotency-Key` (`LastEditKey` is unchanged). No contract, schema, Inventory or web change (design §3.3 step 8; D-3, D-6; TAC-013-1, TAC-013-13).
       Done when, in Catalog integration tests:
       - TAC-013-13, written first and seen red: a commit fails after Inventory applied; the same key with a changed body that removes a variant with 3 reserved → `409 catalog.stock_reserved`, nothing saved; with a changed total on an unreserved variant → `200` and that total is on hand;
       - `Tac_013_1_a_commit_that_fails_after_inventory_applied_is_healed_by_the_retry` still completes the save; its `[key, key]` assertion becomes two distinct change ids (the design changed, TAC-013-1);

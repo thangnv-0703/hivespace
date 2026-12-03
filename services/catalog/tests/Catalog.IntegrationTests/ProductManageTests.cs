@@ -264,8 +264,45 @@ public sealed class ProductManageTests(PostgresFixture postgres) : IClassFixture
 
         Assert.Equal((2, 2), (saved.Version, saved.Variants.Count));
         Assert.Equal(12, saved.Variants[0].Stock!.OnHand);
-        Assert.Equal([key, key], rig.Inventory.Changes.Select(c => c.ChangeId.ToString()));
+        Assert.Equal(2, rig.Inventory.Changes.Select(c => c.ChangeId).Distinct().Count());
         Assert.Equal(events + 2, await rig.EventCountAsync());
+    }
+
+    [Fact]
+    public async Task Tac_013_13_a_changed_retry_after_a_failed_commit_is_checked_by_inventory_again()
+    {
+        await using var rig = await Rig.StartAsync(postgres);
+        var product = await rig.CreateShirtAsync();
+        var (red, blue) = (product.Variants[0], product.Variants[1]);
+        rig.Inventory.Reserve(blue.VariantId, 3);
+        var key = Guid.NewGuid().ToString();
+        var events = await rig.EventCountAsync();
+        await rig.SqlAsync(
+            """
+            CREATE FUNCTION fail_commit() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RAISE EXCEPTION ''commit refused''; END';
+            CREATE CONSTRAINT TRIGGER fail_commit AFTER UPDATE ON products DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fail_commit();
+            """);
+        var first = Edit(1, "Áo thun cotton cổ tròn", ["Đỏ", "Xanh"], Keep(red, 150_000, 12), Keep(blue, 160_000));
+        await Assert.ThrowsAnyAsync<Exception>(() => rig.UpdateAsync(product.ProductId, first, key));
+        await rig.SqlAsync("DROP TRIGGER fail_commit ON products");
+
+        // Same key, now removing "Xanh", which has reserved stock.
+        var removal = await rig.UpdateAsync(
+            product.ProductId, Edit(1, "Áo thun cotton cổ tròn", ["Đỏ"], Keep(red, 150_000, 40)), key);
+
+        Assert.Equal("catalog.stock_reserved", removal.Failure?.Code);
+        var violation = Assert.Single(removal.Failure!.Violations!);
+        Assert.Equal(($"variants[{blue.VariantId}]", "catalog.variant_has_reservations"), (violation.Field, violation.Code));
+        await rig.AssertUnchangedAsync(product, events);
+        Assert.False(rig.Inventory.IsRetired(blue.VariantId));
+
+        // Same key again, with another total for "Đỏ": it is applied, not skipped.
+        var saved = Ok(await rig.UpdateAsync(
+            product.ProductId,
+            Edit(1, "Áo thun cotton cổ tròn", ["Đỏ", "Xanh"], Keep(red, 150_000, 40), Keep(blue, 160_000)),
+            key));
+
+        Assert.Equal((2, 40L), (saved.Version, saved.Variants[0].Stock!.OnHand));
     }
 
     [Fact]
