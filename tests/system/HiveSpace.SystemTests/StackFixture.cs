@@ -1,4 +1,5 @@
 using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 using System.Collections.Concurrent;
 using Aspire.Hosting.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +40,12 @@ public sealed class StackFixture : IAsyncLifetime
         {
             await App.ResourceNotifications.WaitForResourceHealthyAsync(service, cts.Token);
         }
+
+        // Every test shares one catalog database, and the load refuses a tree that would drop a stored category. So the real
+        // tree goes in before any test runs, and no test adds categories of its own. Started here rather than with the stack:
+        // only a healthy catalog has finished its migrations, and the load migrating beside it fails.
+        await App.Services.GetRequiredService<ResourceCommandService>().ExecuteCommandAsync("catalog-load-categories", "resource-start", cts.Token);
+        await App.ResourceNotifications.WaitForResourceAsync("catalog-load-categories", KnownResourceStates.TerminalStates, cts.Token);
     }
 
     public async ValueTask DisposeAsync()
