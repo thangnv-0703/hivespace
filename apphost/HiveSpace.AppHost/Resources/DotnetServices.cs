@@ -66,12 +66,15 @@ internal static class DotnetServicesExtensions
 
         // The operator's category load (FEAT-014, D-3): started by hand from the dashboard, report in its console log.
         // It waits for catalog so migrations ran, takes no messaging reference (the running catalog relays the event)
-        // and stays out of the deployed profile.
-        builder.AddProject<Projects.Catalog_Api>("catalog-load-categories", launchProfileName: null)
+        // and stays out of the deployed profile. CategoryTree:LoadOnStart starts it with the stack (tests/e2e sets it).
+        var categoryLoad = builder.AddProject<Projects.Catalog_Api>("catalog-load-categories", launchProfileName: null)
             .WithArgs("load-categories", "--source", Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", "data", "category-tree")))
             .WithReference(catalogDb)
-            .WaitFor(catalog)
-            .WithExplicitStart();
+            .WaitFor(catalog);
+        if (!string.Equals(builder.Configuration["CategoryTree:LoadOnStart"], "true", StringComparison.OrdinalIgnoreCase))
+        {
+            categoryLoad.WithExplicitStart();
+        }
 
         var identityDb = infra.Postgres.AddDatabase("identitydb");
         var identitySecrets = DevSecrets.LoadIdentitySecrets(builder.AppHostDirectory);
