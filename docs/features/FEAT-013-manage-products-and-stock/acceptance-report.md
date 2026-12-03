@@ -1,5 +1,7 @@
 # Acceptance Report: FEAT-013 — Manage products and stock
 
+> Latest verdict: **Accepted** (2026-12-03, re-verification, at the end of this file). The first verdict below is kept as written.
+
 > Verdict: **Design defect** · Date: 2026-12-03
 > Standard: feature-spec.md (signed off 2026-11-30) and technical-design.md §6 @ `d2d402a` · Sources: srs.md, use-cases.md (UC-006)
 > Repo state audited: `d2d402a` (`origin/main`, FEAT-013 merged as #18)
@@ -117,3 +119,55 @@ Fresh volumes were obtained by temporarily renaming the AppHost's volumes in the
 ## RTM
 
 Not written — verdict Design defect.
+
+---
+
+## Re-verification · 2026-12-03
+
+> Verdict: **Accepted** · Standard: feature-spec.md (signed off 2026-11-30) and technical-design.md §6 as amended 2026-12-03 · Repo state audited: `0f6483f` (branch `chore/013-acceptance`, on `origin/main` `d2d402a`)
+
+**Independence:** the same session wrote DD-1, the design amendment and the fix. A fresh session would be a more independent check.
+
+### DD-1
+
+Resolved. Catalog sends a new `change_id` on every save attempt, so Inventory checks and applies each retry. TAC-013-1 is reworded and TAC-013-13 added.
+
+- **Test diff** (`d2d402a..0f6483f`): code changes are `UpdateMyProduct.cs` and `ProductManageTests.cs`. No skips or configuration changes. One assertion changed (same change id twice → two distinct ids), which follows the amended TAC-013-1.
+- **Corrected test:** TAC-013-13 did not cover a new total below reserved. The case was added (commit `FEAT-013 acceptance: correct test for TAC-013-13`). It passes with the fix and fails with the fix reverted.
+- **Real store** (temporary probe, removed): the same targets and retire under two ids gave one movement for the set total and none for the retired variant; setting stock on a retired variant was refused as a conflict.
+
+| Criterion | Audit | Observed |
+| :-- | :-- | :-- |
+| TAC-013-1 (amended) | faithful | green |
+| TAC-013-13 | faithful after correction | green |
+| AC-013-2.2, 2.6, 2.8, 3.1, 3.3; BR-013-5, 6 | retry path now covered | green |
+
+All other rows of the first audit table are unchanged and ran green again.
+
+### Findings
+
+- **Design defect:** none. **Rework:** none.
+- **Minor, M-1 to M-6** stand. M-3 recurred: `skeleton.spec.ts` category test failed on an empty database and passed once the tree was loaded.
+- **M-7 (accepted trade-off, design D-3 / §8):** if a failed attempt retired a variant and the seller's retry keeps it, that variant stays sold out and its stock cannot be set (`catalog.product_changed`) until the seller removes and re-adds it. AC-013-3.1 cannot be met for that variant in that state. It needs a failed commit followed by a changed retry, and cannot oversell.
+- **M-8 (environment):** `tests/e2e` run on a database already used by `tests/system` cannot load the category tree (1 root of 25). Run it on an empty database.
+
+### Independent execution
+
+| Run | Observed |
+| :-- | :-- |
+| `dotnet build`, `dotnet test --solution HiveSpace.slnx` (empty volumes) | build clean; 863 of 863 |
+| Go, without `-short` (Ryuk disabled, M-6) | all packages green |
+| `pnpm turbo run lint typecheck test build --force` | 13 of 13 tasks |
+| `tests/contract` | 253 of 253 |
+| `tests/e2e` (empty volumes) | 25 passed, 2 failed (M-3), 1 skipped; `skeleton.spec.ts` re-run: 9 passed, 1 skipped |
+| Python (notification, search-ai) | 98 and 3 tests; mypy and import-linter green |
+| Spectral, `buf lint`, `buf breaking`, vi/en parity | green (Spectral: 0 errors, 18 warnings) |
+
+**Not run here:** `go test -race`, `golangci-lint`, gitleaks, stub freshness (no proto change). The commits after `d2d402a` are not pushed, so CI has not run on them.
+
+**Screens:** not re-checked by hand; web code is unchanged since the first audit.
+
+### RTM
+
+Test ref appended for FR-CAT-006, 007, 010 and FR-INV-010; marked `(partial)` for FR-CAT-008, 009 and FR-INV-011 (M-1).
+
