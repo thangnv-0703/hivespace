@@ -296,6 +296,17 @@ public sealed class ProductManageTests(PostgresFixture postgres) : IClassFixture
         await rig.AssertUnchangedAsync(product, events);
         Assert.False(rig.Inventory.IsRetired(blue.VariantId));
 
+        // Same key, now setting "Xanh" below its reserved quantity.
+        var below = await rig.UpdateAsync(
+            product.ProductId,
+            Edit(1, "Áo thun cotton cổ tròn", ["Đỏ", "Xanh"], Keep(red, 150_000, 40), Keep(blue, 160_000, 2)),
+            key);
+
+        Assert.Equal("catalog.stock_reserved", below.Failure?.Code);
+        var refused = Assert.Single(below.Failure!.Violations!);
+        Assert.Equal(("variants[1].stock", "catalog.stock_below_reserved"), (refused.Field, refused.Code));
+        await rig.AssertUnchangedAsync(product, events);
+
         // Same key again, with another total for "Đỏ": it is applied, not skipped.
         var saved = Ok(await rig.UpdateAsync(
             product.ProductId,
