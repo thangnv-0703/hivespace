@@ -250,30 +250,19 @@ public sealed class ProductCreationFlowTests(StackFixture stack)
         Assert.Equal(expected, found);
     }
 
-    /// <summary>A leaf of the loaded tree with its required attributes filled, or a seeded test leaf when no tree is loaded.</summary>
+    /// <summary>A leaf of the loaded tree (<see cref="StackFixture"/>) with its required attributes filled.</summary>
     private async Task<(int CategoryId, object[] Attributes)> LeafAsync(Browser browser)
     {
         await using var connection = new NpgsqlConnection(await stack.App.GetConnectionStringAsync("catalogdb", Ct));
         await connection.OpenAsync(Ct);
-        await using (var find = new NpgsqlCommand("""SELECT "Id" FROM categories WHERE "IsLeaf" ORDER BY "Id" LIMIT 1""", connection))
-        {
-            if (await find.ExecuteScalarAsync(Ct) is int leaf)
-            {
-                using var detail = await browser.SendAsync(StorefrontHost, HttpMethod.Get, $"/v1/categories/{leaf}");
-                var json = System.Text.Json.JsonDocument.Parse(await detail.Content.ReadAsStringAsync(Ct)).RootElement;
-                var required = json.GetProperty("attributes").EnumerateArray().Where(a => a.GetProperty("required").GetBoolean());
-                return (leaf, [.. required.Select(a => a.GetProperty("kind").GetString() == "text"
-                    ? (object)new { attributeId = a.GetProperty("id").GetInt32(), valueIds = Array.Empty<int>(), texts = new[] { "Kiểm thử" } }
-                    : new { attributeId = a.GetProperty("id").GetInt32(), valueIds = new[] { a.GetProperty("values")[0].GetProperty("id").GetInt32() }, texts = Array.Empty<string>() })]);
-            }
-        }
-
-        // No tree loaded in this database: one root leaf, named so it is easy to find and remove.
-        await using var seed = new NpgsqlCommand(
-            """INSERT INTO categories ("Id","ParentId","Position","IsLeaf","NameVi","NameEn") VALUES (999000001, NULL, 999, true, 'Kiểm thử hệ thống', 'System test') ON CONFLICT DO NOTHING""",
-            connection);
-        await seed.ExecuteNonQueryAsync(Ct);
-        return (999000001, []);
+        await using var find = new NpgsqlCommand("""SELECT "Id" FROM categories WHERE "IsLeaf" ORDER BY "Id" LIMIT 1""", connection);
+        var leaf = Assert.IsType<int>(await find.ExecuteScalarAsync(Ct));
+        using var detail = await browser.SendAsync(StorefrontHost, HttpMethod.Get, $"/v1/categories/{leaf}");
+        var json = System.Text.Json.JsonDocument.Parse(await detail.Content.ReadAsStringAsync(Ct)).RootElement;
+        var required = json.GetProperty("attributes").EnumerateArray().Where(a => a.GetProperty("required").GetBoolean());
+        return (leaf, [.. required.Select(a => a.GetProperty("kind").GetString() == "text"
+            ? (object)new { attributeId = a.GetProperty("id").GetInt32(), valueIds = Array.Empty<int>(), texts = new[] { "Kiểm thử" } }
+            : new { attributeId = a.GetProperty("id").GetInt32(), valueIds = new[] { a.GetProperty("values")[0].GetProperty("id").GetInt32() }, texts = Array.Empty<string>() })]);
     }
 
     private async Task<List<Guid>> VariantIdsAsync(Guid productId)

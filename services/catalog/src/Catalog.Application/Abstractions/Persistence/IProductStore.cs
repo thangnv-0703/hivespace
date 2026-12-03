@@ -26,5 +26,11 @@ public interface IProductStore
     /// </summary>
     Task<Product?> FindForUpdateAsync(Guid shopId, Guid productId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// The idempotency keys of every product the shop holds, for the catalog seed to recognise what it already created
+    /// (FEAT-039 D-3). Read-only; never tracked.
+    /// </summary>
+    Task<IReadOnlySet<Guid>> FindIdempotencyKeysAsync(Guid shopId, CancellationToken cancellationToken);
+
     void Add(Product product);
 }

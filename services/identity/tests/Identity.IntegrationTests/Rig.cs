@@ -159,6 +159,8 @@ public sealed class Rig : IAsyncDisposable
 /// <summary>Delegates to the real store but reports every name as free, so the unique index is what rejects a duplicate.</summary>
 internal sealed class NameCheckBlindStore(Identity.Application.Abstractions.IShopStore inner) : Identity.Application.Abstractions.IShopStore
 {
+    public Task<Identity.Domain.Shop?> FindByIdAsync(Guid shopId, CancellationToken cancellationToken) => inner.FindByIdAsync(shopId, cancellationToken);
+
     public Task<Identity.Domain.Shop?> FindByOwnerAsync(Guid ownerUserId, CancellationToken cancellationToken) => inner.FindByOwnerAsync(ownerUserId, cancellationToken);
 
     public Task<bool> NameExistsAsync(string normalizedName, CancellationToken cancellationToken) => Task.FromResult(false);

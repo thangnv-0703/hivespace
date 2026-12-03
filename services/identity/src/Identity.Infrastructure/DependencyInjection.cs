@@ -6,7 +6,9 @@ using Identity.Application.Features.Lockout;
 using Identity.Application.Features.Password;
 using Identity.Application.Features.Profile;
 using Identity.Application.Features.Registration;
+using Identity.Application.Features.Seed;
 using Identity.Application.Features.Shops;
+using Identity.Infrastructure.SeedSource;
 using Identity.Infrastructure.Persistence;
 using Identity.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
@@ -67,6 +69,9 @@ public static class DependencyInjection
         services.AddScoped<UpdateShopProfileHandler>();
         services.AddScoped<SetPickupAddressHandler>();
         services.AddScoped<SetPayoutHandler>();
+        services.AddSingleton<ISeedShopReader, JsonSeedShopReader>();
+        services.AddScoped<CheckSeedShopsHandler>();
+        services.AddScoped<SeedShopsHandler>();
         return builder;
     }
 

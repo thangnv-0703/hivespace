@@ -1,4 +1,5 @@
 using HiveSpace.BuildingBlocks.Errors;
+using Identity.Api;
 using Identity.Api.Endpoints;
 using Identity.Api.External;
 using Identity.Api.Oidc;
@@ -6,6 +7,11 @@ using OpenIddict.Validation.AspNetCore;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+
+if (args.Length > 0 && args[0] == SeedShopsCommand.Name)
+{
+    return await SeedShopsCommand.RunAsync(args);
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -63,6 +69,7 @@ app.MapConnectEndpoints();
 app.MapExternalLoginEndpoints();
 
 await app.RunAsync();
+return 0;
 
 /// <summary>Entry point marker for WebApplicationFactory in tests.</summary>
 public partial class Program;
