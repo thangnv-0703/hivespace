@@ -390,7 +390,7 @@
    "s": "emphasis",
    "label": "stock change",
    "data": {
-    "p": "StockChange {changeId = Idempotency-Key, targets, retire, reference product:<id>}",
+    "p": "StockChange {changeId = new per attempt, targets, retire, reference product:<id>}",
     "f": "in-process port IInventoryClient",
     "c": "internal",
     "s": "Only when the edit removes variants or sets stock"
@@ -821,7 +821,7 @@
    "on": "handlers",
    "st": "decision",
    "t": "Validate, Inventory, then commit",
-   "b": "Nothing is saved on any refusal. If Catalog's commit fails after Inventory applied the change, the seller's retry with the same key heals it (change_id dedupe).",
+   "b": "Nothing is saved on any refusal. If Catalog's commit fails after Inventory applied the change, the seller's retry heals it; each attempt has a new change_id, so Inventory checks it in full (DD-1).",
    "r": "D-3, D-6"
   },
   {

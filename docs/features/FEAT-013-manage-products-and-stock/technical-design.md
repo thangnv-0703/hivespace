@@ -5,6 +5,7 @@
 > Implements: FR-CAT-006, FR-CAT-007, FR-CAT-008, FR-CAT-009, FR-CAT-010, FR-INV-010, FR-INV-011 · Uses: FR-CAT-002..005, FR-CAT-020, FR-CAT-022, FR-CAT-023, FR-SHOP-011, FR-ROLE-003, FR-ROLE-004, FR-INV-001, FR-INV-004, FR-CUR-002, FR-CUR-003, FR-LOC-004 · Realizes: UC-006 (main 1–3; alt 2a, 2b; exc 1a, 3a, 3b, 3c) · Screens: SCR-SEL-003, SCR-SEL-004 edit mode (designed by ui-design)
 > Status: Verified · Date: 2026-11-30
 > Diagram: [design-flow.html](design-flow.html) (interactive flow diagram, html-flow-diagram)
+> Amended: 2026-12-03, acceptance finding DD-1 (D-3, §3.3 step 8, TAC-013-1, TAC-013-13)
 
 ## 1. Intent
 Five seller-only Catalog endpoints, beside FEAT-012's create: a paged product list, a product read, a full product update (`PUT`), and two sub-resource updates for stock and status. Catalog still owns products and variants, and Inventory still owns stock (architecture §5.2). Every seller stock change goes through Catalog, which calls Inventory synchronously so a change below the reserved quantity is refused at once (architecture §5.2, §5.3). The call is one new atomic Inventory RPC, `ApplyStockChanges`. It sets on-hand totals and retires removed variants all-or-nothing under row locks, and it records a stock movement for each change (FR-INV-010, FR-INV-011). A product edit validates under a row lock and a version check, calls Inventory only when the edit touches stock or removes variants, and then commits with `ProductChanged` (the next version) and one `VariantCreated` per added variant in the outbox.
@@ -19,7 +20,7 @@ Answers to feature-spec §7 "For detailed design":
 - **A stock change racing a buyer's reservation.** The check and the write are one transaction in Inventory. It locks the variants' `stock` rows (`SELECT … FOR UPDATE`, in id order), checks `target ≥ reserved` and that no retired variant has a target, and only then updates. FEAT-017's reservation is a conditional update on the same row, so the two serialize. `CHECK (reserved <= on_hand)` backs this up at the database (FR-INV-004, TAC-013-2).
 - **What "removed" means for a variant.** In Catalog the row stays and gets `RemovedAt`, so orders and history can still read it with the price it had. It drops out of the product, `ProductChanged`, the list and the editor. In Inventory its stock row gets `retired_at`: it is never reservable or settable again, and it reports available 0 (D-2). A removed value added back later becomes a new variant with a new id (BR-013-5).
 - **How title search matches Vietnamese.** It ignores case and accents: `unaccent(lower(Title)) LIKE '%' || unaccent(lower(q)) || '%'`, with `%`, `_` and `\` escaped. "ao thun" and "áo thun" both find "Áo thun cotton". `unaccent` folds `đ` to `d` (D-8).
-- **Protection against a double submit or retry.** `PUT /products/{id}` requires an `Idempotency-Key`. The product stores the key of its last applied edit; a repeat with that key returns `200` with the current product and changes nothing. The key is also the Inventory `change_id`, so a retry after a failure in the middle of a save never applies stock twice (D-3, D-6). The stock and status sub-resources set absolute values, so they are naturally idempotent (dev-standards §5).
+- **Protection against a double submit or retry.** `PUT /products/{id}` requires an `Idempotency-Key`. The product stores the key of its last applied edit; a repeat with that key returns `200` with the current product and changes nothing. Each attempt that reaches Inventory sends a new `change_id`, so a retry after a failure in the middle of a save is checked in full; stock totals and retirement are absolute, so applying them again adds nothing (D-3, D-6). The stock and status sub-resources set absolute values, so they are naturally idempotent (dev-standards §5).
 
 ## 2. Codebase context
 Surveyed on 2026-11-30 on `feat/013-manage-products-and-stock` at `0632b57` (FEAT-001..006, 009, 010, 012 and 014 merged).
@@ -139,7 +140,7 @@ Each stop saves nothing; "→" ends the request.
 5. Body shape (unknown key, wrong type), and `version` missing → detail `{field: "version", code: "catalog.version_required"}` → `400`.
 6. Open the transaction. Take the shared category-tree lock (FEAT-014 D-7), then `SELECT … FROM products WHERE "Id" = @id FOR UPDATE`. `Version ≠ request.version` → `409 catalog.product_changed` (AC-013-2.12, UC-006 exc 3c).
 7. Run `ProductValidator` (every FEAT-012 rule, BR-013-2) plus the edit rules of §3.4, collecting **all** failures → `400 common.validation_failed`.
-8. Build the edit plan (`ProductEdit`): removed variant ids, stock targets for kept variants that carry `stock`, and initial stock for new variants (their new ids). If the plan has removals or targets, call `ApplyStockChanges(change_id = key, targets = kept targets + new variants, retire = removed, reference = "product:{id}")` with a 2 s deadline, forwarding the seller's bearer token:
+8. Build the edit plan (`ProductEdit`): removed variant ids, stock targets for kept variants that carry `stock`, and initial stock for new variants (their new ids). If the plan has removals or targets, call `ApplyStockChanges(change_id = new UUID v7, targets = kept targets + new variants, retire = removed, reference = "product:{id}")` with a 2 s deadline, forwarding the seller's bearer token:
    - `FAILED_PRECONDITION` → roll back → `409 catalog.stock_reserved` with one detail per conflict (§3.5) (AC-013-2.6, 2.8, 3.3; UC-006 exc 3a, 3b).
    - `UNAVAILABLE`, `DEADLINE_EXCEEDED` or any other failure → roll back → `503 common.dependency_unavailable`.
 9. Apply the plan to the aggregate:
@@ -277,7 +278,7 @@ sequenceDiagram
     CAT->>DB: "product in caller's shop; LastEditKey replay check"
     CAT->>DB: "BEGIN; tree lock shared; SELECT product FOR UPDATE; version check"
     CAT->>CAT: "ProductValidator + edit rules; build ProductEdit plan"
-    CAT->>INV: "ApplyStockChanges(change_id=key, targets, retire) + bearer, 2 s deadline"
+    CAT->>INV: "ApplyStockChanges(change_id=new per attempt, targets, retire) + bearer, 2 s deadline"
     INV->>IDB: "BEGIN; stock_changes; lock rows; check reserved; update; movements; COMMIT"
     INV-->>CAT: "items, or FAILED_PRECONDITION with conflicts"
     CAT->>DB: "apply plan, version+1, outbox ProductChanged + VariantCreated; COMMIT"
@@ -444,7 +445,7 @@ Technical criteria:
 
 | ID | Criterion | Source |
 | :-- | :-- | :-- |
-| TAC-013-1 | Given an applied `PUT` with key K, when it is repeated with K (even with another body), then the response is `200` with the current product, `version` is bumped once, one `ProductChanged` exists, and Inventory receives the change once (`change_id` K). Given Catalog's commit failed after Inventory applied K, when the seller retries with K, then the save completes and the stock is not applied twice. | dev-standards §5 Idempotency, D-3, D-6 |
+| TAC-013-1 | Given an applied `PUT` with key K, when it is repeated with K (even with another body), then the response is `200` with the current product, `version` is bumped once, one `ProductChanged` exists, and Inventory is not called again. Given Catalog's commit failed after Inventory applied a save, when the seller retries the same body with K, then the save completes, the call carries a new `change_id`, and no movement is added for a total that is already set. | dev-standards §5 Idempotency, D-3, D-6 |
 | TAC-013-2 | Given a variant with on_hand 10, when `ApplyStockChanges` to 5 and a concurrent conditional reservation of 6 race (Go test, 200 iterations, `-race`), then `reserved <= on_hand` always holds and exactly one of them wins whenever both cannot fit. | FR-INV-004, FR-INV-010 |
 | TAC-013-3 | Given two concurrent `PUT`s with the same `version`, then one returns `200` and the other `409 catalog.product_changed`. | BR-013-11, D-4 |
 | TAC-013-4 | Given a successful edit, then its transaction holds exactly one `ProductChanged/v1` (the new version, live variants only, valid against the schema) and one `VariantCreated/v1` per added variant. Given a refused edit, or a status PUT with no change, then no outbox row is written. | ADR-0002, dev-standards §7 |
@@ -456,6 +457,7 @@ Technical criteria:
 | TAC-013-10 | Given `VariantCreated` with onHand 25, then Inventory records one `adjust` movement +25; a duplicate delivery adds none (FEAT-012 TAC-012-4 still passes). | FR-INV-011, NFR-REL-005 |
 | TAC-013-11 | `priceRange.min`, `priceRange.max` and variant prices are `Money` by `$ref`; Spectral reports 0 errors; `buf lint` and `buf breaking` pass. | FR-CUR-003, ADR-0010, dev-standards §6.1 |
 | TAC-013-12 | FEAT-012 regression: `create-product.feature` and the Catalog tests pass unchanged; `variantId` and `version` stay unknown keys for `createProduct`. | FEAT-012 §3 |
+| TAC-013-13 | Given Catalog's commit failed after Inventory applied a save, when the seller retries with the same key and a **changed** body, then Inventory checks and applies the new body: removing a variant with reserved stock, or a total below reserved, → `409 catalog.stock_reserved` with nothing saved in Catalog; a new total on an unreserved variant is the stored on-hand after `200`. | AC-013-2.6, 2.8, 3.3; BR-013-5, BR-013-6; FR-INV-010 |
 
 Business rules, where each is enforced:
 
@@ -494,14 +496,17 @@ Business rules, where each is enforced:
   - `variants.RemovedAt`, `stock.retired_at`.
   - FEAT-017's reservation must refuse retired rows (§8).
 
-**D-3 Save order: validate under the product lock, then Inventory, then commit; a retry with the same key heals a failure in between.**
+**D-3 Save order: validate under the product lock, then Inventory, then commit; a retry heals a failure in between and is checked like a first save.**
 - Driver: "nothing is saved" on every refusal (AC-013-2.3, 2.6, 2.8, 3.3). Inventory is the gate and must answer before Catalog commits.
 - Rejected:
   - Committing in Catalog first. A refusal by Inventory would then need an undo of a committed product.
   - A compensating "revert" RPC, which is more code for a failure that needs a Catalog database error right after a successful Inventory call.
 - Consequence:
   - If Catalog's commit fails after Inventory applied the change, the stock targets stay applied and the removed variants stay retired, so they show as sold out (the safe side: no oversell).
-  - The SPA keeps the same `Idempotency-Key`, so the seller's retry re-runs the save. Inventory treats that `change_id` as already applied, and Catalog commits.
+  - The seller's retry re-runs the whole save. Catalog sends a new `change_id`, so Inventory checks the reservations again and applies what this attempt asks for; the body may differ from the failed one. A total already set records no movement (D-11) and a retired variant stays retired.
+  - **Amended 2026-12-03 (acceptance finding DD-1).** `change_id` was the `Idempotency-Key`. Inventory skips a repeated `change_id` without comparing content, so a changed retry saved in Catalog with no check: a reserved variant could be removed and a new total was dropped.
+  - Rejected for DD-1: refusing a reused `change_id` with different content (a stored hash, a new error and a new client key, for a case a fresh id handles); deriving `change_id` from key and content (a body changed and then changed back would be skipped again).
+  - Accepted cost: a retry sets the seller's total again, even if stock moved since the failed attempt, as saving through `/stock` again would. It is never set below reserved.
   - A seller who abandons the save leaves retired-but-listed variants, recorded in §8.
   - Holding the product row lock across one call with a 2 s deadline blocks only other saves of the same product.
 
@@ -570,7 +575,7 @@ Business rules, where each is enforced:
 
 **D-15 Variants added by an edit get their stock row synchronously, and `VariantCreated` stays as the backstop.**
 - Driver: the editor must show the new variant's stock right after the save; the architecture's `VariantCreated` per variant (§5.4).
-- Consequence: Inventory's `ON CONFLICT DO NOTHING` makes the event a no-op. If a retry generated new ids (D-3), the event creates their rows. An abandoned attempt leaves unreferenced rows, which are harmless.
+- Consequence: Inventory's `ON CONFLICT DO NOTHING` makes the event a no-op. A retry generates new ids for the added variants (D-3), and its own call creates their rows. An abandoned attempt leaves unreferenced rows, which are harmless.
 
 **D-16 `ProductChanged` lists live variants only and carries the status.**
 - Driver: AC-013-2.5 and 4.2 ("no longer offered", "no longer found"); architecture §5.4 (full snapshot).
@@ -590,7 +595,7 @@ Business rules, where each is enforced:
   - **FEAT-018:** index on `ProductChanged`. `status: inactive` removes the product; the variants list replaces the stored one; the newest `version` wins.
   - **FEAT-021:** Cart → Catalog refuses an Inactive product or a removed variant (FR-CART-003).
   - **FEAT-022/024/025/027:** orders keep their own line snapshot (variant id, option values, price) and never depend on the variant being live (AC-013-2.9, 4.3).
-- **Residual of D-3:** a Catalog commit failure after Inventory applied an edit, followed by the seller abandoning the retry, leaves removed variants retired but still listed (shown as sold out) and the requested stock applied. This is safe (no oversell) and logged as a warning with the product id. If acceptance sees it, add a compensating RPC.
+- **Residual of D-3:** a Catalog commit failure after Inventory applied an edit, followed by the seller abandoning the retry, leaves removed variants retired but still listed (shown as sold out) and the requested stock applied. This is safe (no oversell) and logged as a warning with the product id. The same holds for a variant the failed attempt retired when the seller's retry **keeps** it: with a `stock` value the save is refused as `catalog.product_changed`; without one it saves, and the variant stays sold out until it is removed and added again. DD-1 did not need a compensating RPC; add one if this is seen.
 - **Out of stock filter scale (D-7):** it costs one `GetStock` per 1000 live variants of the shop. If a shop grows past about 20,000 variants, move the filter to an Inventory-side aggregate or a stock projection (an architecture amendment then).
 - **"Most recently updated" (D-12):** restocking does not reorder the list. If the owner expects it to, Catalog can touch `UpdatedAt` after a successful `/stock` call, with no contract change. That is the owner's call through `/clarify-feature` if it matters.
 - **Plan:** the FEAT-013 row's touchpoint `SetOnHand` becomes `GetStock` and `ApplyStockChanges` (D-17); FR-INV-004 is used (implementation-planning).
