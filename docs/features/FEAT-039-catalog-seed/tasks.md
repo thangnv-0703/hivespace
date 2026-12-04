@@ -101,6 +101,10 @@
 
       Record the step times, the time until the last stock row, and the `catalogdb`/`inventorydb` sizes in this feature's folder (`full-size-run.md`), for the hosting ADR (§8).
 
+      > **Skipped at the owner's request (2026-12-02), not done.** The run was started and stopped before it produced a result; the owner asked to test with a small sample instead. `CatalogSeedFlowTests` (generated data) passed 1/1 that day; it does not cover this task.
+      > Unverified: AC-039-1.2 at full size, TAC-039-1, TAC-039-3, and the arrival of all stock rows. No `full-size-run.md`, so the hosting ADR (§8) has no measured sizes.
+      > To run it later: `tests/system/HiveSpace.SystemTests/CatalogSeedFullSizeTests.cs`, on empty databases.
+
 - [ ] T11 — Verify (design §6 all rows, TAC-039-1..6)
       Done when all of these pass:
       - every AC and TAC check;
