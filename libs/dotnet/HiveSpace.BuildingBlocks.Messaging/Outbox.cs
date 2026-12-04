@@ -45,6 +45,15 @@ public sealed class InboxMessage
 public interface IEventBus
 {
     Task PublishAsync(EventEnvelope envelope, CancellationToken cancellationToken);
+
+    /// <summary>Publishes several envelopes in order. A bus that can send them together overrides this; the default sends them one by one.</summary>
+    async Task PublishBatchAsync(IReadOnlyList<EventEnvelope> envelopes, CancellationToken cancellationToken)
+    {
+        foreach (var envelope in envelopes)
+        {
+            await PublishAsync(envelope, cancellationToken).ConfigureAwait(false);
+        }
+    }
 }
 
 /// <summary>Azure Service Bus implementation: one topic, event type and trace context as application properties.</summary>
@@ -52,7 +61,54 @@ public sealed class ServiceBusEventBus(ServiceBusClient client, MessagingOptions
 {
     private readonly ServiceBusSender _sender = client.CreateSender(options.Topic);
 
-    public async Task PublishAsync(EventEnvelope envelope, CancellationToken cancellationToken)
+    public Task PublishAsync(EventEnvelope envelope, CancellationToken cancellationToken) =>
+        _sender.SendMessageAsync(ToMessage(envelope), cancellationToken);
+
+    /// <summary>
+    /// Sends the envelopes in as few broker calls as the batch size limit allows, in order. A call that sends one message at a time caps a
+    /// service at a few dozen events per second, which a bulk load such as the catalog seed (about 100,000 events) cannot live with.
+    /// </summary>
+    public async Task PublishBatchAsync(IReadOnlyList<EventEnvelope> envelopes, CancellationToken cancellationToken)
+    {
+        var batch = await _sender.CreateMessageBatchAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            foreach (var envelope in envelopes)
+            {
+                var message = ToMessage(envelope);
+                if (batch.TryAddMessage(message))
+                {
+                    continue;
+                }
+
+                if (batch.Count == 0)
+                {
+                    // Larger than a whole batch: send it alone.
+                    await _sender.SendMessageAsync(message, cancellationToken).ConfigureAwait(false);
+                    continue;
+                }
+
+                await _sender.SendMessagesAsync(batch, cancellationToken).ConfigureAwait(false);
+                batch.Dispose();
+                batch = await _sender.CreateMessageBatchAsync(cancellationToken).ConfigureAwait(false);
+                if (!batch.TryAddMessage(message))
+                {
+                    await _sender.SendMessageAsync(message, cancellationToken).ConfigureAwait(false);
+                }
+            }
+
+            if (batch.Count > 0)
+            {
+                await _sender.SendMessagesAsync(batch, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            batch.Dispose();
+        }
+    }
+
+    private static ServiceBusMessage ToMessage(EventEnvelope envelope)
     {
         var message = new ServiceBusMessage(envelope.ToJson())
         {
@@ -67,7 +123,7 @@ public sealed class ServiceBusEventBus(ServiceBusClient client, MessagingOptions
             message.ApplicationProperties["traceparent"] = envelope.Traceparent;
         }
 
-        await _sender.SendMessageAsync(message, cancellationToken).ConfigureAwait(false);
+        return message;
     }
 
     public ValueTask DisposeAsync() => _sender.DisposeAsync();
@@ -82,6 +138,9 @@ public sealed partial class OutboxRelay<TContext>(
     ILogger<OutboxRelay<TContext>> logger) : BackgroundService
     where TContext : DbContext
 {
+    /// <summary>Rows sent per broker round and per save. A pass that comes back full is followed at once by the next.</summary>
+    public const int BatchSize = 500;
+
     private static readonly ActivitySource Source = new("HiveSpace.Outbox");
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -91,13 +150,28 @@ public sealed partial class OutboxRelay<TContext>(
         {
             try
             {
-                await PublishPendingAsync(stoppingToken).ConfigureAwait(false);
+                await DrainAsync(stoppingToken).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 LogRelayFailed(logger, ex);
             }
         }
+    }
+
+    /// <summary>Publishes passes until one comes back short, so a backlog drains without waiting a tick between passes.</summary>
+    public async Task<int> DrainAsync(CancellationToken cancellationToken)
+    {
+        var total = 0;
+        int sent;
+        do
+        {
+            sent = await PublishPendingAsync(cancellationToken).ConfigureAwait(false);
+            total += sent;
+        }
+        while (sent == BatchSize);
+
+        return total;
     }
 
     public async Task<int> PublishPendingAsync(CancellationToken cancellationToken)
@@ -107,19 +181,34 @@ public sealed partial class OutboxRelay<TContext>(
         var pending = await db.Set<OutboxMessage>()
             .Where(m => m.SentAt == null)
             .OrderBy(m => m.OccurredAt)
-            .Take(50)
+            .Take(BatchSize)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+        if (pending.Count == 0)
+        {
+            return 0;
+        }
 
+        var envelopes = pending.Select(m => EventEnvelope.FromJson(m.Envelope)).ToList();
+        var activities = envelopes
+            .Select(e => Source.StartActivity($"publish {e.EventType}", ActivityKind.Producer, e.Traceparent))
+            .ToList();
+        try
+        {
+            await bus.PublishBatchAsync(envelopes, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            foreach (var activity in activities)
+            {
+                activity?.Dispose();
+            }
+        }
+
+        var sentAt = DateTimeOffset.UtcNow;
         foreach (var message in pending)
         {
-            var envelope = EventEnvelope.FromJson(message.Envelope);
-            using var activity = Source.StartActivity(
-                $"publish {envelope.EventType}",
-                ActivityKind.Producer,
-                envelope.Traceparent);
-            await bus.PublishAsync(envelope, cancellationToken).ConfigureAwait(false);
-            message.SentAt = DateTimeOffset.UtcNow;
+            message.SentAt = sentAt;
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

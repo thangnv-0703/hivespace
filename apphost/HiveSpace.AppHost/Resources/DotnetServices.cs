@@ -61,11 +61,13 @@ internal static class DotnetServicesExtensions
             .WithReference(catalogDb)
             .WithReference(infra.Messaging)
             .WithReference(go.Inventory.GetEndpoint("grpc"))
+            // Healthy only once it listens, which is after its start-up migration: whatever waits for catalog never migrates beside it.
+            .WithHttpHealthCheck("/health")
             .WaitFor(catalogDb)
             .WaitFor(infra.Messaging);
 
         // The operator's category load (FEAT-014, D-3): started by hand from the dashboard, report in its console log.
-        // It waits for catalog so migrations ran, takes no messaging reference (the running catalog relays the event)
+        // It waits for a healthy catalog so migrations ran, takes no messaging reference (the running catalog relays the event)
         // and stays out of the deployed profile. CategoryTree:LoadOnStart starts it with the stack (tests/e2e sets it).
         var categoryLoad = builder.AddProject<Projects.Catalog_Api>("catalog-load-categories", launchProfileName: null)
             .WithArgs("load-categories", "--source", Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", "data", "category-tree")))
