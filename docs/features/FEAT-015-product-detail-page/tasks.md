@@ -5,7 +5,7 @@
 
 - [x] T1 — Contracts: add `getProduct` and `getProductAvailability` to `catalog.yaml`, remove `availabilityProbe`, update `GetAvailability` comments and deprecate `probe`; regenerate stubs and the API client (design §3.1–§3.4).
       Done when: spectral and `buf lint`/`buf breaking` pass and generated code is up to date.
-- [ ] T2 — Inventory: real `GetAvailability`, remove `SkeletonProbe` (design §3.4, §5.1; BR-015-4).
+- [x] T2 — Inventory: real `GetAvailability`, remove `SkeletonProbe` (design §3.4, §5.1; BR-015-4).
       Done when: Go tests cover reserved-out = 0, retired = 0, missing omitted, 0 or 1001 ids and bad ids rejected.
 - [ ] T3 — Catalog schema: `SellerType` on the shop snapshot, migration `ShopSellerType`, event handler (design §4, §5.2).
       Done when: migration applies up and down on an empty database; projection tests prove TAC-015-2 and both event types set seller type.

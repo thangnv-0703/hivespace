@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -161,9 +162,37 @@ func TestVariantCreatedWithInvalidPayloadFails(t *testing.T) {
 	}
 }
 
-func TestGetAvailabilityReturnsProbe(t *testing.T) {
-	items, probe := New(newMemStore()).GetAvailability(context.Background(), []string{"v1"})
-	if probe == "" || len(items) != 1 {
-		t.Fatalf("unexpected result: %v %q", items, probe)
+func TestGetAvailability(t *testing.T) {
+	const (
+		free    = "01930000-0000-7000-8000-000000000001"
+		held    = "01930000-0000-7000-8000-000000000002"
+		retired = "01930000-0000-7000-8000-000000000003"
+		missing = "01930000-0000-7000-8000-000000000004"
+	)
+	store := newMemStore()
+	store.stock[free] = domain.Stock{VariantID: free, OnHand: 12, Reserved: 1}
+	store.stock[held] = domain.Stock{VariantID: held, OnHand: 5, Reserved: 5}
+	store.stock[retired] = domain.Stock{VariantID: retired, OnHand: 9, Retired: true}
+	svc := New(store)
+
+	items, err := svc.GetAvailability(context.Background(), []string{free, held, retired, missing})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []domain.VariantAvailability{{VariantID: free, Available: 11}, {VariantID: held}, {VariantID: retired}}
+	if !slices.Equal(items, want) {
+		t.Fatalf("got %+v, want %+v (the missing variant omitted)", items, want)
+	}
+
+	tooMany := make([]string, MaxVariantsPerCall+1)
+	for i := range tooMany {
+		tooMany[i] = free
+	}
+	for name, ids := range map[string][]string{"no ids": nil, "too many ids": tooMany, "a bad id": {"v"}} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := svc.GetAvailability(context.Background(), ids); !errors.Is(err, ErrInvalidArgument) {
+				t.Fatalf("got %v, want ErrInvalidArgument", err)
+			}
+		})
 	}
 }
