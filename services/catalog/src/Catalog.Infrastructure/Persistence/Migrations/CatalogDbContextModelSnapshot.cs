@@ -350,6 +350,11 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.Property<bool>("PickupAddressSet")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("SellerType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -361,7 +366,10 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.HasIndex("OwnerUserId")
                         .IsUnique();
 
-                    b.ToTable("shop_snapshots", (string)null);
+                    b.ToTable("shop_snapshots", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_shop_snapshots_SellerType", "\"SellerType\" IN ('individual', 'business')");
+                        });
                 });
 
             modelBuilder.Entity("HiveSpace.BuildingBlocks.Messaging.InboxMessage", b =>

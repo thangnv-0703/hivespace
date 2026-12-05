@@ -4,10 +4,10 @@ using Catalog.Domain.Shops;
 namespace Catalog.Application.Features.Shops;
 
 /// <summary>The fields of <c>ShopRegistered/v1</c> the snapshot keeps.</summary>
-public sealed record ShopRegisteredFacts(Guid ShopId, Guid OwnerUserId, string Name);
+public sealed record ShopRegisteredFacts(Guid ShopId, Guid OwnerUserId, string Name, string SellerType);
 
 /// <summary>The fields of <c>ShopChanged/v1</c> the snapshot keeps (FEAT-012 §3.5).</summary>
-public sealed record ShopChangedFacts(Guid ShopId, Guid OwnerUserId, string Name, bool PickupAddressSet, bool PayoutSet, int Version);
+public sealed record ShopChangedFacts(Guid ShopId, Guid OwnerUserId, string Name, string SellerType, bool PickupAddressSet, bool PayoutSet, int Version);
 
 /// <summary>
 /// Projects Identity's shop events into the snapshot (FEAT-012 §5.3, D-2). Runs inside the inbox transaction; it does not save.
@@ -21,7 +21,7 @@ public sealed class ApplyShopEventHandler(IShopSnapshotStore snapshots, TimeProv
         ArgumentNullException.ThrowIfNull(registered);
         if (await snapshots.FindAsync(registered.ShopId, cancellationToken).ConfigureAwait(false) is null)
         {
-            snapshots.Add(ShopSnapshot.Registered(registered.ShopId, registered.OwnerUserId, registered.Name, clock.GetUtcNow()));
+            snapshots.Add(ShopSnapshot.Registered(registered.ShopId, registered.OwnerUserId, registered.Name, registered.SellerType, clock.GetUtcNow()));
         }
     }
 
@@ -34,10 +34,10 @@ public sealed class ApplyShopEventHandler(IShopSnapshotStore snapshots, TimeProv
         if (snapshot is null)
         {
             snapshots.Add(ShopSnapshot.FromChange(
-                changed.ShopId, changed.OwnerUserId, changed.Name, changed.PickupAddressSet, changed.PayoutSet, changed.Version, now));
+                changed.ShopId, changed.OwnerUserId, changed.Name, changed.SellerType, changed.PickupAddressSet, changed.PayoutSet, changed.Version, now));
             return;
         }
 
-        snapshot.Apply(changed.Version, changed.Name, changed.PickupAddressSet, changed.PayoutSet, now);
+        snapshot.Apply(changed.Version, changed.Name, changed.SellerType, changed.PickupAddressSet, changed.PayoutSet, now);
     }
 }

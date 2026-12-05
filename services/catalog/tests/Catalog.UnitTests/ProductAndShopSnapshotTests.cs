@@ -63,7 +63,7 @@ public sealed class ProductAndShopSnapshotTests
     public void A_registered_shop_has_neither_part()
     {
         // AC-012-4.3
-        var shop = ShopSnapshot.Registered(Guid.NewGuid(), Guid.NewGuid(), "Tiệm Bánh An", Now);
+        var shop = ShopSnapshot.Registered(Guid.NewGuid(), Guid.NewGuid(), "Tiệm Bánh An", "individual", Now);
 
         Assert.Equal(1, shop.Version);
         Assert.Equal([ShopPart.PickupAddress, ShopPart.Payout], shop.MissingParts());
@@ -72,14 +72,14 @@ public sealed class ProductAndShopSnapshotTests
     [Fact]
     public void Tac_012_5_only_a_higher_version_is_applied()
     {
-        var shop = ShopSnapshot.Registered(Guid.NewGuid(), Guid.NewGuid(), "Tiệm Bánh An", Now);
+        var shop = ShopSnapshot.Registered(Guid.NewGuid(), Guid.NewGuid(), "Tiệm Bánh An", "individual", Now);
 
-        Assert.True(shop.Apply(3, "Tiệm Bánh An", pickupAddressSet: true, payoutSet: true, Now));
+        Assert.True(shop.Apply(3, "Tiệm Bánh An", "individual", pickupAddressSet: true, payoutSet: true, Now));
         Assert.Empty(shop.MissingParts());
 
         // Duplicate and stale deliveries keep the highest version's values.
-        Assert.False(shop.Apply(3, "Tên khác", false, false, Now));
-        Assert.False(shop.Apply(2, "Tên cũ", true, false, Now));
+        Assert.False(shop.Apply(3, "Tên khác", "individual", false, false, Now));
+        Assert.False(shop.Apply(2, "Tên cũ", "individual", true, false, Now));
         Assert.Equal((3, "Tiệm Bánh An", true, true), (shop.Version, shop.Name, shop.PickupAddressSet, shop.PayoutSet));
     }
 
@@ -90,7 +90,7 @@ public sealed class ProductAndShopSnapshotTests
     public void Missing_parts_name_each_part(bool address, bool payout, ShopPart[] expected)
     {
         // AC-012-4.1, AC-012-4.2, AC-012-4.3
-        var shop = ShopSnapshot.FromChange(Guid.NewGuid(), Guid.NewGuid(), "Tiệm", address, payout, 2, Now);
+        var shop = ShopSnapshot.FromChange(Guid.NewGuid(), Guid.NewGuid(), "Tiệm", "individual", address, payout, 2, Now);
 
         Assert.Equal(expected, shop.MissingParts());
     }
