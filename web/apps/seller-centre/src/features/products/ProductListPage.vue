@@ -160,7 +160,7 @@ async function setStatus(row: ProductSummary, status: ProductStatus) {
 const actions = (row: ProductSummary): MenuItem[] => [
   { label: t('products.list.edit'), icon: Pencil, to: `/products/${row.productId}` },
   ...(row.status === 'active'
-    ? [{ label: t('products.list.viewOnStorefront'), icon: ExternalLink, onClick: () => globalThis.location.assign(`${storefrontOrigin}/products/${row.productId}`) }]
+    ? [{ label: t('products.list.viewOnStorefront'), icon: ExternalLink, onClick: () => void globalThis.open(`${storefrontOrigin}/products/${row.productId}`, '_blank', 'noopener') }]
     : []),
   row.status === 'active'
     ? { label: t('products.status.deactivate'), icon: EyeOff, onClick: () => void setStatus(row, 'inactive') }

@@ -175,7 +175,7 @@ Page behaviour:
 
 ### 5.5 Seller centre
 
-`ProductListPage.vue` row actions gain "View on storefront" for `active` rows only. It does `location.assign` to `VITE_STOREFRONT_ORIGIN` + `/products/{productId}` (same tab), because `DropdownMenu`'s `to` renders a router link, which cannot cross hosts.
+`ProductListPage.vue` row actions gain "View on storefront" for `active` rows only. It opens `VITE_STOREFRONT_ORIGIN` + `/products/{productId}` in a new tab (`window.open` with `noopener`), because `DropdownMenu`'s `to` renders a router link, which cannot cross hosts.
 
 ## 6. Acceptance criteria mapping
 

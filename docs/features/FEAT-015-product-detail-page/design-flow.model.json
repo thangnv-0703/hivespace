@@ -27,7 +27,7 @@
   {"id":"e5","from":"cat","to":"inv","s":"emphasis","label":"gRPC","data":{"p":"variant_ids → {variant_id, available}","f":"gRPC","c":"internal","s":"No token; internal ingress","w":"500 ms deadline"}},
   {"id":"e6","from":"inv","to":"idb","s":"default","data":{"p":"Stock rows","f":"SQL","c":"internal","s":"Service-owned database"}},
   {"id":"e7","from":"seller","to":"sc","s":"default"},
-  {"id":"e8","from":"sc","to":"web","s":"default","label":"link","data":{"p":"/products/{id}","f":"Browser navigation","c":"public","s":"Cross-host, same tab"}},
+  {"id":"e8","from":"sc","to":"web","s":"default","label":"link","data":{"p":"/products/{id}","f":"Browser navigation","c":"public","s":"Cross-host, new tab"}},
   {"id":"e9","from":"idn","to":"bus","s":"dashed","data":{"p":"ShopRegistered, ShopChanged (sellerType)","f":"Event · JSON","c":"internal","s":"Outbox"}},
   {"id":"e10","from":"bus","to":"cat","s":"dashed","fromSide":"right","toSide":"left","toAt":0.85,"via":[[580,428],[580,138]],"data":{"p":"Shop events into the snapshot","f":"Event · JSON","c":"internal","s":"Inbox, version check"},"label":"events","lx":580,"ly":300}
  ],

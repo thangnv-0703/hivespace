@@ -276,9 +276,9 @@ describe('ProductListPage (SCR-SEL-003)', () => {
     expect(loadProducts).toHaveBeenCalledTimes(2)
   })
 
-  it('AC-015-4.1: an active row opens its product page on the storefront, between Edit and Deactivate', async () => {
-    const assign = vi.fn<(url: string) => void>()
-    vi.stubGlobal('location', { assign })
+  it('AC-015-4.1: an active row opens its product page on the storefront in a new tab, between Edit and Deactivate', async () => {
+    const openTab = vi.fn<(url: string, target: string, features: string) => void>()
+    vi.stubGlobal('open', openTab)
     const { wrapper } = await open('/products')
 
     await wrapper.get('[data-testid=table-row] [aria-haspopup=menu]').trigger('click')
@@ -287,7 +287,7 @@ describe('ProductListPage (SCR-SEL-003)', () => {
     await wrapper.get('[data-testid=table-row] [aria-haspopup=menu]').trigger('click')
 
     await pickFromMenu(wrapper, 'View on storefront')
-    expect(assign).toHaveBeenCalledWith('http://localhost:5080/products/p1')
+    expect(openTab).toHaveBeenCalledWith('http://localhost:5080/products/p1', '_blank', 'noopener')
     vi.unstubAllGlobals()
   })
 

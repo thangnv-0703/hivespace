@@ -56,9 +56,15 @@ async function chooseRowAction(page: Page, productTitle: string, action: string)
 }
 
 When('the seller chooses {string} for the product', async ({ page, world }, action: string) => {
+  const newTab = page.context().waitForEvent('page')
   await chooseRowAction(page, title(world.shopName!), action)
-  await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/products\/[0-9a-f-]+$/)
-  world.productUrl = page.url()
+  const storefront = await newTab
+  await expect(storefront).toHaveURL(/^http:\/\/localhost:\d+\/products\/[0-9a-f-]+$/)
+  world.productUrl = storefront.url()
+  // The seller's tab stays on the list; the later steps read the storefront in this one.
+  await expect(page).toHaveURL(seller('/products'))
+  await storefront.close()
+  await page.goto(world.productUrl)
   // Inventory hears about the published stock through an event; until then the variants are honestly "unknown".
   const availability = `/v1/products/${page.url().split('/').pop()}/availability`
   await expect

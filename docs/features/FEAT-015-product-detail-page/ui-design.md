@@ -108,7 +108,7 @@ Every `items[].state` is `sold_out` (AC-015-2.9): the page shows as usual, and t
 
 - **Strategy & source:** code-native, defined by [FEAT-013's spec](../FEAT-013-manage-products-and-stock/ui-design.md#scr-sel-003--product-list). This feature adds one row action; everything else is unchanged.
 - **Composition:** the row's `DropdownMenu` (opened by "More actions for {title}") gains **"Xem trên trang mua sắm" / "View on storefront"** (lucide `external-link`, 16 px), placed after **Edit** and before **Deactivate**, for **Active rows only** (AC-015-4.1, 4.2). Inactive rows show Edit and Reactivate as before. The same menu serves the stacked mobile rows.
-- **Content & data mapping:** the item does `location.assign(VITE_STOREFRONT_ORIGIN + "/products/" + productId)` in the same tab (technical-design §5.5), with `productId` and `status` from the existing `listMyProducts` row. No new request.
+- **Content & data mapping:** the item opens `VITE_STOREFRONT_ORIGIN + "/products/" + productId` in a new tab (`noopener`), leaving the list open (technical-design §5.5), with `productId` and `status` from the existing `listMyProducts` row. No new request.
 - **Conformance:** pass. The wording follows the seller header's existing "Về trang mua sắm" / "Go to storefront".
 - **Mockup:** `SellerAction.dc.html`.
 
