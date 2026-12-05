@@ -3,7 +3,7 @@
 > Executes: docs/features/FEAT-015-product-detail-page/technical-design.md
 > Status: pending · Last updated: 2026-12-05
 
-- [ ] T1 — Contracts: add `getProduct` and `getProductAvailability` to `catalog.yaml`, remove `availabilityProbe`, update `GetAvailability` comments and deprecate `probe`; regenerate stubs and the API client (design §3.1–§3.4).
+- [x] T1 — Contracts: add `getProduct` and `getProductAvailability` to `catalog.yaml`, remove `availabilityProbe`, update `GetAvailability` comments and deprecate `probe`; regenerate stubs and the API client (design §3.1–§3.4).
       Done when: spectral and `buf lint`/`buf breaking` pass and generated code is up to date.
 - [ ] T2 — Inventory: real `GetAvailability`, remove `SkeletonProbe` (design §3.4, §5.1; BR-015-4).
       Done when: Go tests cover reserved-out = 0, retired = 0, missing omitted, 0 or 1001 ids and bad ids rejected.

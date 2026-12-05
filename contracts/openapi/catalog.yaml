@@ -467,6 +467,70 @@ paths:
             application/json:
               schema:
                 $ref: './shared/components.yaml#/components/schemas/Error'
+  /v1/products/{productId}:
+    get:
+      operationId: getProduct
+      summary: Read one Active product as visitors see it (FR-CAT-012, FR-CAT-013, FR-CAT-015).
+      description: Public read. An Inactive, unknown or malformed id gives the same 404, also to its own seller.
+      tags: [catalog]
+      security: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: The product page's details. No image or rating fields yet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProduct'
+        '404':
+          description: "`common.not_found`: malformed, unknown or Inactive."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+  /v1/products/{productId}/availability:
+    get:
+      operationId: getProductAvailability
+      summary: Read the live availability of an Active product's variants (FR-CAT-014).
+      description: Public read. One item per live variant, in grid order. The quantity is published only when low.
+      tags: [catalog]
+      security: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Availability per variant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductAvailability'
+        '404':
+          description: "`common.not_found`: malformed, unknown or Inactive."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        '503':
+          description: "`common.dependency_unavailable`: Inventory failed or did not answer in time."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
   /v1/catalog/ping:
     post:
       operationId: publishPing
@@ -503,9 +567,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CategorySummary'
-        availabilityProbe:
-          type: string
-          description: Skeleton only. Value returned by Inventory over gRPC; removed when FEAT-015 lands.
     CategorySummary:
       type: object
       required: [id, parentId, name, isLeaf, position, imageUrl]
@@ -916,6 +977,96 @@ components:
         updatedAt:
           type: string
           format: date-time
+    PublicProduct:
+      type: object
+      required: [productId, title, description, category, attributes, options, variants, priceRange, shop, returnWindowDays]
+      properties:
+        productId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        title:
+          type: string
+        description:
+          type: string
+          description: Plain text with line breaks.
+        category:
+          $ref: '#/components/schemas/CategoryRef'
+        attributes:
+          type: array
+          description: Only filled attributes, in the category's effective order; one the category no longer links goes last.
+          items:
+            $ref: '#/components/schemas/PublicAttribute'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOptionInput'
+        variants:
+          type: array
+          description: Live variants in grid order. With no options, one variant with `optionValues` empty.
+          items:
+            $ref: '#/components/schemas/PublicVariant'
+        priceRange:
+          $ref: '#/components/schemas/PriceRange'
+        shop:
+          $ref: '#/components/schemas/PublicShop'
+        returnWindowDays:
+          type: integer
+          minimum: 1
+    PublicAttribute:
+      type: object
+      required: [attributeId, name, values]
+      properties:
+        attributeId:
+          type: integer
+          format: int32
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        values:
+          type: array
+          description: Typed text has the same string in vi and en.
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+    PublicVariant:
+      type: object
+      required: [variantId, optionValues, price]
+      properties:
+        variantId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        optionValues:
+          type: array
+          items:
+            type: string
+        price:
+          $ref: './shared/components.yaml#/components/schemas/Money'
+    PublicShop:
+      type: object
+      required: [name, sellerType]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        sellerType:
+          type: string
+          enum: [individual, business]
+    ProductAvailability:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantAvailability'
+    VariantAvailability:
+      type: object
+      required: [variantId, state, remaining]
+      properties:
+        variantId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        state:
+          type: string
+          enum: [in_stock, low_stock, sold_out, unknown]
+        remaining:
+          type: [integer, 'null']
+          description: Set only for low_stock (1 to 10).
     PingAccepted:
       type: object
       required: [eventId]

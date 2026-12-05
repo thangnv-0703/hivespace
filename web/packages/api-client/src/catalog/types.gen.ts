@@ -6,10 +6,6 @@ export type ClientOptions = {
 
 export type CategoryList = {
     items: Array<CategorySummary>;
-    /**
-     * Skeleton only. Value returned by Inventory over gRPC; removed when FEAT-015 lands.
-     */
-    availabilityProbe?: string;
 };
 
 export type CategorySummary = {
@@ -276,6 +272,61 @@ export type ProductStatusResult = {
     status: ProductStatus;
     version: number;
     updatedAt: string;
+};
+
+export type PublicProduct = {
+    productId: Id;
+    title: string;
+    /**
+     * Plain text with line breaks.
+     */
+    description: string;
+    category: CategoryRef;
+    /**
+     * Only filled attributes, in the category's effective order; one the category no longer links goes last.
+     */
+    attributes: Array<PublicAttribute>;
+    options: Array<ProductOptionInput>;
+    /**
+     * Live variants in grid order. With no options, one variant with `optionValues` empty.
+     */
+    variants: Array<PublicVariant>;
+    priceRange: PriceRange;
+    shop: PublicShop;
+    returnWindowDays: number;
+};
+
+export type PublicAttribute = {
+    attributeId: number;
+    name: LocalizedText;
+    /**
+     * Typed text has the same string in vi and en.
+     */
+    values: Array<LocalizedText>;
+};
+
+export type PublicVariant = {
+    variantId: Id;
+    optionValues: Array<string>;
+    price: Money;
+};
+
+export type PublicShop = {
+    name: string;
+    sellerType: 'individual' | 'business';
+};
+
+export type ProductAvailability = {
+    items: Array<VariantAvailability>;
+};
+
+export type VariantAvailability = {
+    variantId: Id;
+    state: 'in_stock' | 'low_stock' | 'sold_out' | 'unknown';
+    /**
+     * Set only for low_stock (1 to 10).
+     */
+    remaining: number | null;
 };
 
 export type PingAccepted = {
@@ -721,6 +772,84 @@ export type SetMyProductStatusResponses = {
 };
 
 export type SetMyProductStatusResponse = SetMyProductStatusResponses[keyof SetMyProductStatusResponses];
+
+export type GetProductData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        productId: Id;
+    };
+    query?: never;
+    url: '/v1/products/{productId}';
+};
+
+export type GetProductErrors = {
+    /**
+     * `common.not_found`: malformed, unknown or Inactive.
+     */
+    404: Error;
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type GetProductError = GetProductErrors[keyof GetProductErrors];
+
+export type GetProductResponses = {
+    /**
+     * The product page's details. No image or rating fields yet.
+     */
+    200: PublicProduct;
+};
+
+export type GetProductResponse = GetProductResponses[keyof GetProductResponses];
+
+export type GetProductAvailabilityData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        productId: Id;
+    };
+    query?: never;
+    url: '/v1/products/{productId}/availability';
+};
+
+export type GetProductAvailabilityErrors = {
+    /**
+     * `common.not_found`: malformed, unknown or Inactive.
+     */
+    404: Error;
+    /**
+     * `common.dependency_unavailable`: Inventory failed or did not answer in time.
+     */
+    503: Error;
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type GetProductAvailabilityError = GetProductAvailabilityErrors[keyof GetProductAvailabilityErrors];
+
+export type GetProductAvailabilityResponses = {
+    /**
+     * Availability per variant.
+     */
+    200: ProductAvailability;
+};
+
+export type GetProductAvailabilityResponse = GetProductAvailabilityResponses[keyof GetProductAvailabilityResponses];
 
 export type PublishPingData = {
     body?: never;

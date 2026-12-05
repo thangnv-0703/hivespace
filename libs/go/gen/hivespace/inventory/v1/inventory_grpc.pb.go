@@ -30,8 +30,9 @@ const (
 //
 // InventoryService is called by Catalog, Cart and Order (architecture §5.3).
 type InventoryServiceClient interface {
-	// GetAvailability returns available quantity per variant.
-	// Walking skeleton: returns a fixed stub value; FEAT-012 and FEAT-015 make it real.
+	// GetAvailability returns available quantity per variant. 1..1000 UUIDs, otherwise INVALID_ARGUMENT with
+	// ErrorInfo {reason "inventory.invalid_argument"}. Variants without a stock record are omitted; a retired variant
+	// has 0 available. Anonymous: no bearer token (FEAT-013 D-9), internal ingress only.
 	GetAvailability(ctx context.Context, in *GetAvailabilityRequest, opts ...grpc.CallOption) (*GetAvailabilityResponse, error)
 	// GetStock returns on-hand, reserved and available per variant. Seller-facing: needs a bearer token with
 	// role Seller in the `authorization` metadata (FEAT-013 D-9).
@@ -88,8 +89,9 @@ func (c *inventoryServiceClient) ApplyStockChanges(ctx context.Context, in *Appl
 //
 // InventoryService is called by Catalog, Cart and Order (architecture §5.3).
 type InventoryServiceServer interface {
-	// GetAvailability returns available quantity per variant.
-	// Walking skeleton: returns a fixed stub value; FEAT-012 and FEAT-015 make it real.
+	// GetAvailability returns available quantity per variant. 1..1000 UUIDs, otherwise INVALID_ARGUMENT with
+	// ErrorInfo {reason "inventory.invalid_argument"}. Variants without a stock record are omitted; a retired variant
+	// has 0 available. Anonymous: no bearer token (FEAT-013 D-9), internal ingress only.
 	GetAvailability(context.Context, *GetAvailabilityRequest) (*GetAvailabilityResponse, error)
 	// GetStock returns on-hand, reserved and available per variant. Seller-facing: needs a bearer token with
 	// role Seller in the `authorization` metadata (FEAT-013 D-9).
