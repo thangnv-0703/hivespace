@@ -15,9 +15,9 @@
       Done when: integration tests pass, including TAC-015-1 and TAC-015-6.
 - [x] T6 — Gateway: anonymous GET route `products` (design §3.5).
       Done when: gateway tests show anonymous GET forwarded and anonymous POST not (TAC-015-5).
-- [ ] T7 — Contract scenarios: `contracts/features/catalog/product-page.feature` with `@operation` tags; add a `GetAvailability` answer to `inventory-fake.ts`; update the system test that read the probe (design §6).
+- [x] T7 — Contract scenarios: `contracts/features/catalog/product-page.feature` with `@operation` tags; add a `GetAvailability` answer to `inventory-fake.ts`; update the system test that read the probe (design §6).
       Done when: `tests/contract` and `tests/system` pass.
-      Note (2026-12-05): `tests/contract` passes (262/262). `tests/system` is blocked: `ShopSellerType` fails on the local `hivespace-postgres` volume because `shop_snapshots` has rows (design D-7: reset needed).
+      Note (2026-12-05): done after the local database reset: `tests/contract` 262/262, `tests/system` 12 passed, 1 skipped (full-size seed measurement).
 - [x] T8 — Storefront logic and data: `variantSelection.ts`, `api.ts`, route, vi/en strings (design §5.4; FR-CAT-013, FR-CAT-014).
       Done when: unit tests for AC-015-2.1 to 2.4 and 2.8 pass; locale parity check passes.
 - [x] T9 — Storefront page: build SCR-STF-003 from [ui-design.md](ui-design.md) (visual mockups in [mockups/](mockups/)), including `VariantSelector` in `web/packages/ui`, and wire both requests (design §5.4).
