@@ -6,6 +6,7 @@ Feature: View a product
   Background:
     Given the storefront is shown in English
 
+  @slow
   Scenario: A seller opens a published product on the storefront, and it disappears once deactivated
     When a visitor registers as "E2E User" with a new email address
     Then a verification email arrives with subject "Verify your HiveSpace email"

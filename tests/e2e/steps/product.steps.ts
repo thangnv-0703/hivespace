@@ -20,7 +20,7 @@ async function fillVariant(page: Page, colour: string, price: string, stock: str
   await card.getByLabel('Stock').fill(stock)
 }
 
-When('the seller publishes a product with a red variant in stock and a blue variant sold out', async ({ page, world }) => {
+async function createProduct(page: Page, productTitle: string) {
   await page.goto(seller('/products/new'))
   await page.getByTestId('choose-category').click()
   const picker = page.getByRole('dialog')
@@ -30,7 +30,7 @@ When('the seller publishes a product with a red variant in stock and a blue vari
   }
   await picker.getByTestId('picker-use').click()
 
-  await page.getByLabel(/^Product name/).fill(title(world.shopName!))
+  await page.getByLabel(/^Product name/).fill(productTitle)
   await page.getByLabel(/^Description/).fill(description)
   await page.getByTestId('add-option').click()
   await page.getByLabel('Option name').fill('Colour')
@@ -39,8 +39,13 @@ When('the seller publishes a product with a red variant in stock and a blue vari
   await page.getByLabel('Add a value').fill('Blue')
   await fillVariant(page, 'Red', '150000', '3')
   await fillVariant(page, 'Blue', '180000', '0')
-  await page.getByTestId('publish').click()
-  await expect(page.getByTestId('published')).toBeVisible()
+  await page.getByTestId('publish').click({ timeout: 5_000 })
+  await expect(page.getByTestId('published')).toBeVisible({ timeout: 5_000 })
+}
+
+When('the seller publishes a product with a red variant in stock and a blue variant sold out', async ({ page, world }) => {
+  // Catalog hears about the payout through an event and refuses to publish until then (nothing is saved), so try again.
+  await expect(() => createProduct(page, title(world.shopName!))).toPass({ timeout: 45_000 })
 })
 
 /** The list's row actions menu, in whichever of the table and the stacked rows is shown. */
@@ -54,6 +59,12 @@ When('the seller chooses {string} for the product', async ({ page, world }, acti
   await chooseRowAction(page, title(world.shopName!), action)
   await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/products\/[0-9a-f-]+$/)
   world.productUrl = page.url()
+  // Inventory hears about the published stock through an event; until then the variants are honestly "unknown".
+  const availability = `/v1/products/${page.url().split('/').pop()}/availability`
+  await expect
+    .poll(async () => (await (await page.request.get(availability)).json()).items.map((item: { state: string }) => item.state).sort(), { timeout: 30_000 })
+    .toEqual(['low_stock', 'sold_out'])
+  await page.reload()
 })
 
 Then("the storefront shows the product's details, shop and return window", async ({ page, world }) => {
