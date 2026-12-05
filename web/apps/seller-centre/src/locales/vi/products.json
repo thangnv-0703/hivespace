@@ -160,6 +160,7 @@
       "stockFor": "Cập nhật tồn kho cho {title}",
       "moreFor": "Thao tác khác cho {title}",
       "edit": "Chỉnh sửa",
+      "viewOnStorefront": "Xem trên trang mua sắm",
       "defaultVariant": "Mặc định",
       "dismiss": "Đóng",
       "actionFailed": "Không cập nhật được \"{title}\". Hãy thử lại.",
