@@ -92,10 +92,11 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
         modelBuilder.Entity<ShopSnapshot>(e =>
         {
-            e.ToTable("shop_snapshots");
+            e.ToTable("shop_snapshots", t => t.HasCheckConstraint("CK_shop_snapshots_SellerType", "\"SellerType\" IN ('individual', 'business')"));
             e.HasKey(s => s.ShopId);
             e.Property(s => s.ShopId).ValueGeneratedNever();
             e.Property(s => s.Name).HasMaxLength(60);
+            e.Property(s => s.SellerType).HasMaxLength(16);
             e.HasIndex(s => s.OwnerUserId).IsUnique();
         });
 

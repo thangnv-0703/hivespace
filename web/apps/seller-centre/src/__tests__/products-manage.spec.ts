@@ -276,6 +276,30 @@ describe('ProductListPage (SCR-SEL-003)', () => {
     expect(loadProducts).toHaveBeenCalledTimes(2)
   })
 
+  it('AC-015-4.1: an active row opens its product page on the storefront in a new tab, between Edit and Deactivate', async () => {
+    const openTab = vi.fn<(url: string, target: string, features: string) => void>()
+    vi.stubGlobal('open', openTab)
+    const { wrapper } = await open('/products')
+
+    await wrapper.get('[data-testid=table-row] [aria-haspopup=menu]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid=table-row]').findAll('[role=menuitem]').map((m) => m.text())).toEqual(['Edit', 'View on storefront', 'Deactivate'])
+    await wrapper.get('[data-testid=table-row] [aria-haspopup=menu]').trigger('click')
+
+    await pickFromMenu(wrapper, 'View on storefront')
+    expect(openTab).toHaveBeenCalledWith('http://localhost:5080/products/p1', '_blank', 'noopener')
+    vi.unstubAllGlobals()
+  })
+
+  it('AC-015-4.2: an inactive row has no storefront link', async () => {
+    vi.mocked(loadProducts).mockResolvedValue(listed([summary({ status: 'inactive' })]))
+    const { wrapper } = await open('/products')
+
+    await wrapper.get('[data-testid=table-row] [aria-haspopup=menu]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid=table-row]').findAll('[role=menuitem]').map((m) => m.text())).toEqual(['Edit', 'Reactivate'])
+  })
+
   it('AC-013-4.1 and 4.6: Deactivate asks first; cancel sends nothing; confirm saves and refetches', async () => {
     vi.mocked(saveStatus).mockResolvedValue({ ok: true, data: { productId: 'p1', status: 'inactive', version: 4, updatedAt: '2026-11-30T11:00:00Z' } })
     const { wrapper, session } = await open('/products')

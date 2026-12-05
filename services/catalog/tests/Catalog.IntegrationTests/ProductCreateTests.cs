@@ -71,7 +71,7 @@ public sealed class ProductCreateTests(PostgresFixture postgres) : IClassFixture
         public async Task AddShopAsync(Guid owner, Guid shop, bool address, bool payout)
         {
             await using var db = Db();
-            db.ShopSnapshots.Add(ShopSnapshot.FromChange(shop, owner, "Tiệm Bánh An", address, payout, 3, DateTimeOffset.UtcNow));
+            db.ShopSnapshots.Add(ShopSnapshot.FromChange(shop, owner, "Tiệm Bánh An", "individual", address, payout, 3, DateTimeOffset.UtcNow));
             await db.SaveChangesAsync(Ct);
         }
 

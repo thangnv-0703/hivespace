@@ -91,7 +91,7 @@ public sealed class SeedProductsCommandTests(PostgresFixture postgres) : IClassF
             var rig = new Rig(await postgres.NewDatabaseAsync());
             Assert.Equal(LoadOutcome.Applied, (await rig.LoadAsync(Fixture("valid-v1"))).Outcome);
             await using var db = rig.Db();
-            db.ShopSnapshots.Add(ShopSnapshot.FromChange(ShopId, Owner, "Tiệm Mẫu", shopReady, shopReady, 3, DateTimeOffset.UtcNow));
+            db.ShopSnapshots.Add(ShopSnapshot.FromChange(ShopId, Owner, "Tiệm Mẫu", "individual", shopReady, shopReady, 3, DateTimeOffset.UtcNow));
             await db.SaveChangesAsync(Ct);
             return rig;
         }

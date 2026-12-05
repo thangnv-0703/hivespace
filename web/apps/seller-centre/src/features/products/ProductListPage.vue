@@ -3,7 +3,7 @@
 // row actions. The page, search and filter live in the route query.
 import { formatMoney } from '@hivespace/core'
 import { Alert, Badge, Button, Card, DropdownMenu, Input, PageHeader, Pagination, Skeleton, Spinner, Table, Tabs, useModal, type MenuItem, type TableColumn } from '@hivespace/ui'
-import { Ellipsis, Eye, EyeOff, Package, Pencil, Plus, Search, SearchX, X } from '@lucide/vue'
+import { Ellipsis, ExternalLink, Eye, EyeOff, Package, Pencil, Plus, Search, SearchX, X } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -15,6 +15,8 @@ import QuickStockModal from './QuickStockModal.vue'
 import { useProductActions } from './useProductActions'
 
 const SEARCH_DELAY = 300
+// The storefront is another host (ADR-0027), so its link is a full navigation.
+const storefrontOrigin = import.meta.env.VITE_STOREFRONT_ORIGIN ?? 'http://localhost:5080'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -157,6 +159,9 @@ async function setStatus(row: ProductSummary, status: ProductStatus) {
 
 const actions = (row: ProductSummary): MenuItem[] => [
   { label: t('products.list.edit'), icon: Pencil, to: `/products/${row.productId}` },
+  ...(row.status === 'active'
+    ? [{ label: t('products.list.viewOnStorefront'), icon: ExternalLink, onClick: () => void globalThis.open(`${storefrontOrigin}/products/${row.productId}`, '_blank', 'noopener') }]
+    : []),
   row.status === 'active'
     ? { label: t('products.status.deactivate'), icon: EyeOff, onClick: () => void setStatus(row, 'inactive') }
     : { label: t('products.status.reactivate'), icon: Eye, onClick: () => void setStatus(row, 'active') },

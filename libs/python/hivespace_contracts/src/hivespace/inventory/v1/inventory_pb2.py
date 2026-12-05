@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&hivespace/inventory/v1/inventory.proto\x12\x16hivespace.inventory.v1\"9\n\x16GetAvailabilityRequest\x12\x1f\n\x0bvariant_ids\x18\x01 \x03(\tR\nvariantIds\"r\n\x17GetAvailabilityResponse\x12\x41\n\x05items\x18\x01 \x03(\x0b\x32+.hivespace.inventory.v1.VariantAvailabilityR\x05items\x12\x14\n\x05probe\x18\x02 \x01(\tR\x05probe\"R\n\x13VariantAvailability\x12\x1d\n\nvariant_id\x18\x01 \x01(\tR\tvariantId\x12\x1c\n\tavailable\x18\x02 \x01(\x03R\tavailable\"2\n\x0fGetStockRequest\x12\x1f\n\x0bvariant_ids\x18\x01 \x03(\tR\nvariantIds\"N\n\x10GetStockResponse\x12:\n\x05items\x18\x01 \x03(\x0b\x32$.hivespace.inventory.v1.VariantStockR\x05items\"\x9a\x01\n\x0cVariantStock\x12\x1d\n\nvariant_id\x18\x01 \x01(\tR\tvariantId\x12\x17\n\x07on_hand\x18\x02 \x01(\x03R\x06onHand\x12\x1a\n\x08reserved\x18\x03 \x01(\x03R\x08reserved\x12\x1c\n\tavailable\x18\x04 \x01(\x03R\tavailable\x12\x18\n\x07retired\x18\x05 \x01(\x08R\x07retired\"\xc2\x01\n\x18\x41pplyStockChangesRequest\x12\x1b\n\tchange_id\x18\x01 \x01(\tR\x08\x63hangeId\x12=\n\x07targets\x18\x02 \x03(\x0b\x32#.hivespace.inventory.v1.StockTargetR\x07targets\x12,\n\x12retire_variant_ids\x18\x03 \x03(\tR\x10retireVariantIds\x12\x1c\n\treference\x18\x04 \x01(\tR\treference\"E\n\x0bStockTarget\x12\x1d\n\nvariant_id\x18\x01 \x01(\tR\tvariantId\x12\x17\n\x07on_hand\x18\x02 \x01(\x03R\x06onHand\"W\n\x19\x41pplyStockChangesResponse\x12:\n\x05items\x18\x01 \x03(\x0b\x32$.hivespace.inventory.v1.VariantStockR\x05items2\xdf\x02\n\x10InventoryService\x12r\n\x0fGetAvailability\x12..hivespace.inventory.v1.GetAvailabilityRequest\x1a/.hivespace.inventory.v1.GetAvailabilityResponse\x12]\n\x08GetStock\x12\'.hivespace.inventory.v1.GetStockRequest\x1a(.hivespace.inventory.v1.GetStockResponse\x12x\n\x11\x41pplyStockChanges\x12\x30.hivespace.inventory.v1.ApplyStockChangesRequest\x1a\x31.hivespace.inventory.v1.ApplyStockChangesResponseB\xe4\x01\n\x1a\x63om.hivespace.inventory.v1B\x0eInventoryProtoP\x01Z<hivespace.dev/libs/go/gen/hivespace/inventory/v1;inventoryv1\xa2\x02\x03HIX\xaa\x02\x16Hivespace.Inventory.V1\xca\x02\x16Hivespace\\Inventory\\V1\xe2\x02\"Hivespace\\Inventory\\V1\\GPBMetadata\xea\x02\x18Hivespace::Inventory::V1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&hivespace/inventory/v1/inventory.proto\x12\x16hivespace.inventory.v1\"9\n\x16GetAvailabilityRequest\x12\x1f\n\x0bvariant_ids\x18\x01 \x03(\tR\nvariantIds\"v\n\x17GetAvailabilityResponse\x12\x41\n\x05items\x18\x01 \x03(\x0b\x32+.hivespace.inventory.v1.VariantAvailabilityR\x05items\x12\x18\n\x05probe\x18\x02 \x01(\tB\x02\x18\x01R\x05probe\"R\n\x13VariantAvailability\x12\x1d\n\nvariant_id\x18\x01 \x01(\tR\tvariantId\x12\x1c\n\tavailable\x18\x02 \x01(\x03R\tavailable\"2\n\x0fGetStockRequest\x12\x1f\n\x0bvariant_ids\x18\x01 \x03(\tR\nvariantIds\"N\n\x10GetStockResponse\x12:\n\x05items\x18\x01 \x03(\x0b\x32$.hivespace.inventory.v1.VariantStockR\x05items\"\x9a\x01\n\x0cVariantStock\x12\x1d\n\nvariant_id\x18\x01 \x01(\tR\tvariantId\x12\x17\n\x07on_hand\x18\x02 \x01(\x03R\x06onHand\x12\x1a\n\x08reserved\x18\x03 \x01(\x03R\x08reserved\x12\x1c\n\tavailable\x18\x04 \x01(\x03R\tavailable\x12\x18\n\x07retired\x18\x05 \x01(\x08R\x07retired\"\xc2\x01\n\x18\x41pplyStockChangesRequest\x12\x1b\n\tchange_id\x18\x01 \x01(\tR\x08\x63hangeId\x12=\n\x07targets\x18\x02 \x03(\x0b\x32#.hivespace.inventory.v1.StockTargetR\x07targets\x12,\n\x12retire_variant_ids\x18\x03 \x03(\tR\x10retireVariantIds\x12\x1c\n\treference\x18\x04 \x01(\tR\treference\"E\n\x0bStockTarget\x12\x1d\n\nvariant_id\x18\x01 \x01(\tR\tvariantId\x12\x17\n\x07on_hand\x18\x02 \x01(\x03R\x06onHand\"W\n\x19\x41pplyStockChangesResponse\x12:\n\x05items\x18\x01 \x03(\x0b\x32$.hivespace.inventory.v1.VariantStockR\x05items2\xdf\x02\n\x10InventoryService\x12r\n\x0fGetAvailability\x12..hivespace.inventory.v1.GetAvailabilityRequest\x1a/.hivespace.inventory.v1.GetAvailabilityResponse\x12]\n\x08GetStock\x12\'.hivespace.inventory.v1.GetStockRequest\x1a(.hivespace.inventory.v1.GetStockResponse\x12x\n\x11\x41pplyStockChanges\x12\x30.hivespace.inventory.v1.ApplyStockChangesRequest\x1a\x31.hivespace.inventory.v1.ApplyStockChangesResponseB\xe4\x01\n\x1a\x63om.hivespace.inventory.v1B\x0eInventoryProtoP\x01Z<hivespace.dev/libs/go/gen/hivespace/inventory/v1;inventoryv1\xa2\x02\x03HIX\xaa\x02\x16Hivespace.Inventory.V1\xca\x02\x16Hivespace\\Inventory\\V1\xe2\x02\"Hivespace\\Inventory\\V1\\GPBMetadata\xea\x02\x18Hivespace::Inventory::V1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,24 +32,26 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'hivespace.inventory.v1.inve
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\032com.hivespace.inventory.v1B\016InventoryProtoP\001Z<hivespace.dev/libs/go/gen/hivespace/inventory/v1;inventoryv1\242\002\003HIX\252\002\026Hivespace.Inventory.V1\312\002\026Hivespace\\Inventory\\V1\342\002\"Hivespace\\Inventory\\V1\\GPBMetadata\352\002\030Hivespace::Inventory::V1'
+  _globals['_GETAVAILABILITYRESPONSE'].fields_by_name['probe']._loaded_options = None
+  _globals['_GETAVAILABILITYRESPONSE'].fields_by_name['probe']._serialized_options = b'\030\001'
   _globals['_GETAVAILABILITYREQUEST']._serialized_start=66
   _globals['_GETAVAILABILITYREQUEST']._serialized_end=123
   _globals['_GETAVAILABILITYRESPONSE']._serialized_start=125
-  _globals['_GETAVAILABILITYRESPONSE']._serialized_end=239
-  _globals['_VARIANTAVAILABILITY']._serialized_start=241
-  _globals['_VARIANTAVAILABILITY']._serialized_end=323
-  _globals['_GETSTOCKREQUEST']._serialized_start=325
-  _globals['_GETSTOCKREQUEST']._serialized_end=375
-  _globals['_GETSTOCKRESPONSE']._serialized_start=377
-  _globals['_GETSTOCKRESPONSE']._serialized_end=455
-  _globals['_VARIANTSTOCK']._serialized_start=458
-  _globals['_VARIANTSTOCK']._serialized_end=612
-  _globals['_APPLYSTOCKCHANGESREQUEST']._serialized_start=615
-  _globals['_APPLYSTOCKCHANGESREQUEST']._serialized_end=809
-  _globals['_STOCKTARGET']._serialized_start=811
-  _globals['_STOCKTARGET']._serialized_end=880
-  _globals['_APPLYSTOCKCHANGESRESPONSE']._serialized_start=882
-  _globals['_APPLYSTOCKCHANGESRESPONSE']._serialized_end=969
-  _globals['_INVENTORYSERVICE']._serialized_start=972
-  _globals['_INVENTORYSERVICE']._serialized_end=1323
+  _globals['_GETAVAILABILITYRESPONSE']._serialized_end=243
+  _globals['_VARIANTAVAILABILITY']._serialized_start=245
+  _globals['_VARIANTAVAILABILITY']._serialized_end=327
+  _globals['_GETSTOCKREQUEST']._serialized_start=329
+  _globals['_GETSTOCKREQUEST']._serialized_end=379
+  _globals['_GETSTOCKRESPONSE']._serialized_start=381
+  _globals['_GETSTOCKRESPONSE']._serialized_end=459
+  _globals['_VARIANTSTOCK']._serialized_start=462
+  _globals['_VARIANTSTOCK']._serialized_end=616
+  _globals['_APPLYSTOCKCHANGESREQUEST']._serialized_start=619
+  _globals['_APPLYSTOCKCHANGESREQUEST']._serialized_end=813
+  _globals['_STOCKTARGET']._serialized_start=815
+  _globals['_STOCKTARGET']._serialized_end=884
+  _globals['_APPLYSTOCKCHANGESRESPONSE']._serialized_start=886
+  _globals['_APPLYSTOCKCHANGESRESPONSE']._serialized_end=973
+  _globals['_INVENTORYSERVICE']._serialized_start=976
+  _globals['_INVENTORYSERVICE']._serialized_end=1327
 # @@protoc_insertion_point(module_scope)

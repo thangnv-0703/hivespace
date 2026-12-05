@@ -157,6 +157,27 @@ public sealed class InventoryClientTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Availability_is_read_without_a_token_and_missing_variants_are_left_out()
+    {
+        var available = await CallAsync(c => c.GetAvailabilityAsync([Variant, Guid.CreateVersion7()], Ct));
+
+        Assert.Equal(KeyValuePair.Create(Variant, 6L), Assert.Single(available));
+        Assert.Null(Assert.Single(_server.Tokens));
+    }
+
+    [Fact]
+    public async Task Tac_015_3_availability_gives_up_after_500_ms()
+    {
+        _server.Delay = TimeSpan.FromSeconds(30);
+        var started = DateTime.UtcNow;
+
+        await Assert.ThrowsAsync<InventoryUnavailableException>(() => CallAsync(c => c.GetAvailabilityAsync([Variant], Ct)));
+
+        // Below the 2 s of the seller calls, so the shorter deadline is what ended it.
+        Assert.InRange(DateTime.UtcNow - started, TimeSpan.FromMilliseconds(400), TimeSpan.FromMilliseconds(1900));
+    }
+
+    [Fact]
     public async Task A_server_that_is_not_there_means_inventory_is_unavailable()
     {
         await Assert.ThrowsAsync<InventoryUnavailableException>(
@@ -186,6 +207,18 @@ public sealed class InventoryClientTests : IAsyncLifetime
             if (request.VariantIds.Contains(Variant.ToString()))
             {
                 response.Items.Add(Level());
+            }
+
+            return response;
+        }
+
+        public override async Task<GetAvailabilityResponse> GetAvailability(GetAvailabilityRequest request, ServerCallContext context)
+        {
+            await BeforeAsync(context);
+            var response = new GetAvailabilityResponse();
+            if (request.VariantIds.Contains(Variant.ToString()))
+            {
+                response.Items.Add(new VariantAvailability { VariantId = Variant.ToString(), Available = 6 });
             }
 
             return response;

@@ -17,13 +17,26 @@ internal sealed class InventoryClient(InventoryService.InventoryServiceClient cl
     private const string Authorization = "authorization";
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(2);
 
-    public async Task<string> ProbeAsync(CancellationToken cancellationToken)
+    // A public page does not wait as long as a seller's own save (FEAT-015 D-4).
+    private static readonly TimeSpan AvailabilityDeadline = TimeSpan.FromMilliseconds(500);
+
+    public async Task<IReadOnlyDictionary<Guid, long>> GetAvailabilityAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken)
     {
-        var response = await client.GetAvailabilityAsync(
-            new GetAvailabilityRequest(),
-            deadline: DateTime.UtcNow.Add(Deadline),
-            cancellationToken: cancellationToken);
-        return response.Probe;
+        var result = new Dictionary<Guid, long>();
+        foreach (var chunk in variantIds.Distinct().Chunk(MaxIdsPerCall))
+        {
+            var request = new GetAvailabilityRequest();
+            request.VariantIds.AddRange(chunk.Select(id => id.ToString()));
+            var response = await CallAsync(
+                () => client.GetAvailabilityAsync(request, deadline: DateTime.UtcNow.Add(AvailabilityDeadline), cancellationToken: cancellationToken).ResponseAsync,
+                cancellationToken).ConfigureAwait(false);
+            foreach (var item in response.Items)
+            {
+                result[Guid.Parse(item.VariantId)] = item.Available;
+            }
+        }
+
+        return result;
     }
 
     public async Task<IReadOnlyDictionary<Guid, StockLevel>> GetStockAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken)

@@ -123,7 +123,8 @@
           "filtered empty",
           "error (list failed, Out of stock filter unavailable, stock unavailable, invalid query)",
           "row actions (deactivate confirm, reactivate, reactivation refused, action failed)",
-          "quick stock (loading, stock unavailable, saving, below reserved, changed meanwhile, network, saved)"
+          "quick stock (loading, stock unavailable, saving, below reserved, changed meanwhile, network, saved)",
+          "row action View on storefront (Active rows only; FEAT-015)"
         ],
         "gaps": [],
         "supplements": []
@@ -146,7 +147,8 @@
         "escalations": [],
         "notes": [
           "O-1 toward ux-foundations (non-blocking): product status Badge tones (Active success, Inactive neutral, Out of stock warning) are not in design.md 4.3, which maps order status only",
-          "Table (design.md 4.5) not yet in web/packages/ui; built there in T12"
+          "Table (design.md 4.5) not yet in web/packages/ui; built there in T12",
+          "FEAT-015 adds the View on storefront row action: docs/features/FEAT-015-product-detail-page/ui-design.md#scr-sel-003--product-list (no new request)"
         ]
       },
       "status": "designed",
@@ -157,7 +159,8 @@
           "docs/features/FEAT-013-manage-products-and-stock/mockups/ListStates.dc.html",
           "docs/features/FEAT-013-manage-products-and-stock/mockups/QuickStock.dc.html",
           "docs/features/FEAT-013-manage-products-and-stock/mockups/ListMobile.dc.html",
-          "docs/features/FEAT-013-manage-products-and-stock/mockups/Dialogs.dc.html"
+          "docs/features/FEAT-013-manage-products-and-stock/mockups/Dialogs.dc.html",
+          "docs/features/FEAT-015-product-detail-page/mockups/SellerAction.dc.html"
         ],
         "canvas": "https://claude.ai/artifact/H7WRrAXMuYBJfhT5j248Bw",
         "note": "visual reference; ui-design.md is authoritative"
@@ -324,6 +327,67 @@
           "docs/features/FEAT-010-shop-settings/mockups/States.dc.html"
         ],
         "canvas": "https://claude.ai/artifact/9W61KRjkR4T5a3BjXGP9RN",
+        "note": "visual reference; ui-design.md is authoritative"
+      }
+    },
+    "SCR-STF-003": {
+      "name": "Product detail",
+      "surface": "STF",
+      "feature": "FEAT-015",
+      "strategy": "code-native",
+      "source": {
+        "tool": null,
+        "locator": "docs/features/FEAT-015-product-detail-page/ui-design.md#scr-stf-003--product-detail"
+      },
+      "reference": "references/hivespace.web/apps/buyer/src/pages/Product/ProductDetailPage.vue",
+      "states": {
+        "covered": [
+          "default (options unchosen, partly chosen, chosen; no options)",
+          "loading (details pending, availability pending)",
+          "variant sold out",
+          "out of stock (every variant sold out)",
+          "availability unavailable (503, network, unknown)",
+          "not found",
+          "error (product load failed)"
+        ],
+        "gaps": [
+          "add to cart and buy now (FEAT-021)",
+          "images (FEAT-036)",
+          "reviews and rating summary (FEAT-033)",
+          "AI review summary (FEAT-034, Could)"
+        ],
+        "supplements": []
+      },
+      "contract_bindings": [
+        "GET /v1/products/{productId}",
+        "GET /v1/products/{productId}/availability"
+      ],
+      "conformance": {
+        "result": "corrected",
+        "corrections": [
+          "reference Tiki-hosted badge images and hardcoded #0A68FF icons -> role tokens and lucide",
+          "v-html description -> text with pre-line",
+          "three columns -> two (shipping, discounts, similar products dropped)",
+          "Buy and Add to cart buttons dropped (AC-015-1.7)"
+        ],
+        "escalations": [
+          "E-1 VariantSelector sold-out chip stays selectable (AC-015-2.8): approved by the user and applied to design.md 4.7 on 2026-12-05 (no strikethrough on a selected sold-out chip)"
+        ],
+        "notes": [
+          "O-1 toward ux-foundations (non-blocking): inventory row lacks the availability-unavailable state and lists later features",
+          "VariantSelector not yet in web/packages/ui; built there in T9"
+        ]
+      },
+      "status": "designed",
+      "designed_at": "2026-12-05",
+      "mockups": {
+        "files": [
+          "docs/features/FEAT-015-product-detail-page/mockups/Main.dc.html",
+          "docs/features/FEAT-015-product-detail-page/mockups/VariantChosen.dc.html",
+          "docs/features/FEAT-015-product-detail-page/mockups/PageStates.dc.html",
+          "docs/features/FEAT-015-product-detail-page/mockups/Mobile.dc.html"
+        ],
+        "canvas": "https://claude.ai/artifact/UDjJprru5vT7BVWyJSCQPx",
         "note": "visual reference; ui-design.md is authoritative"
       }
     },

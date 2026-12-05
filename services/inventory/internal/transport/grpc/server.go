@@ -14,10 +14,13 @@ type Server struct {
 	App *app.Service
 }
 
-// GetAvailability returns availability per variant (skeleton: stub values plus a probe).
+// GetAvailability returns available quantity per variant; variants without stock are omitted.
 func (s Server) GetAvailability(ctx context.Context, req *inventoryv1.GetAvailabilityRequest) (*inventoryv1.GetAvailabilityResponse, error) {
-	items, probe := s.App.GetAvailability(ctx, req.GetVariantIds())
-	resp := &inventoryv1.GetAvailabilityResponse{Probe: probe}
+	items, err := s.App.GetAvailability(ctx, req.GetVariantIds())
+	if err != nil {
+		return nil, toStatus(ctx, err)
+	}
+	resp := &inventoryv1.GetAvailabilityResponse{}
 	for _, it := range items {
 		resp.Items = append(resp.Items, &inventoryv1.VariantAvailability{VariantId: it.VariantID, Available: it.Available})
 	}

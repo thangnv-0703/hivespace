@@ -16,6 +16,7 @@ public sealed class ShopSnapshot
     private ShopSnapshot()
     {
         Name = string.Empty;
+        SellerType = string.Empty;
     }
 
     public Guid ShopId { get; private set; }
@@ -23,6 +24,9 @@ public sealed class ShopSnapshot
     public Guid OwnerUserId { get; private set; }
 
     public string Name { get; private set; }
+
+    /// <summary><c>individual</c> or <c>business</c>, as Identity sends it; buyers see it with the name (BR-015-8).</summary>
+    public string SellerType { get; private set; }
 
     public bool PickupAddressSet { get; private set; }
 
@@ -34,16 +38,17 @@ public sealed class ShopSnapshot
     public DateTimeOffset UpdatedAt { get; private set; }
 
     /// <summary>A just-registered shop: version 1, neither part set.</summary>
-    public static ShopSnapshot Registered(Guid shopId, Guid ownerUserId, string name, DateTimeOffset now) =>
-        new() { ShopId = shopId, OwnerUserId = ownerUserId, Name = name, Version = 1, UpdatedAt = now };
+    public static ShopSnapshot Registered(Guid shopId, Guid ownerUserId, string name, string sellerType, DateTimeOffset now) =>
+        new() { ShopId = shopId, OwnerUserId = ownerUserId, Name = name, SellerType = sellerType, Version = 1, UpdatedAt = now };
 
     /// <summary>A snapshot first seen through a <c>ShopChanged</c>, before its <c>ShopRegistered</c> was applied.</summary>
-    public static ShopSnapshot FromChange(Guid shopId, Guid ownerUserId, string name, bool pickupAddressSet, bool payoutSet, int version, DateTimeOffset now) =>
+    public static ShopSnapshot FromChange(Guid shopId, Guid ownerUserId, string name, string sellerType, bool pickupAddressSet, bool payoutSet, int version, DateTimeOffset now) =>
         new()
         {
             ShopId = shopId,
             OwnerUserId = ownerUserId,
             Name = name,
+            SellerType = sellerType,
             PickupAddressSet = pickupAddressSet,
             PayoutSet = payoutSet,
             Version = version,
@@ -54,7 +59,7 @@ public sealed class ShopSnapshot
     /// Applies a <c>ShopChanged</c>. A version not higher than the one held is ignored (a duplicate or stale delivery,
     /// NFR-REL-005); returns whether it was applied.
     /// </summary>
-    public bool Apply(int version, string name, bool pickupAddressSet, bool payoutSet, DateTimeOffset now)
+    public bool Apply(int version, string name, string sellerType, bool pickupAddressSet, bool payoutSet, DateTimeOffset now)
     {
         if (version <= Version)
         {
@@ -63,6 +68,7 @@ public sealed class ShopSnapshot
 
         Version = version;
         Name = name;
+        SellerType = sellerType;
         PickupAddressSet = pickupAddressSet;
         PayoutSet = payoutSet;
         UpdatedAt = now;

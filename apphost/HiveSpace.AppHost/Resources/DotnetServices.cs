@@ -16,6 +16,9 @@ internal static class DotnetServicesExtensions
     /// <summary>The seller centre's own host on the same gateway port; browsers resolve *.localhost to loopback (ADR-0027).</summary>
     public const string SellerOrigin = "http://seller.localhost:5080";
 
+    /// <summary>The platform's return window in days (FR-CAT-015, FEAT-015 D-6). FEAT-028 passes the same value to Order.</summary>
+    private const int ReturnWindowDays = 7;
+
     /// <summary>The per-client settings both Identity and the gateway read (Identity:Clients:*, ADR-0027).</summary>
     public static IResourceBuilder<T> WithOidcClients<T>(this IResourceBuilder<T> resource, IdentitySecrets secrets)
         where T : IResourceWithEnvironment =>
@@ -63,6 +66,7 @@ internal static class DotnetServicesExtensions
             .WithReference(go.Inventory.GetEndpoint("grpc"))
             // Healthy only once it listens, which is after its start-up migration: whatever waits for catalog never migrates beside it.
             .WithHttpHealthCheck("/health")
+            .WithEnvironment("Platform__ReturnWindowDays", ReturnWindowDays.ToString(System.Globalization.CultureInfo.InvariantCulture))
             .WaitFor(catalogDb)
             .WaitFor(infra.Messaging);
 

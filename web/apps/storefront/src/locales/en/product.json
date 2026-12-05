@@ -1,0 +1,26 @@
+{
+  "product": {
+    "loading": "Loading product",
+    "noImage": "No images yet",
+    "noReviews": "No reviews yet",
+    "choose": "Choose {names} to see the price and availability.",
+    "inStock": "In stock",
+    "lowStock": "Only {count} left",
+    "soldOut": "Sold out",
+    "allSoldOut": "Every option of this product is sold out.",
+    "returnWindow": "Returns accepted within {days} days",
+    "soldBy": "Sold by",
+    "sellerType": {
+      "individual": "Individual seller",
+      "business": "Business seller"
+    },
+    "specifications": "Specifications",
+    "description": "Description",
+    "availabilityFailedTitle": "We can't check availability right now",
+    "availabilityFailedMessage": "The details and prices are still shown. Try again in a moment.",
+    "notFoundTitle": "This product isn't available",
+    "notFoundMessage": "It may no longer be sold, or the link may be wrong.",
+    "loadFailedTitle": "We couldn't load this product",
+    "loadFailedMessage": "Check your connection and try again."
+  }
+}

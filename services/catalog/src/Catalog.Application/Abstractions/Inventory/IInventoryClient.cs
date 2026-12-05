@@ -3,8 +3,9 @@ namespace Catalog.Application.Abstractions;
 /// <summary>Port to the Inventory service (gRPC, architecture §5.3).</summary>
 public interface IInventoryClient
 {
-    /// <summary>Skeleton probe: proves the Catalog → Inventory gRPC call. Replaced by real availability in FEAT-015.</summary>
-    Task<string> ProbeAsync(CancellationToken cancellationToken);
+    /// <summary>What each variant can still sell, for buyers; one without a stock record is left out. Anonymous, 500 ms.</summary>
+    /// <exception cref="InventoryUnavailableException">Inventory could not answer in time.</exception>
+    Task<IReadOnlyDictionary<Guid, long>> GetAvailabilityAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken);
 
     /// <summary>The stock of the variants by id; one without a stock record is left out.</summary>
     /// <exception cref="InventoryUnavailableException">Inventory could not answer.</exception>

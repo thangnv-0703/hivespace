@@ -16,33 +16,16 @@ public sealed record CategorySummaryDto(int Id, int? ParentId, LocalizedText Nam
     public static CategorySummaryDto From(Category c) => new(c.Id, c.ParentId, LocalizedText.From(c.Name), c.IsLeaf, c.Position, c.ImageUrl);
 }
 
-public sealed record CategoryListDto(IReadOnlyList<CategorySummaryDto> Items, string? AvailabilityProbe);
+public sealed record CategoryListDto(IReadOnlyList<CategorySummaryDto> Items);
 
-/// <summary>
-/// Lists the roots, or the children of one category (one level per request). Skeleton: also calls Inventory once to prove
-/// the gRPC path; a failed call is not fatal.
-/// </summary>
-public sealed class ListCategoriesHandler(ICategoryReadStore store, IInventoryClient inventory)
+/// <summary>Lists the roots, or the children of one category (one level per request).</summary>
+public sealed class ListCategoriesHandler(ICategoryReadStore store)
 {
     public async Task<Result<CategoryListDto>> HandleAsync(int? parentId, CancellationToken cancellationToken)
     {
         var categories = await store.ListChildrenAsync(parentId, cancellationToken).ConfigureAwait(false);
-        if (categories is null)
-        {
-            return Result<CategoryListDto>.Fail(ErrorCodes.NotFound);
-        }
-
-        string? probe;
-        try
-        {
-            probe = await inventory.ProbeAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // Architecture §5.3: if Inventory is down the page still renders, availability shows as unknown.
-            probe = null;
-        }
-
-        return Result<CategoryListDto>.Ok(new CategoryListDto([.. categories.Select(CategorySummaryDto.From)], probe));
+        return categories is null
+            ? Result<CategoryListDto>.Fail(ErrorCodes.NotFound)
+            : Result<CategoryListDto>.Ok(new CategoryListDto([.. categories.Select(CategorySummaryDto.From)]));
     }
 }

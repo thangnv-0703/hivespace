@@ -38,7 +38,7 @@ export async function seedSeller(world: ContractWorld, snapshot: { address: bool
   world.seller = { userId, shopId, roles }
   if (snapshot) {
     await world.service.db.query(
-      'insert into shop_snapshots ("ShopId","OwnerUserId","Name","PickupAddressSet","PayoutSet","Version","UpdatedAt") values ($1,$2,$3,$4,$5,$6,now())',
+      'insert into shop_snapshots ("ShopId","OwnerUserId","Name","SellerType","PickupAddressSet","PayoutSet","Version","UpdatedAt") values ($1,$2,$3,\'individual\',$4,$5,$6,now())',
       [shopId, userId, `Tiệm ${shopId.slice(0, 8)}`, snapshot.address, snapshot.payout, 3],
     )
   }
