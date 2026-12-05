@@ -10,6 +10,7 @@ Feature: View a product
     When a visitor registers as "E2E User" with a new email address
     Then a verification email arrives with subject "Verify your HiveSpace email"
     When the visitor opens the verification link
+    Then the page says "Email verified"
     And the visitor signs in from the home page
     Then the account menu shows the display name
     When the user follows the "Seller centre" link in the header

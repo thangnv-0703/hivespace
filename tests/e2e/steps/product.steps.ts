@@ -25,7 +25,7 @@ When('the seller publishes a product with a red variant in stock and a blue vari
   await page.getByTestId('choose-category').click()
   const picker = page.getByRole('dialog')
   // A leaf of the loaded tree that asks for no attributes.
-  for (const name of ['Toys - Mother & Baby', 'Diapers & Nappies', 'Nursing Pads']) {
+  for (const name of ['Toys - Mother & Baby', 'Pregnancy Preparation']) {
     await picker.getByRole('button', { name, exact: true }).click()
   }
   await picker.getByTestId('picker-use').click()
@@ -63,7 +63,7 @@ Then("the storefront shows the product's details, shop and return window", async
   await expect(page.getByTestId('description')).toHaveText(description, { useInnerText: true })
   await expect(page.getByTestId('description').locator('b')).toHaveCount(0)
   const main = page.getByRole('main')
-  for (const text of [world.shopName!, 'Individual seller', 'No reviews yet', 'No images yet', 'Returns accepted within 7 days', 'Nursing Pads']) {
+  for (const text of [world.shopName!, 'Individual seller', 'No reviews yet', 'No images yet', 'Returns accepted within 7 days', 'Pregnancy Preparation']) {
     await expect(main).toContainText(text)
   }
 })
