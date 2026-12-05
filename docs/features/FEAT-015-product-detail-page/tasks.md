@@ -1,7 +1,7 @@
 # Tasks: FEAT-015 — Product detail page
 
 > Executes: docs/features/FEAT-015-product-detail-page/technical-design.md
-> Status: pending · Last updated: 2026-12-05
+> Status: done · Last updated: 2026-12-05
 
 - [x] T1 — Contracts: add `getProduct` and `getProductAvailability` to `catalog.yaml`, remove `availabilityProbe`, update `GetAvailability` comments and deprecate `probe`; regenerate stubs and the API client (design §3.1–§3.4).
       Done when: spectral and `buf lint`/`buf breaking` pass and generated code is up to date.
@@ -27,5 +27,17 @@
 - [x] T11 — E2E: extend the hero flow for UC-009: seller opens a product from the list, visitor chooses variants and sees price and stock, deactivated product shows "not available".
       Done when: the scenario passes on desktop and 360 px against the local stack.
       Note (2026-12-05): passes on desktop and 360 px after the database reset.
-- [ ] T12 — Verify: reset local databases and re-seed; run all suites; measure TAC-015-4 at 50 concurrent users and record the result.
+- [x] T12 — Verify: reset local databases and re-seed; run all suites; measure TAC-015-4 at 50 concurrent users and record the result.
       Done when: every AC and TAC in design §6 is shown to pass.
+      Result (2026-12-05), on a reset local database:
+      - Green: .NET 1007 passed, 1 skipped (full-size seed measurement); Go; Python; web lint, typecheck, test, build; contract 262/262; system 12 passed, 1 skipped; E2E 29 passed, 1 skipped. `golangci-lint` is not installed here and was not run.
+      - Seed: the committed sample is still a placeholder (FEAT-039 T8), so the data is `tools/datagen/catalog_seed.py` (20 shops, 500 products) on the real category tree, plus the test runs' products (545 active).
+      - TAC-015-4, 50 concurrent users for 60 s through the gateway, Debug build, one machine, no non-200 responses:
+
+        | Load | Request | Requests/s | p50 | p95 | p99 |
+        | :-- | :-- | --: | --: | --: | --: |
+        | about 1 s think time | getProduct | 49 | 13 ms | 22 ms | 90 ms |
+        | about 1 s think time | availability | 49 | 5 ms | 9 ms | 74 ms |
+        | no think time | getProduct | 422 | 76 ms | 117 ms | 2175 ms |
+        | no think time | availability | 422 | 24 ms | 43 ms | 61 ms |
+
