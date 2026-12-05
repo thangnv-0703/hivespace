@@ -17,9 +17,9 @@
       Done when: gateway tests show anonymous GET forwarded and anonymous POST not (TAC-015-5).
 - [ ] T7 — Contract scenarios: `contracts/features/catalog/product-page.feature` with `@operation` tags; add a `GetAvailability` answer to `inventory-fake.ts`; update the system test that read the probe (design §6).
       Done when: `tests/contract` and `tests/system` pass.
-- [ ] T8 — Storefront logic and data: `variantSelection.ts`, `api.ts`, route, vi/en strings (design §5.4; FR-CAT-013, FR-CAT-014).
+- [x] T8 — Storefront logic and data: `variantSelection.ts`, `api.ts`, route, vi/en strings (design §5.4; FR-CAT-013, FR-CAT-014).
       Done when: unit tests for AC-015-2.1 to 2.4 and 2.8 pass; locale parity check passes.
-- [ ] T9 — Storefront page: build SCR-STF-003 from [ui-design.md](ui-design.md) (visual mockups in [mockups/](mockups/)), including `VariantSelector` in `web/packages/ui`, and wire both requests (design §5.4).
+- [x] T9 — Storefront page: build SCR-STF-003 from [ui-design.md](ui-design.md) (visual mockups in [mockups/](mockups/)), including `VariantSelector` in `web/packages/ui`, and wire both requests (design §5.4).
       Done when: component tests for AC-015-1.3, 1.5–1.7, 2.5–2.7, 2.9–2.11 pass; lint (Sheriff) and typecheck pass.
 - [ ] T10 — Seller centre: "View on storefront" for active rows (design §5.5; AC-015-4.1, 4.2; [ui-design.md](ui-design.md#scr-sel-003--product-list), mockup `mockups/SellerAction.dc.html`).
       Done when: component tests show it for active rows only.

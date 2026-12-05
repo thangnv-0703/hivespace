@@ -1,0 +1,26 @@
+{
+  "product": {
+    "loading": "Đang tải sản phẩm",
+    "noImage": "Chưa có hình ảnh",
+    "noReviews": "Chưa có đánh giá",
+    "choose": "Chọn {names} để xem giá và tình trạng hàng.",
+    "inStock": "Còn hàng",
+    "lowStock": "Chỉ còn {count} sản phẩm",
+    "soldOut": "Hết hàng",
+    "allSoldOut": "Tất cả phân loại của sản phẩm này đã hết hàng.",
+    "returnWindow": "Trả hàng trong {days} ngày",
+    "soldBy": "Người bán",
+    "sellerType": {
+      "individual": "Cá nhân",
+      "business": "Doanh nghiệp"
+    },
+    "specifications": "Thông tin chi tiết",
+    "description": "Mô tả sản phẩm",
+    "availabilityFailedTitle": "Chưa kiểm tra được tình trạng hàng",
+    "availabilityFailedMessage": "Thông tin và giá sản phẩm vẫn hiển thị bình thường. Hãy thử lại sau giây lát.",
+    "notFoundTitle": "Sản phẩm này hiện không có sẵn",
+    "notFoundMessage": "Sản phẩm có thể đã ngừng bán hoặc đường dẫn không đúng.",
+    "loadFailedTitle": "Chưa tải được sản phẩm",
+    "loadFailedMessage": "Hãy kiểm tra kết nối rồi thử lại."
+  }
+}
