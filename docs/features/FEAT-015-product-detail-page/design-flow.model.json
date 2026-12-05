@@ -1,0 +1,61 @@
+{
+ "meta": {"title":"FEAT-015 · Product detail page","subtitle":"Two public reads: product details and live availability. Click any component, arrow or pin.","description":"A visitor's storefront calls the gateway, which forwards to Catalog; Catalog reads its database and asks Inventory for availability over gRPC. Identity shop events feed Catalog's shop snapshot.","viewBox":[1180,620],
+  "footnote":"Source: technical-design.md in this folder."},
+ "frames":[
+  {"x":200,"y":30,"w":170,"h":300,"label":"Browser","style":"frame"},
+  {"x":600,"y":30,"w":200,"h":470,"label":"Services","style":"frame","labelPos":"bottom","tone":"service"},
+  {"x":900,"y":30,"w":200,"h":470,"label":"Stores","style":"dashed","labelPos":"bottom"}
+ ],
+ "nodes":[
+  {"id":"visitor","kind":"external","x":20,"y":90,"w":140,"h":56,"label":"Visitor","sub":"no sign-in","flow":"view"},
+  {"id":"seller","kind":"external","x":20,"y":230,"w":140,"h":56,"label":"Seller","sub":"product list","flow":"seller"},
+  {"id":"web","kind":"frontend","x":210,"y":90,"w":150,"h":56,"label":"Storefront","sub":"/products/{id}","desc":"Loads details and availability in parallel (D-1, D-8)."},
+  {"id":"sc","kind":"frontend","x":210,"y":230,"w":150,"h":56,"label":"Seller centre","sub":"View on storefront","desc":"Offered for Active rows only."},
+  {"id":"gw","kind":"security","x":420,"y":90,"w":130,"h":56,"label":"Gateway","sub":"anonymous GET","desc":"Route /v1/products/** for GET only."},
+  {"id":"cat","kind":"service","x":620,"y":90,"w":160,"h":56,"label":"Catalog","sub":"public product API","desc":"Applies the availability rule: over 10, 1 to 10, 0, unknown."},
+  {"id":"inv","kind":"service","x":620,"y":250,"w":160,"h":56,"label":"Inventory","sub":"GetAvailability","desc":"Returns on-hand minus reserved; 0 when retired."},
+  {"id":"idn","kind":"service","x":620,"y":400,"w":160,"h":56,"label":"Identity","sub":"shop events","desc":"Existing publisher; unchanged."},
+  {"id":"cdb","kind":"database","x":920,"y":90,"w":160,"h":56,"label":"catalogdb","sub":"shop + SellerType","desc":"Products and shop snapshot."},
+  {"id":"idb","kind":"database","x":920,"y":250,"w":160,"h":56,"label":"inventorydb","sub":"stock","desc":"Unchanged schema."},
+  {"id":"bus","kind":"backend","x":420,"y":400,"w":130,"h":56,"label":"Service Bus","sub":"events","sigil":"service"}
+ ],
+ "edges":[
+  {"id":"e1","from":"visitor","to":"web","s":"emphasis"},
+  {"id":"e2","from":"web","to":"gw","s":"emphasis","label":"GET","data":{"p":"getProduct, getProductAvailability","f":"REST · JSON","c":"public","s":"Anonymous"}},
+  {"id":"e3","from":"gw","to":"cat","s":"emphasis","data":{"p":"PublicProduct or ProductAvailability {variantId, state, remaining}; 404 common.not_found; 503 common.dependency_unavailable","f":"REST · JSON","c":"public","s":"Internal ingress"}},
+  {"id":"e4","from":"cat","to":"cdb","s":"default","label":"read","data":{"p":"Active product, shop name and seller type, names","f":"SQL","c":"internal","s":"Service-owned database"}},
+  {"id":"e5","from":"cat","to":"inv","s":"emphasis","label":"gRPC","data":{"p":"variant_ids → {variant_id, available}","f":"gRPC","c":"internal","s":"No token; internal ingress","w":"500 ms deadline"}},
+  {"id":"e6","from":"inv","to":"idb","s":"default","data":{"p":"Stock rows","f":"SQL","c":"internal","s":"Service-owned database"}},
+  {"id":"e7","from":"seller","to":"sc","s":"default"},
+  {"id":"e8","from":"sc","to":"web","s":"default","label":"link","data":{"p":"/products/{id}","f":"Browser navigation","c":"public","s":"Cross-host, same tab"}},
+  {"id":"e9","from":"idn","to":"bus","s":"dashed","data":{"p":"ShopRegistered, ShopChanged (sellerType)","f":"Event · JSON","c":"internal","s":"Outbox"}},
+  {"id":"e10","from":"bus","to":"cat","s":"dashed","fromSide":"right","toSide":"left","toAt":0.85,"via":[[580,428],[580,138]],"data":{"p":"Shop events into the snapshot","f":"Event · JSON","c":"internal","s":"Inbox, version check"},"label":"events","lx":580,"ly":300}
+ ],
+ "flows":{
+  "view":{"title":"View a product","color":"frontend","intro":"UC-009 main 1–3.","steps":[
+   {"e":["e1","e2","e3","e4"],"t":"<strong>Open the page</strong>: details come from catalogdb."},
+   {"e":["e5","e6"],"t":"<strong>Check availability</strong> for the live variants."},
+   {"e":["e3","e2"],"t":"<strong>Choose options</strong>: price and state show for the variant."}]},
+  "down":{"title":"Availability cannot be checked","button":"Stock down","color":"security","intro":"UC-009 exc 2b.","steps":[
+   {"e":["e2","e3","e4"],"t":"<strong>Details load</strong> as usual."},
+   {"e":["e5"],"t":"<strong>Inventory fails or passes 500 ms</strong>: 503."},
+   {"e":["e3","e2"],"t":"<strong>No stock claim</strong>; Retry refetches availability only."}]},
+  "gone":{"title":"Product not available","button":"Not available","color":"external","intro":"UC-009 exc 1a.","steps":[
+   {"e":["e1","e2","e3","e4"],"t":"<strong>Unknown, malformed or Inactive</strong>: 404 for everyone; the page links home."}]},
+  "seller":{"title":"Seller checks the listing","button":"Seller link","color":"frontend","steps":[
+   {"e":["e7","e8"],"t":"<strong>View on storefront</strong> from an Active row."},
+   {"e":["e2","e3"],"t":"<strong>Same public page</strong> as any visitor."}]},
+  "shop":{"title":"Seller type reaches Catalog","button":"Shop events","color":"service","steps":[
+   {"e":["e9","e10","e4"],"t":"<strong>Shop events</strong> store the seller type in the snapshot."}]}
+ },
+ "notes":[
+  {"id":"N1","on":"web","st":"decision","t":"D-1 Separate availability call","b":"Details never wait for stock."},
+  {"id":"N2","on":"cat","st":"decision","t":"D-2, D-3 State, not quantity","b":"A number only for 1–10; no stock record is unknown, never sold out."},
+  {"id":"N3","on":"inv","st":"decision","t":"D-4, D-5 Deadline and probe","b":"500 ms; <code>probe</code> deprecated, not removed."},
+  {"id":"N4","on":"cdb","st":"risk","t":"D-7 Reset local databases","b":"No backfill: reset, then re-seed the catalog."},
+  {"id":"G1","st":"decision","t":"D-6 Return window","b":"One required AppHost value, <code>Platform__ReturnWindowDays</code> = 7."},
+  {"id":"G2","st":"decision","t":"D-8, D-9 Address and placement","b":"<code>/products/{id}</code>; page lives in the catalog web feature."},
+  {"id":"G3","st":"consider","t":"Partial coverage","b":"Images, rating and add to cart arrive with FEAT-036, 033 and 021."}
+ ],
+ "sections":[{"type":"notes","title":"Decisions and open items"}]
+}

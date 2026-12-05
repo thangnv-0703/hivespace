@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chi tiết sản phẩm (di động)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1900px; background: #f9fafb">
+  <header style="height: 56px; background: #fff; border-bottom: 1px solid #e4e7ec; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px">
+    <a href="#" style="text-decoration: none; color: #101828; font: 700 20px 'Outfit',sans-serif; margin-right: auto">HiveSpace</a>
+    <button type="button" aria-label="Tìm kiếm" style="width: 44px; height: 44px; border: 0; background: transparent; color: #344054"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button type="button" aria-label="Giỏ hàng" style="width: 44px; height: 44px; border: 0; background: transparent; color: #344054"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 6H6"/></svg></button>
+    <button type="button" aria-label="Mở menu" style="width: 44px; height: 44px; border: 0; background: transparent; color: #344054"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </header>
+  <main style="padding: 24px 16px; display: flex; flex-direction: column; gap: 16px">
+    <div style="width: 100%; aspect-ratio: 1 / 1; background: #f2f4f7; border: 1px solid #e4e7ec; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+      <span style="font-size: 14px; color: #667085">Chưa có hình ảnh</span>
+    </div>
+    <section style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+      <p style="margin: 0; font-size: 14px; color: #667085">Áo thun nữ</p>
+      <h1 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 600">Áo thun cotton cổ tròn basic, form rộng</h1>
+      <p style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; color: #667085"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/></svg>Chưa có đánh giá</p>
+      <div aria-live="polite" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+        <span style="font-size: 24px; line-height: 32px; font-weight: 600; color: #d92d20; font-variant-numeric: tabular-nums">150.000 ₫ – 180.000 ₫</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #344054">Chọn Màu và Size để xem giá và tình trạng hàng.</p>
+      <fieldset style="border: 0; margin: 0; padding: 0">
+        <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #344054">Màu</legend>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 16px; border: 1px solid #667085; border-radius: 8px; background: #fff; font-size: 14px; color: #101828">Đỏ</button>
+          <button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 16px; border: 1px solid #667085; border-radius: 8px; background: #fff; font-size: 14px; color: #101828">Xanh</button>
+          <button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 16px; border: 1px solid #667085; border-radius: 8px; background: #fff; font-size: 14px; color: #101828">Đen</button>
+        </div>
+      </fieldset>
+      <fieldset style="border: 0; margin: 0; padding: 0">
+        <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #344054">Size</legend>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" aria-pressed="false" style="min-height: 44px; min-width: 56px; border: 1px solid #667085; border-radius: 8px; background: #fff; font-size: 14px; color: #101828">S</button>
+          <button type="button" aria-pressed="false" style="min-height: 44px; min-width: 56px; border: 1px solid #667085; border-radius: 8px; background: #fff; font-size: 14px; color: #101828">M</button>
+          <button type="button" aria-pressed="false" style="min-height: 44px; min-width: 56px; border: 1px solid #667085; border-radius: 8px; background: #fff; font-size: 14px; color: #101828">L</button>
+          <button type="button" aria-pressed="false" style="min-height: 44px; min-width: 56px; border: 1px solid #667085; border-radius: 8px; background: #fff; font-size: 14px; color: #101828">XL</button>
+        </div>
+      </fieldset>
+      <p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #344054"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Trả hàng trong 7 ngày</p>
+    </section>
+    <section style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600">Người bán</h2>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 999px; background: #dde9ff; color: #2a31d8; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">MS</span>
+        <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start">
+          <span style="font-size: 16px; font-weight: 600">Mây Store</span>
+          <span style="height: 22px; padding: 0 8px; border-radius: 4px; background: #f2f4f7; color: #344054; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">Cá nhân</span>
+        </div>
+      </div>
+    </section>
+    <section style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px">
+      <h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 600">Thông tin chi tiết</h2>
+      <dl style="margin: 0">
+        <div style="display: grid; grid-template-columns: 2fr 3fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #e4e7ec"><dt style="font-size: 14px; color: #667085">Chất liệu</dt><dd style="margin: 0; font-size: 14px">Cotton</dd></div>
+        <div style="display: grid; grid-template-columns: 2fr 3fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #e4e7ec"><dt style="font-size: 14px; color: #667085">Kiểu dáng</dt><dd style="margin: 0; font-size: 14px">Cơ bản, Rộng</dd></div>
+        <div style="display: grid; grid-template-columns: 2fr 3fr; gap: 16px; padding: 12px 0"><dt style="font-size: 14px; color: #667085">Xuất xứ</dt><dd style="margin: 0; font-size: 14px">Việt Nam</dd></div>
+      </dl>
+    </section>
+    <section style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px">
+      <h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 600">Mô tả sản phẩm</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 24px; white-space: pre-line">Áo thun 100% cotton, thấm hút mồ hôi, mặc mát cả ngày.
+Form rộng, phù hợp đi học và đi chơi.</p>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

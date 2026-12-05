@@ -1,0 +1,19 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-05T10:00:00Z" },
+  "title": "FEAT-015 · Product detail page (SCR-STF-003, SCR-SEL-003)",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 1240, "title": "SCR-STF-003 Product detail (Màu chosen, Size not yet; L sold out for Đỏ)", "expand": "fill" },
+    "VariantChosen.dc.html": { "x": 1360, "y": 0, "w": 1120, "h": 760, "title": "Summary: variant chosen (Only 3 left) and sold-out variant selected" },
+    "Mobile.dc.html": { "x": 2560, "y": 0, "w": 390, "h": 1900, "title": "SCR-STF-003 mobile 390 px" },
+    "PageStates.dc.html": { "x": 0, "y": 1360, "w": 1280, "h": 1240, "title": "States: loading, availability unavailable, all sold out, not available, load failed" },
+    "SellerAction.dc.html": { "x": 1360, "y": 1360, "w": 720, "h": 440, "title": "SCR-SEL-003 row menu: View on storefront (Active rows only)" }
+  },
+  "order": ["Main.dc.html", "VariantChosen.dc.html", "Mobile.dc.html", "PageStates.dc.html", "SellerAction.dc.html"],
+  "notes": {
+    "t1": { "x": 0, "y": -260, "text": "FEAT-015: Product detail page", "kind": "title1", "maxW": 2950 }
+  },
+  "designSystems": []
+}

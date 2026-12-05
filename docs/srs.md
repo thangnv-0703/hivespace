@@ -1,6 +1,6 @@
 # Software Requirements Specification: HiveSpace (MVP)
 
-> Version: 0.23 · Status: Draft (pending user confirmation of "Inferred" items) · Last updated: 2026-12-01
+> Version: 0.24 · Status: Draft (pending user confirmation of "Inferred" items) · Last updated: 2026-12-04
 > Requirement syntax: EARS   *(governs §3.1 statements and all amendments)*
 
 ## Revision History
@@ -10,6 +10,7 @@
 | 0.9 | 2026-11-14 | Requirements engineering (Claude) | Initial draft derived from `docs/product/prd.md` v1 and `docs/product/brainstorm-notes.md`. Not yet finalized. |
 | 0.10 | 2026-11-15 | Requirements engineering (Claude) | Change request CR-1 (all Must, user-requested, beyond the PRD): Google sign-in, change password, user profile, image upload (avatar, shop, product), email through Resend, extensible money model (VND only), vi/en localization. New areas FR-PROF, FR-MEDIA, FR-LOC, FR-CUR; new FR-AUTH-020..027, FR-NOTIF-014..015; new NFR-PERF-007, NFR-SEC-013..015, NFR-MNT-008..010, NFR-L10N-004, NFR-COST-004; EIR-SW-006..007, EIR-COM-005; use cases UC-025..028. FR-CAT-011 promoted to Must and reworded; OQ-10, OQ-11, OQ-25 resolved. |
 | 0.17 | 2026-11-25 | Clarify-feature (Claude), FEAT-012 | Modified FR-CAT-005: a value outside the product limits is also invalid; the limits are listed in its notes (user decision in the FEAT-012 feature spec). UC-005 4a updated. No requirement added or removed. |
+| 0.24 | 2026-12-04 | Clarify-feature (Claude), FEAT-015 | OQ-12 resolved: the return window is 7 days, one platform-wide configurable value (FR-CAT-015 notes). UC-009 gains exc 1a (product inactive or unknown) and exc 2b (availability cannot be checked). No requirement added, changed or removed. |
 | 0.23 | 2026-12-01 | Clarify-feature (Claude), FEAT-039 | Added FR-CAT-024 (a seed entry that breaks a rule is skipped and reported). Modified FR-CAT-016 and FR-CAT-017 notes (category load included; prepared dataset and sample; re-run only adds what is missing) and NFR-REL-007 (the 10 minutes does not count seed product loading). OQ-1 resolved: crawled Tiki products. UC-020 updated. |
 | 0.22 | 2026-11-30 | Clarify-feature (Claude), FEAT-013 | UC-006 updated: alt 2b (reactivate, refused when the shop is not ready, FR-SHOP-011), exc 3b (removing a variant with reserved stock is refused), exc 3c (the product changed since it was opened). No requirement added, changed or removed. |
 | 0.21 | 2026-11-27 | Clarify-feature (Claude), FEAT-014 review fixes | Modified FR-CAT-022 notes: picked and typed values together count toward a multi-value list's maximum; the first category file offers up to 1,000 options per such list. No requirement added or removed. |
@@ -222,7 +223,7 @@ Priority key: **Must** = explicit PRD P0; **Should** = implied by P0, marked `In
 | FR-CAT-012 | When a buyer opens a product page, the system shall show title, description, images, attributes, variants with price and availability, the shop and its seller type, the return window and the rating summary. | Must | Active | P0-3, US-2, US-10 | |
 | FR-CAT-013 | When a buyer selects a variant, the system shall show that variant's price and availability. | Must | Active | US-2 | |
 | FR-CAT-014 | While a variant has no available stock, the system shall show it as sold out and prevent adding it to the cart. | Must | Active | US-15 | |
-| FR-CAT-015 | The system shall show the platform's return window, in days, on every product page. | Must | Active | US-10 | Single platform-wide value (OQ-12). |
+| FR-CAT-015 | The system shall show the platform's return window, in days, on every product page. | Must | Active | US-10 | Single platform-wide value, 7 days, configurable (OQ-12). |
 | FR-CAT-016 | When the operator runs the seed command, the system shall load at least 200 Vietnamese products, with sellers, categories, variants and stock, into the catalog. | Must | Active | P0-3 | One command, which loads the category tree first (FR-CAT-019). The source is a dataset the operator prepares, outside the product, from crawled Tiki products (OQ-1 resolved); its shops are made up. The full dataset is kept outside the repository, and a loadable sample of at least 200 products inside it. |
 | FR-CAT-017 | When the operator runs the seed command more than once, the system shall not create duplicate records. | Should | Active | Inferred | A re-run, including after an interrupted run, adds only what is missing and never overwrites later changes. |
 | FR-CAT-018 | When a product is created, changed, deactivated or reactivated, the system shall reflect the change in browse and search results within 60 seconds. | Should | Active | Inferred | |
@@ -613,7 +614,7 @@ PRD questions are kept under their PRD numbers. New questions from this analysis
 | OQ-9 | RESOLVED by CR-2: separate services, a database each; record as an ADR | n/a | CON-4 |
 | OQ-10 | RESOLVED: provider is Resend (Mailpit locally); Notification is its own deployable (CR-3) | n/a | FR-NOTIF, EIR-SW-003 |
 | OQ-11 | RESOLVED by CR-1: product images use upload (FR-MEDIA-003) | n/a | FR-CAT-011 |
-| OQ-12 | Return window value (days) and where configured | No | FR-CAT-015, FR-RTN |
+| OQ-12 | RESOLVED (FEAT-015 spec, 2026-12-04): 7 days, one platform-wide configurable value | No | FR-CAT-015, FR-RTN |
 | OQ-13 | Timeout values: verification link (24 h proposed), reservation hold and payment window (15 min proposed), checkout step timeout (10 s proposed) | Before week 5 | FR-AUTH-005, FR-INV-007, FR-PAY-010, FR-CHK-007 |
 | OQ-14 | Auto-completion period after delivery (3 days proposed; shortened for demo) | No | FR-ORD-009 |
 | OQ-15 | Definition of a search "hit" (for example expected product in the top 10) | Before week 10 | FR-NLS-011 |

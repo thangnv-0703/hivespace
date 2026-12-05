@@ -311,6 +311,8 @@ graph LR
 - 2a. An AI review summary exists (Could): system shows it labelled AI-generated.
 
 **Exception flows**
+- 1a. Product inactive or unknown: system says the product is not available and offers a way back to the home page.
+- 2b. Availability cannot be checked: system shows the details and prices without stock information, says so and offers a retry.
 - 3a. Variant sold out: system shows sold out and disables add-to-cart.
 
 ### UC-010: Manage the cart
