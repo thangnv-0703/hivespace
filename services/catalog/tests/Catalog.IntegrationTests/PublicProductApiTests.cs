@@ -57,7 +57,9 @@ public sealed class PublicProductApiTests(PostgresFixture postgres) : IClassFixt
                 new AttributeDefinition(2, new LocalizedName("Xuất xứ", "Origin"), AttributeKind.List, false, 1, false),
                 new AttributeDefinition(3, new LocalizedName("Kiểu", "Style"), AttributeKind.Text, false, 1, false));
             db.AttributeValues.Add(new AttributeValue(21, 2, 0, new LocalizedName("Việt Nam", "Vietnam")));
-            db.CategoryAttributes.AddRange(new CategoryAttribute(10, 2, 0, false), new CategoryAttribute(10, 1, 1, false));
+            // AC-015-1.4: attribute 4 is linked and optional, and the seller left it blank, so it must not be listed.
+            db.Attributes.Add(new AttributeDefinition(4, new LocalizedName("Mùa", "Season"), AttributeKind.Text, false, 1, false));
+            db.CategoryAttributes.AddRange(new CategoryAttribute(10, 2, 0, false), new CategoryAttribute(10, 1, 1, false), new CategoryAttribute(10, 4, 2, false));
             db.ShopSnapshots.Add(ShopSnapshot.FromChange(shop, Guid.CreateVersion7(), "Tiệm Bánh An", "business", true, true, 2, now));
             db.Products.Add(_product);
             await db.SaveChangesAsync(Ct);

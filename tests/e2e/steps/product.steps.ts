@@ -71,7 +71,8 @@ Then("the storefront shows the product's details, shop and return window", async
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title(world.shopName!))
   await expect(page).toHaveTitle(`${title(world.shopName!)} | HiveSpace`)
   // Line breaks are kept and the markup is text (AC-015-1.2).
-  await expect(page.getByTestId('description')).toHaveText(description, { useInnerText: true })
+  // innerText compared exactly: toHaveText would collapse the line breaks and pass without them.
+  expect(await page.getByTestId('description').evaluate((el: HTMLElement) => el.innerText)).toBe(description)
   await expect(page.getByTestId('description').locator('b')).toHaveCount(0)
   const main = page.getByRole('main')
   for (const text of [world.shopName!, 'Individual seller', 'No reviews yet', 'No images yet', 'Returns accepted within 7 days', 'Pregnancy Preparation']) {

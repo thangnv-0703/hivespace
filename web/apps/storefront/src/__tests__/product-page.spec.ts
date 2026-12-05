@@ -129,6 +129,39 @@ describe('product page (SCR-STF-003)', () => {
     expect(price(en)).toBe('₫150,000 – ₫180,000')
   })
 
+  it('AC-015-2.1: shows a single price when every variant costs the same, and asks for a choice', async () => {
+    const same = { ...product, variants: product.variants.map((v) => ({ ...v, price: vnd(150000) })), priceRange: { min: vnd(150000), max: vnd(150000) } }
+    details = () => json(200, same)
+    const page = await open()
+    expect(price(page)).toBe('150.000 ₫')
+    expect(page.findAll('button[aria-pressed="true"]')).toHaveLength(0)
+    expect(page.text()).toContain('Chọn Màu để xem giá và tình trạng hàng.')
+  })
+
+  it('AC-015-2.2: with only one of two options chosen, keeps the range and claims no availability', async () => {
+    details = () =>
+      json(200, {
+        ...product,
+        options: [...product.options, { name: 'Size', values: ['M'] }],
+        variants: product.variants.map((v) => ({ ...v, optionValues: [...v.optionValues, 'M'] })),
+      })
+    const page = await open()
+    await chip(page, 'Đỏ').trigger('click')
+    expect(price(page)).toBe('150.000 ₫ – 180.000 ₫')
+    expect(badge(page).exists()).toBe(false)
+    expect(page.text()).toContain('Chọn Size để xem giá và tình trạng hàng.')
+  })
+
+  it('AC-015-2.4: a product without options shows its price and availability at once', async () => {
+    details = () =>
+      json(200, { ...product, options: [], variants: [{ variantId: 'red', optionValues: [], price: vnd(150000) }], priceRange: { min: vnd(150000), max: vnd(150000) } })
+    const page = await open()
+    expect(price(page)).toBe('150.000 ₫')
+    expect(badge(page).text()).toBe('Còn hàng')
+    expect(page.findAll('button[aria-pressed]')).toHaveLength(0)
+    expect(page.text()).not.toContain('để xem giá')
+  })
+
   it('AC-015-2.11: makes no stock claim when availability fails, and Retry recovers', async () => {
     availability = () => failure(503, 'common.dependency_unavailable')
     const page = await open()
