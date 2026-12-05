@@ -71,7 +71,7 @@ const specs: Record<string, ServiceSpec> = {
     connectionName: 'catalogdb',
     fakeIssuer: true,
     fakeInventory: true,
-    extraEnv: () => ({}),
+    extraEnv: () => ({ Platform__ReturnWindowDays: '7' }),
   },
 }
 

@@ -66,6 +66,7 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
             web.UseSetting("Auth:Issuer", Issuer);
             web.UseSetting("Auth:MetadataAddress", Issuer + ".well-known/openid-configuration");
             web.UseSetting("Database:MigrateOnStartup", "false");
+            web.UseSetting("Platform:ReturnWindowDays", "7");
             web.ConfigureTestServices(services =>
             {
                 // No broker here: the outbox relay and the inbox consumer stay off.

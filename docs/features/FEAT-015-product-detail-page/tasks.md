@@ -11,7 +11,7 @@
       Done when: migration applies up and down on an empty database; projection tests prove TAC-015-2 and both event types set seller type.
 - [x] T4 — Catalog availability rule and Inventory client: `Availability.cs`, `GetAvailabilityAsync`, drop the probe from the category list (design §3.3, §5.2).
       Done when: unit tests for 0, 1, 10, 11 and no record pass; `InventoryClientTests` proves the 500 ms deadline (TAC-015-3); architecture tests pass.
-- [ ] T5 — Catalog endpoints and return window: read store, two handlers, `ProductEndpoints`, `Platform:ReturnWindowDays` in AppHost and test fixtures (design §3.1, §3.2, §5.2, §5.3; FR-CAT-012, FR-CAT-013, FR-CAT-015).
+- [x] T5 — Catalog endpoints and return window: read store, two handlers, `ProductEndpoints`, `Platform:ReturnWindowDays` in AppHost and test fixtures (design §3.1, §3.2, §5.2, §5.3; FR-CAT-012, FR-CAT-013, FR-CAT-015).
       Done when: integration tests pass, including TAC-015-1 and TAC-015-6.
 - [ ] T6 — Gateway: anonymous GET route `products` (design §3.5).
       Done when: gateway tests show anonymous GET forwarded and anonymous POST not (TAC-015-5).

@@ -1,5 +1,6 @@
 using Catalog.Api;
 using Catalog.Api.Endpoints;
+using Catalog.Application.Features.Products;
 using Catalog.Infrastructure;
 using Catalog.Infrastructure.Persistence;
 using HiveSpace.BuildingBlocks.Errors;
@@ -25,9 +26,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddCatalogInfrastructure();
 builder.AddCatalogAuthentication();
+// Web host only: the operator commands above never show a product page.
+builder.Services.AddScoped<GetPublicProductHandler>();
+builder.Services.AddSingleton(sp => sp.GetRequiredService<IConfiguration>().GetValue<int?>("Platform:ReturnWindowDays") is { } days and > 0
+    ? new ReturnWindow(days)
+    : throw new InvalidOperationException("Platform:ReturnWindowDays must be set to a positive number of days (FR-CAT-015)."));
 builder.Services.AddHealthChecks().AddDbContextCheck<CatalogDbContext>("catalogdb", tags: ["ready"]);
 
 var app = builder.Build();
+
+// Fail at start-up, not on the first product page.
+app.Services.GetRequiredService<ReturnWindow>();
 
 app.UseApiErrors();
 app.MapDefaultEndpoints();
@@ -43,6 +52,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapCategoryEndpoints();
+app.MapProductEndpoints();
 app.MapSellerProductEndpoints();
 
 await app.RunAsync();
