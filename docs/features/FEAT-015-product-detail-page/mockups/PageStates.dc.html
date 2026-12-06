@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product page states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#3641f5}a:hover{color:#2a31d8}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1240px; box-sizing: border-box; background: #f9fafb; padding: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-content: start">
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #667085">Loading (details pending)</p>
+    <div aria-busy="true" style="display: grid; grid-template-columns: 2fr 3fr; gap: 16px">
+      <div style="aspect-ratio: 1 / 1; background: #f2f4f7; border-radius: 12px"></div>
+      <div style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="width: 40%; height: 14px; background: #f2f4f7; border-radius: 4px"></div>
+        <div style="width: 85%; height: 24px; background: #f2f4f7; border-radius: 4px"></div>
+        <div style="width: 60%; height: 24px; background: #f2f4f7; border-radius: 4px"></div>
+        <div style="width: 30%; height: 14px; background: #f2f4f7; border-radius: 4px"></div>
+        <div style="width: 160px; height: 38px; background: #f2f4f7; border-radius: 6px"></div>
+        <div style="display: flex; gap: 8px"><div style="width: 64px; height: 44px; background: #f2f4f7; border-radius: 8px"></div><div style="width: 64px; height: 44px; background: #f2f4f7; border-radius: 8px"></div><div style="width: 64px; height: 44px; background: #f2f4f7; border-radius: 8px"></div></div>
+        <div style="display: flex; gap: 8px"><div style="width: 56px; height: 44px; background: #f2f4f7; border-radius: 8px"></div><div style="width: 56px; height: 44px; background: #f2f4f7; border-radius: 8px"></div><div style="width: 56px; height: 44px; background: #f2f4f7; border-radius: 8px"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #667085">Availability can't be checked (503)</p>
+    <section style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600">Áo thun cotton cổ tròn basic, form rộng</h1>
+      <span style="font-size: 30px; line-height: 38px; font-weight: 600; color: #d92d20; font-variant-numeric: tabular-nums">₫165,000</span>
+      <div role="alert" style="display: flex; gap: 12px; padding: 16px; border: 1px solid #f04438; border-radius: 12px; background: #fef3f2">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="1.5" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <p style="margin: 0; font-size: 14px; font-weight: 600">We can't check availability right now</p>
+          <p style="margin: 0; font-size: 14px; color: #344054">The details and prices are still shown. Try again in a moment.</p>
+          <button type="button" style="align-self: flex-start; margin-top: 8px; height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #fff; color: #344054; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Retry</button>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #344054">Màu: Đỏ · Size: M — no badge, no sold-out marks</p>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #667085">Every variant sold out</p>
+    <section style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600">Áo thun cotton cổ tròn basic, form rộng</h1>
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+        <span style="font-size: 30px; line-height: 38px; font-weight: 600; color: #d92d20; font-variant-numeric: tabular-nums">₫150,000 – ₫180,000</span>
+        <span style="height: 22px; padding: 0 8px; border-radius: 4px; background: #f2f4f7; color: #344054; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">Sold out</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #344054">Every option of this product is sold out.</p>
+      <fieldset style="border: 0; margin: 0; padding: 0">
+        <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #344054">Màu</legend>
+        <div style="display: flex; gap: 8px">
+          <button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 16px; border: 1px dashed #667085; border-radius: 8px; background: #fff; color: #667085; font-size: 14px; text-decoration: line-through">Đỏ</button>
+          <button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 16px; border: 1px dashed #667085; border-radius: 8px; background: #fff; color: #667085; font-size: 14px; text-decoration: line-through">Xanh</button>
+          <button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 16px; border: 1px dashed #667085; border-radius: 8px; background: #fff; color: #667085; font-size: 14px; text-decoration: line-through">Đen</button>
+        </div>
+      </fieldset>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #667085">Product load failed (network or 5xx)</p>
+    <div role="alert" style="display: flex; gap: 12px; padding: 16px; border: 1px solid #f04438; border-radius: 12px; background: #fef3f2">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="1.5" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <p style="margin: 0; font-size: 14px; font-weight: 600">We couldn't load this product</p>
+        <p style="margin: 0; font-size: 14px; color: #344054">Check your connection and try again.</p>
+        <button type="button" style="align-self: flex-start; margin-top: 8px; height: 44px; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #fff; color: #344054; font-size: 14px; font-weight: 500">Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 8px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #667085">Not available (404: inactive, unknown or malformed id; same for its seller)</p>
+    <section role="alert" style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 64px 16px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+      <p style="margin: 0; font-size: 30px; font-weight: 600; color: #465fff">404</p>
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600">This product isn't available</h1>
+      <p style="margin: 0; font-size: 16px; color: #667085">It may no longer be sold, or the link may be wrong.</p>
+      <a href="#" style="height: 44px; padding: 0 16px; border-radius: 8px; background: #465fff; color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center">Go to home page</a>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

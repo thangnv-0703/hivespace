@@ -1,3 +1,4 @@
+import { ProductPage } from '@/features/catalog'
 import { CodeEntryPage, CodeRequestPage, RegisterPage, SignInPage, VerifyEmailPage } from '@/features/auth'
 import { HomePage } from '@/features/home'
 import { ChangePasswordPage, ProfilePage } from '@/features/profile'
@@ -19,6 +20,7 @@ export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: HomePage },
+    { path: '/products/:productId', name: 'product', component: ProductPage },
     { path: '/signin', name: 'signin', component: SignInPage, meta: { fullscreen: true } },
     { path: '/signin/code', name: 'signin-code', component: CodeRequestPage, meta: { fullscreen: true } },
     { path: '/signin/code/enter', name: 'signin-code-enter', component: CodeEntryPage, meta: { fullscreen: true } },

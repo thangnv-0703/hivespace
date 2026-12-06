@@ -133,7 +133,7 @@ func TestTac0136SellerMethodsNeedASellerToken(t *testing.T) {
 func TestTac0136GetAvailabilityStaysAnonymous(t *testing.T) {
 	h := start(t, fakeStore{})
 
-	if _, err := h.client.GetAvailability(context.Background(), &inventoryv1.GetAvailabilityRequest{}); err != nil {
+	if _, err := h.client.GetAvailability(context.Background(), &inventoryv1.GetAvailabilityRequest{VariantIds: []string{variant}}); err != nil {
 		t.Fatal(err)
 	}
 }

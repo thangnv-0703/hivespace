@@ -54,7 +54,7 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
         await using (var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>().UseNpgsql(connection).Options))
         {
             db.Categories.Add(new Category(CategoryId, null, 0, new LocalizedName("Thời trang", "Fashion"), true, null));
-            db.ShopSnapshots.Add(ShopSnapshot.FromChange(shop, _seller, "Tiệm Bánh An", true, true, 2, now));
+            db.ShopSnapshots.Add(ShopSnapshot.FromChange(shop, _seller, "Tiệm Bánh An", "individual", true, true, 2, now));
             db.Products.Add(_product);
             await db.SaveChangesAsync(Ct);
         }
@@ -66,6 +66,7 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
             web.UseSetting("Auth:Issuer", Issuer);
             web.UseSetting("Auth:MetadataAddress", Issuer + ".well-known/openid-configuration");
             web.UseSetting("Database:MigrateOnStartup", "false");
+            web.UseSetting("Platform:ReturnWindowDays", "7");
             web.ConfigureTestServices(services =>
             {
                 // No broker here: the outbox relay and the inbox consumer stay off.
@@ -134,7 +135,7 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
         // NFR-SEC-006, FR-ROLE-004: the other seller has a shop of their own and the Seller role.
         var other = Guid.CreateVersion7();
         await using var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>().UseNpgsql(_connection).Options);
-        db.ShopSnapshots.Add(ShopSnapshot.FromChange(Guid.CreateVersion7(), other, "Tiệm Khác", true, true, 2, DateTimeOffset.UtcNow));
+        db.ShopSnapshots.Add(ShopSnapshot.FromChange(Guid.CreateVersion7(), other, "Tiệm Khác", "individual", true, true, 2, DateTimeOffset.UtcNow));
         await db.SaveChangesAsync(Ct);
         var before = await StoredAsync(db);
 
@@ -280,7 +281,8 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
     {
         public List<StockChange> Changes { get; } = [];
 
-        public Task<string> ProbeAsync(CancellationToken cancellationToken) => Task.FromResult("reserved");
+        public Task<IReadOnlyDictionary<Guid, long>> GetAvailabilityAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
 
         public Task<IReadOnlyDictionary<Guid, StockLevel>> GetStockAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyDictionary<Guid, StockLevel>>(new Dictionary<Guid, StockLevel>());

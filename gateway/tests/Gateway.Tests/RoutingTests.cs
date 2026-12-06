@@ -62,6 +62,34 @@ public sealed class RoutingTests : IClassFixture<GatewayTestHost>
     }
 
     [Theory]
+    [InlineData("/v1/products/0193")]
+    [InlineData("/v1/products/0193/availability")]
+    public async Task Product_reads_reach_the_catalog_cluster_anonymously(string path)
+    {
+        using var client = _host.NewClient();
+
+        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+
+        response.EnsureSuccessStatusCode();
+        var echoed = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal("/catalog-cluster" + path, echoed.GetProperty("path").GetString());
+        Assert.Equal(string.Empty, echoed.GetProperty("authorization").GetString());
+    }
+
+    [Fact]
+    public async Task Tac_015_5_a_write_under_products_is_not_forwarded_anonymously()
+    {
+        using var client = _host.NewClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/v1/products/0193/reviews") { Content = JsonContent.Create(new { text = "x" }) };
+        request.Headers.Add("X-HS-CSRF", "1");
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.False(response.IsSuccessStatusCode);
+        Assert.DoesNotContain("catalog-cluster", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("/v1/categories?parentId=1789")]
     [InlineData("/v1/categories/1795")]
     public async Task Category_reads_reach_the_catalog_cluster_anonymously(string path)

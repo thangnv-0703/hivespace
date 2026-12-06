@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#3641f5}a:hover{color:#2a31d8}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1240px; background: #f9fafb">
+  <header style="background: #ffffff; border-bottom: 1px solid #e4e7ec">
+    <div style="max-width: 1440px; margin: 0 auto; padding: 0 24px; height: 80px; display: flex; align-items: center; gap: 16px">
+      <a href="#" style="text-decoration: none; color: #101828; font: 700 24px 'Outfit',sans-serif">HiveSpace</a>
+      <label style="flex: 1; max-width: 640px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; background: #fff">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" aria-label="Search products" placeholder="Tìm sản phẩm, ví dụ: áo khoác mỏng đi mưa dưới 300k" style="flex: 1; border: 0; outline: 0; font: 400 14px 'Outfit','Noto Sans',sans-serif; color: #101828">
+      </label>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+        <a href="#" style="font-size: 14px; font-weight: 500; color: #344054; text-decoration: none; padding: 0 8px">Seller centre</a>
+        <button type="button" style="height: 44px; padding: 0 12px; border: 1px solid #e4e7ec; border-radius: 8px; background: #fff; font-size: 14px; color: #344054">EN</button>
+        <a href="#" style="height: 44px; display: flex; align-items: center; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 500; color: #344054; text-decoration: none">Sign in</a>
+        <span style="width: 1px; height: 24px; background: #e4e7ec"></span>
+        <button type="button" aria-label="Cart" style="width: 44px; height: 44px; border: 0; background: transparent; color: #344054"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 6H6"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1440px; margin: 0 auto; padding: 32px 24px; box-sizing: border-box">
+    <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; align-items: start">
+      <div style="grid-column: span 5; display: flex; flex-direction: column; gap: 8px; align-items: center">
+        <div style="width: 100%; aspect-ratio: 1 / 1; background: #f2f4f7; border: 1px solid #e4e7ec; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+          <span style="font-size: 14px; color: #667085">No images yet</span>
+        </div>
+      </div>
+
+      <section style="grid-column: span 7; background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,.1); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; font-size: 14px; color: #667085">Women's T-shirts</p>
+        <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 600; color: #101828">Áo thun cotton cổ tròn basic, form rộng</h1>
+        <p style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; color: #667085"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/></svg>No reviews yet</p>
+        <div aria-live="polite" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+          <span style="font-size: 30px; line-height: 38px; font-weight: 600; color: #d92d20; font-variant-numeric: tabular-nums">₫150,000 – ₫180,000</span>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #344054">Choose Size to see the price and availability.</p>
+
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #344054">Màu: <span style="color: #101828">Đỏ</span></legend>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 16px; border: 1px solid #465fff; border-radius: 8px; background: #ecf3ff; color: #3641f5; font-size: 14px; display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Đỏ</button>
+            <button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 16px; border: 1px solid #667085; border-radius: 8px; background: #fff; color: #101828; font-size: 14px">Xanh</button>
+            <button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 16px; border: 1px solid #667085; border-radius: 8px; background: #fff; color: #101828; font-size: 14px">Đen</button>
+          </div>
+        </fieldset>
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #344054">Size</legend>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" aria-pressed="false" style="min-height: 44px; min-width: 56px; padding: 0 16px; border: 1px solid #667085; border-radius: 8px; background: #fff; color: #101828; font-size: 14px">S</button>
+            <button type="button" aria-pressed="false" style="min-height: 44px; min-width: 56px; padding: 0 16px; border: 1px solid #667085; border-radius: 8px; background: #fff; color: #101828; font-size: 14px">M</button>
+            <button type="button" aria-pressed="false" title="Sold out" style="min-height: 44px; min-width: 56px; padding: 0 16px; border: 1px dashed #667085; border-radius: 8px; background: #fff; color: #667085; font-size: 14px; text-decoration: line-through">L<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, sold out</span></button>
+            <button type="button" aria-pressed="false" style="min-height: 44px; min-width: 56px; padding: 0 16px; border: 1px solid #667085; border-radius: 8px; background: #fff; color: #101828; font-size: 14px">XL</button>
+          </div>
+        </fieldset>
+        <p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #344054"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Returns accepted within 7 days</p>
+      </section>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; margin-top: 32px; align-items: start">
+      <div style="grid-column: span 8; display: flex; flex-direction: column; gap: 16px">
+        <section style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,.1); padding: 24px">
+          <h2 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Specifications</h2>
+          <dl style="margin: 0">
+            <div style="display: grid; grid-template-columns: 2fr 3fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #e4e7ec"><dt style="font-size: 14px; color: #667085">Material</dt><dd style="margin: 0; font-size: 14px">Cotton</dd></div>
+            <div style="display: grid; grid-template-columns: 2fr 3fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #e4e7ec"><dt style="font-size: 14px; color: #667085">Style</dt><dd style="margin: 0; font-size: 14px">Basic, Oversized</dd></div>
+            <div style="display: grid; grid-template-columns: 2fr 3fr; gap: 16px; padding: 12px 0"><dt style="font-size: 14px; color: #667085">Origin</dt><dd style="margin: 0; font-size: 14px">Việt Nam</dd></div>
+          </dl>
+        </section>
+        <section style="background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,.1); padding: 24px">
+          <h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 600">Description</h2>
+          <p style="margin: 0; font-size: 16px; line-height: 24px; white-space: pre-line">Áo thun 100% cotton, thấm hút mồ hôi, mặc mát cả ngày.
+Form rộng, phù hợp đi học và đi chơi.
+
+&lt;b&gt;giảm giá&lt;/b&gt; cho đơn đầu tiên.</p>
+        </section>
+      </div>
+      <section style="grid-column: span 4; background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,.1); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 600">Sold by</h2>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 999px; background: #dde9ff; color: #2a31d8; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">MS</span>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start">
+            <span style="font-size: 16px; font-weight: 600">Mây Store</span>
+            <span style="height: 22px; padding: 0 8px; border-radius: 4px; background: #f2f4f7; color: #344054; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">Individual seller</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

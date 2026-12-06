@@ -160,6 +160,7 @@
       "stockFor": "Set stock for {title}",
       "moreFor": "More actions for {title}",
       "edit": "Edit",
+      "viewOnStorefront": "View on storefront",
       "defaultVariant": "Default",
       "dismiss": "Dismiss",
       "actionFailed": "We couldn't update \"{title}\". Try again.",

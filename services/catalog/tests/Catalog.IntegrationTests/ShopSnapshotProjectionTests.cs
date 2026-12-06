@@ -40,24 +40,24 @@ public sealed class ShopSnapshotProjectionTests(PostgresFixture postgres) : ICla
         return await scope.ServiceProvider.GetRequiredService<InboxDispatcher<CatalogDbContext>>().ProcessAsync(envelope, Ct);
     }
 
-    private static EventEnvelope Registered(Guid shopId, Guid owner) =>
+    private static EventEnvelope Registered(Guid shopId, Guid owner, string sellerType = "individual") =>
         EventEnvelope.Create("ShopRegistered", 1, "identity", shopId.ToString(), new
         {
             shopId,
             ownerUserId = owner,
             name = "Tiệm Bánh An",
-            sellerType = "individual",
+            sellerType,
             registeredAt = DateTimeOffset.UtcNow,
         });
 
-    private static EventEnvelope Changed(Guid shopId, Guid owner, int version, bool address, bool payout, string name = "Tiệm Bánh An") =>
+    private static EventEnvelope Changed(Guid shopId, Guid owner, int version, bool address, bool payout, string name = "Tiệm Bánh An", string sellerType = "individual") =>
         EventEnvelope.Create("ShopChanged", 1, "identity", shopId.ToString(), new
         {
             shopId,
             ownerUserId = owner,
             name,
             description = (string?)null,
-            sellerType = "individual",
+            sellerType,
             pickupAddressSet = address,
             payoutSet = payout,
             setupComplete = address && payout,
@@ -70,6 +70,42 @@ public sealed class ShopSnapshotProjectionTests(PostgresFixture postgres) : ICla
         await using var db = postgres.CreateContext();
         var s = await db.ShopSnapshots.SingleOrDefaultAsync(x => x.ShopId == shopId, Ct);
         return s is null ? null : (s.PickupAddressSet, s.PayoutSet, s.Version, s.Name);
+    }
+
+    private async Task<string> SellerTypeAsync(Guid shopId)
+    {
+        await using var db = postgres.CreateContext();
+        return (await db.ShopSnapshots.SingleAsync(x => x.ShopId == shopId, Ct)).SellerType;
+    }
+
+    [Fact]
+    public async Task Both_event_types_set_the_seller_type()
+    {
+        var (registeredShop, changedShop) = (Guid.CreateVersion7(), Guid.CreateVersion7());
+
+        await DeliverAsync(Registered(registeredShop, Guid.CreateVersion7(), "business"));
+        await DeliverAsync(Changed(changedShop, Guid.CreateVersion7(), 2, address: true, payout: true, sellerType: "business"));
+
+        Assert.Equal("business", await SellerTypeAsync(registeredShop));
+        Assert.Equal("business", await SellerTypeAsync(changedShop));
+
+        await DeliverAsync(Changed(registeredShop, Guid.CreateVersion7(), 2, address: true, payout: true, sellerType: "individual"));
+        Assert.Equal("individual", await SellerTypeAsync(registeredShop));
+    }
+
+    [Fact]
+    public async Task Tac_015_2_a_duplicate_or_stale_change_keeps_the_seller_type()
+    {
+        var (shopId, owner) = (Guid.CreateVersion7(), Guid.CreateVersion7());
+        await DeliverAsync(Registered(shopId, owner));
+        var change = Changed(shopId, owner, 3, address: true, payout: true, sellerType: "business");
+
+        await DeliverAsync(change);
+        Assert.Equal(InboxOutcome.Duplicate, await DeliverAsync(change));
+        await DeliverAsync(Changed(shopId, owner, 2, address: true, payout: true, sellerType: "individual"));
+        await DeliverAsync(Changed(shopId, owner, 3, address: true, payout: true, sellerType: "individual"));
+
+        Assert.Equal("business", await SellerTypeAsync(shopId));
     }
 
     private async Task<int> InboxRowsAsync(Guid eventId)

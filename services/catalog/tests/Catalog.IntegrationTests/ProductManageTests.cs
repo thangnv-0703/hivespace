@@ -598,7 +598,8 @@ public sealed class ProductManageTests(PostgresFixture postgres) : IClassFixture
 
         public bool IsRetired(Guid id) => _stock[id].Retired;
 
-        public Task<string> ProbeAsync(CancellationToken cancellationToken) => Task.FromResult("memory");
+        public Task<IReadOnlyDictionary<Guid, long>> GetAvailabilityAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
 
         public Task<IReadOnlyDictionary<Guid, StockLevel>> GetStockAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken)
         {
@@ -703,7 +704,7 @@ public sealed class ProductManageTests(PostgresFixture postgres) : IClassFixture
         public async Task AddShopAsync(Guid owner, Guid shop)
         {
             await using var db = Db();
-            db.ShopSnapshots.Add(ShopSnapshot.FromChange(shop, owner, "Tiệm Bánh An", true, true, 3, DateTimeOffset.UtcNow));
+            db.ShopSnapshots.Add(ShopSnapshot.FromChange(shop, owner, "Tiệm Bánh An", "individual", true, true, 3, DateTimeOffset.UtcNow));
             await db.SaveChangesAsync(Ct);
         }
 

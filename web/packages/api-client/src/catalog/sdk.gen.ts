@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateProductData, CreateProductErrors, CreateProductResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, GetMyProductData, GetMyProductErrors, GetMyProductResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListMyProductsData, ListMyProductsErrors, ListMyProductsResponses, PublishPingData, PublishPingErrors, PublishPingResponses, SetMyProductStatusData, SetMyProductStatusErrors, SetMyProductStatusResponses, SetMyProductStockData, SetMyProductStockErrors, SetMyProductStockResponses, UpdateMyProductData, UpdateMyProductErrors, UpdateMyProductResponses } from './types.gen';
+import type { CreateProductData, CreateProductErrors, CreateProductResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, GetMyProductData, GetMyProductErrors, GetMyProductResponses, GetProductAvailabilityData, GetProductAvailabilityErrors, GetProductAvailabilityResponses, GetProductData, GetProductErrors, GetProductResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListMyProductsData, ListMyProductsErrors, ListMyProductsResponses, PublishPingData, PublishPingErrors, PublishPingResponses, SetMyProductStatusData, SetMyProductStatusErrors, SetMyProductStatusResponses, SetMyProductStockData, SetMyProductStockErrors, SetMyProductStockResponses, UpdateMyProductData, UpdateMyProductErrors, UpdateMyProductResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -113,6 +113,20 @@ export const setMyProductStatus = <ThrowOnError extends boolean = false>(options
         ...options.headers
     }
 });
+
+/**
+ * Read one Active product as visitors see it (FR-CAT-012, FR-CAT-013, FR-CAT-015).
+ *
+ * Public read. An Inactive, unknown or malformed id gives the same 404, also to its own seller.
+ */
+export const getProduct = <ThrowOnError extends boolean = false>(options: Options<GetProductData, ThrowOnError>): RequestResult<GetProductResponses, GetProductErrors, ThrowOnError> => (options.client ?? client).get<GetProductResponses, GetProductErrors, ThrowOnError>({ url: '/v1/products/{productId}', ...options });
+
+/**
+ * Read the live availability of an Active product's variants (FR-CAT-014).
+ *
+ * Public read. One item per live variant, in grid order. The quantity is published only when low.
+ */
+export const getProductAvailability = <ThrowOnError extends boolean = false>(options: Options<GetProductAvailabilityData, ThrowOnError>): RequestResult<GetProductAvailabilityResponses, GetProductAvailabilityErrors, ThrowOnError> => (options.client ?? client).get<GetProductAvailabilityResponses, GetProductAvailabilityErrors, ThrowOnError>({ url: '/v1/products/{productId}/availability', ...options });
 
 /**
  * Publish a Ping event through the outbox (skeleton event path).

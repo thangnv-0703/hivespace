@@ -139,7 +139,7 @@ public sealed class SellerProductRequestTests
     private sealed class OneShop : IShopSnapshotStore
     {
         public Task<ShopSnapshot?> FindByOwnerAsync(Guid ownerUserId, CancellationToken cancellationToken) =>
-            Task.FromResult<ShopSnapshot?>(ShopSnapshot.Registered(Guid.NewGuid(), ownerUserId, "Tiệm", DateTimeOffset.UtcNow));
+            Task.FromResult<ShopSnapshot?>(ShopSnapshot.Registered(Guid.NewGuid(), ownerUserId, "Tiệm", "individual", DateTimeOffset.UtcNow));
 
         public Task<ShopSnapshot?> FindAsync(Guid shopId, CancellationToken cancellationToken) => throw new NotSupportedException();
 

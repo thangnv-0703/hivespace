@@ -7,6 +7,7 @@ export interface World {
   password: string
   verifyLink?: string
   shopName?: string
+  productUrl?: string
 }
 
 export const test = base.extend<{ world: World }>({

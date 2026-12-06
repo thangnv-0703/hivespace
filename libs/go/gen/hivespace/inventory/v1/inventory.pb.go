@@ -68,7 +68,9 @@ func (x *GetAvailabilityRequest) GetVariantIds() []string {
 type GetAvailabilityResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Items []*VariantAvailability `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
-	// Skeleton probe so the end-to-end path can show the call happened.
+	// Unused since FEAT-015, always empty.
+	//
+	// Deprecated: Marked as deprecated in hivespace/inventory/v1/inventory.proto.
 	Probe         string `protobuf:"bytes,2,opt,name=probe,proto3" json:"probe,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -111,6 +113,7 @@ func (x *GetAvailabilityResponse) GetItems() []*VariantAvailability {
 	return nil
 }
 
+// Deprecated: Marked as deprecated in hivespace/inventory/v1/inventory.proto.
 func (x *GetAvailabilityResponse) GetProbe() string {
 	if x != nil {
 		return x.Probe
@@ -505,10 +508,10 @@ const file_hivespace_inventory_v1_inventory_proto_rawDesc = "" +
 	"&hivespace/inventory/v1/inventory.proto\x12\x16hivespace.inventory.v1\"9\n" +
 	"\x16GetAvailabilityRequest\x12\x1f\n" +
 	"\vvariant_ids\x18\x01 \x03(\tR\n" +
-	"variantIds\"r\n" +
+	"variantIds\"v\n" +
 	"\x17GetAvailabilityResponse\x12A\n" +
-	"\x05items\x18\x01 \x03(\v2+.hivespace.inventory.v1.VariantAvailabilityR\x05items\x12\x14\n" +
-	"\x05probe\x18\x02 \x01(\tR\x05probe\"R\n" +
+	"\x05items\x18\x01 \x03(\v2+.hivespace.inventory.v1.VariantAvailabilityR\x05items\x12\x18\n" +
+	"\x05probe\x18\x02 \x01(\tB\x02\x18\x01R\x05probe\"R\n" +
 	"\x13VariantAvailability\x12\x1d\n" +
 	"\n" +
 	"variant_id\x18\x01 \x01(\tR\tvariantId\x12\x1c\n" +

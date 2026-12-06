@@ -107,7 +107,9 @@ export async function startFakeInventory(): Promise<FakeInventory> {
 
   const server = new grpc.Server()
   server.addService(service, {
-    GetAvailability: handle('GetAvailability', () => ({ items: [], probe: 'contract-fake' })),
+    GetAvailability: handle('GetAvailability', (request: { variantIds: string[] }) => ({
+      items: request.variantIds.filter((id) => stock.has(id)).map((id) => ({ variantId: id, available: level(id).available })),
+    })),
     GetStock: handle('GetStock', (request: { variantIds: string[] }) => ({ items: request.variantIds.filter((id) => stock.has(id)).map(level) })),
     ApplyStockChanges: handle('ApplyStockChanges', applyStockChanges),
   })

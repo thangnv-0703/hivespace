@@ -37,8 +37,9 @@ class InventoryServiceServicer:
     """
 
     def GetAvailability(self, request, context):
-        """GetAvailability returns available quantity per variant.
-        Walking skeleton: returns a fixed stub value; FEAT-012 and FEAT-015 make it real.
+        """GetAvailability returns available quantity per variant. 1..1000 UUIDs, otherwise INVALID_ARGUMENT with
+        ErrorInfo {reason "inventory.invalid_argument"}. Variants without a stock record are omitted; a retired variant
+        has 0 available. Anonymous: no bearer token (FEAT-013 D-9), internal ingress only.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')

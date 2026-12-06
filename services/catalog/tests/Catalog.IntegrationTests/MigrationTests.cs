@@ -242,6 +242,34 @@ public sealed class MigrationTests(PostgresFixture postgres) : IClassFixture<Pos
     }
 
     [Fact]
+    public async Task Tac_015_ShopSellerType_applies_down_to_ManageProducts_and_up_again()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using (var admin = postgres.CreateContext())
+        {
+            await admin.Database.ExecuteSqlRawAsync("CREATE DATABASE migration_seller_type", ct);
+        }
+
+        var connection = new NpgsqlConnectionStringBuilder(postgres.ConnectionString) { Database = "migration_seller_type" }.ConnectionString;
+        await using var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>().UseNpgsql(connection).Options);
+        var migrator = db.GetService<IMigrator>();
+        async Task<int> ShapeAsync() => await db.Database.SqlQueryRaw<int>(
+            """
+            SELECT ((SELECT count(*) FROM information_schema.columns WHERE table_name = 'shop_snapshots' AND column_name = 'SellerType' AND is_nullable = 'NO' AND column_default IS NULL)
+              + (SELECT count(*) FROM pg_constraint WHERE conname = 'CK_shop_snapshots_SellerType'))::int AS "Value"
+            """).SingleAsync(ct);
+
+        await migrator.MigrateAsync(cancellationToken: ct);
+        Assert.Equal(2, await ShapeAsync());
+
+        await migrator.MigrateAsync("20261201114644_ManageProducts", ct);
+        Assert.Equal(0, await ShapeAsync());
+
+        await migrator.MigrateAsync(cancellationToken: ct);
+        Assert.Equal(2, await ShapeAsync());
+    }
+
+    [Fact]
     public async Task Tac_012_9_product_checks_and_tree_foreign_keys_hold()
     {
         var ct = TestContext.Current.CancellationToken;

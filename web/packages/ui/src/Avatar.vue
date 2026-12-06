@@ -8,8 +8,10 @@ withDefaults(
     alt?: string
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
     status?: 'online' | 'offline' | 'busy' | 'none'
+    /** Shown when there is no image, in place of the icon (design.md §4.5). */
+    initials?: string
   }>(),
-  { src: undefined, alt: '', size: 'md', status: 'none' },
+  { src: undefined, alt: '', size: 'md', status: 'none', initials: undefined },
 )
 
 const sizes = { xs: 'size-6', sm: 'size-8', md: 'size-10', lg: 'size-12', xl: 'size-14', '2xl': 'size-16' }
@@ -22,7 +24,8 @@ const statusColors = { online: 'bg-feedback-success-icon', offline: 'bg-text-dis
   <span :class="['relative inline-flex shrink-0', sizes[size ?? 'md']]">
     <img v-if="src" :src="src" :alt="alt" class="size-full rounded-full object-cover" />
     <span v-else class="flex size-full items-center justify-center rounded-full bg-bg-subtle text-text-muted">
-      <UserRound :class="icons[size ?? 'md']" aria-hidden="true" />
+      <span v-if="initials" class="text-sm font-semibold" aria-hidden="true">{{ initials }}</span>
+      <UserRound v-else :class="icons[size ?? 'md']" aria-hidden="true" />
     </span>
     <span
       v-if="status && status !== 'none'"

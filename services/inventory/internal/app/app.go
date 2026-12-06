@@ -54,13 +54,18 @@ type Service struct {
 // New builds the application layer.
 func New(store Store) *Service { return &Service{store: store} }
 
-// GetAvailability is a stub (STUB: FEAT-015 reads real stock).
-func (s *Service) GetAvailability(_ context.Context, variantIDs []string) ([]domain.VariantAvailability, string) {
-	items := make([]domain.VariantAvailability, 0, len(variantIDs))
-	for _, id := range variantIDs {
-		items = append(items, domain.VariantAvailability{VariantID: id, Available: 0})
+// GetAvailability returns what can still be sold per variant, for buyers (FR-CAT-014). Same ids as GetStock;
+// variants without stock are left out.
+func (s *Service) GetAvailability(ctx context.Context, variantIDs []string) ([]domain.VariantAvailability, error) {
+	stocks, err := s.GetStock(ctx, variantIDs)
+	if err != nil {
+		return nil, err
 	}
-	return items, domain.SkeletonProbe
+	items := make([]domain.VariantAvailability, 0, len(stocks))
+	for _, st := range stocks {
+		items = append(items, domain.VariantAvailability{VariantID: st.VariantID, Available: st.Available()})
+	}
+	return items, nil
 }
 
 // HandleEvent processes one event once. It returns true if the event was new.

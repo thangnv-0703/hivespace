@@ -25,9 +25,9 @@ public sealed class SeedProductsHandlerTests
     private static SeedProductsOptions Fast(int idleMs = 30, int maxMs = 1000) =>
         new(TimeSpan.FromMilliseconds(2), TimeSpan.FromMilliseconds(idleMs), TimeSpan.FromMilliseconds(maxMs));
 
-    private static ShopSnapshot Ready(Guid shop) => ShopSnapshot.FromChange(shop, Guid.NewGuid(), "Tiệm", true, true, 3, Now);
+    private static ShopSnapshot Ready(Guid shop) => ShopSnapshot.FromChange(shop, Guid.NewGuid(), "Tiệm", "individual", true, true, 3, Now);
 
-    private static ShopSnapshot NoPayout(Guid shop) => ShopSnapshot.FromChange(shop, Guid.NewGuid(), "Tiệm", true, false, 2, Now);
+    private static ShopSnapshot NoPayout(Guid shop) => ShopSnapshot.FromChange(shop, Guid.NewGuid(), "Tiệm", "individual", true, false, 2, Now);
 
     private static int _line;
 
