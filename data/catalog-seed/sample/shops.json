@@ -1,0 +1,26 @@
+{
+ "formatVersion": 1,
+ "shops": [
+  {
+   "id": "01a0c450-6c00-70f6-a89a-f743b876f3c5",
+   "key": "own001",
+   "name": "Tiệm Lá Xanh",
+   "description": "Cửa hàng mẫu, hàng tổng hợp.",
+   "sellerType": "business"
+  },
+  {
+   "id": "01a0c450-6c00-7d41-a5a2-e31c886e29a4",
+   "key": "own002",
+   "name": "Góc Nhỏ Ban Mai",
+   "description": "Cửa hàng mẫu cho đồ dùng hằng ngày.",
+   "sellerType": "individual"
+  },
+  {
+   "id": "01a0c450-6c00-780b-989a-9ab37bd08f15",
+   "key": "own003",
+   "name": "Kho Hàng Mây Trắng",
+   "description": "Cửa hàng mẫu, nhiều ngành hàng.",
+   "sellerType": "business"
+  }
+ ]
+}

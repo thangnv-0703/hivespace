@@ -785,7 +785,7 @@
       "id": "G1",
       "st": "consider",
       "t": "Owner's sample pending",
-      "b": "T8 commits the owner's exported sample (≥ 200 products); until then tests use generated fixtures.",
+      "b": "T8 commits the owner's exported sample (≥ 40 products); until then tests use generated fixtures.",
       "r": "§8"
     },
     {

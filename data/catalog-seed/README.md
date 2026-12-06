@@ -2,7 +2,7 @@
 
 Input for the **Seed catalog** command (FEAT-039; design: `docs/features/FEAT-039-catalog-seed/technical-design.md` §3). Where the data comes from and what was accepted is in [`SOURCE.md`](SOURCE.md).
 
-The committed [`sample/`](sample/) is a small set (200 to 2,000 products in at least 3 shops). The full set uses the same layout and is kept **outside the repository**; locally it goes in the git-ignored `.local/catalog-seed/`. `tools/scripts/check_seed_sample.py` fails CI if another dataset is committed here.
+The committed [`sample/`](sample/) is a small set (40 to 2,000 products in at least 3 shops). The full set uses the same layout and is kept **outside the repository**; locally it goes in the git-ignored `.local/catalog-seed/`. `tools/scripts/check_seed_sample.py` fails CI if another dataset is committed here.
 
 ## Choosing the dataset
 The AppHost setting `Seed:Dataset` picks it: `sample` (the default) or a directory path, relative paths against the repo root. Changing it needs an AppHost restart. Each report names the dataset it read.
@@ -67,6 +67,6 @@ The report never prints the pattern, a password, a phone number or a bank number
 
 ## Checks
 ```powershell
-uv run --no-project python -I tools/scripts/check_seed_sample.py . --allow-missing-sample
+uv run --no-project python -I tools/scripts/check_seed_sample.py .
 ```
 `tools/datagen/catalog_seed.py` writes a valid dataset of N shops and M products for tests, with optional planted bad entries.

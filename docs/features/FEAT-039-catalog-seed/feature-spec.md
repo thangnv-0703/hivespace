@@ -18,7 +18,7 @@ Traces: FR-CAT-016, FR-CAT-019, NFR-REL-007, UC-020 main 1–2
 Acceptance criteria:
 - **AC-039-1.1** Given an empty environment, when the operator seeds it, then the category tree exists as FEAT-014 defines it, without the operator loading it separately.
 - **AC-039-1.2** Given the full dataset, when the operator seeds an empty environment, then every shop and product in it that breaks no rule exists.
-- **AC-039-1.3** Given only what is in the repository, when the operator seeds an empty environment with the sample, then at least 200 products exist, with their shops, variants and stock.
+- **AC-039-1.3** Given only what is in the repository, when the operator seeds an empty environment with the sample, then at least 40 products exist, with their shops, variants and stock.
 - **AC-039-1.4** Given a seeded product, then it is Active in the dataset's shop and leaf category, with the dataset's title, description, attribute values, options and variants.
 - **AC-039-1.5** Given a seeded variant, then it has the dataset's price in VND, its on-hand and available stock equal the dataset's stock, and its reserved stock is 0.
 - **AC-039-1.6** Given a seeded product, then it has no images, even when the dataset holds image links for it.
@@ -66,7 +66,7 @@ Traces: NFR-LEG-002, FR-CAT-016
 
 Acceptance criteria:
 - **AC-039-5.1** Given the repository, then it records that the seed data comes from crawled Tiki products, what the owner accepted (BR-039-9), and how the dataset is to be prepared (BR-039-10 to BR-039-13).
-- **AC-039-5.2** Given the repository, then it holds a sample of at least 200 products and not the full dataset.
+- **AC-039-5.2** Given the repository, then it holds a sample of at least 40 products and not the full dataset.
 - **AC-039-5.3** Given the sample's shop and product text, then it contains no phone number, email address, link, real shop name or "Tiki" mention. Image links, which are kept as data and not shown, are not part of this text.
 
 ## 3. Business rules
@@ -128,11 +128,12 @@ All questions were asked and answered on 2026-12-01.
 | Q17 | Agent | One shared password, made-up addresses, no email from seeding, stop without the password? | "Password, have pattern based on shop name." The other points were not changed. | BR-039-6, BR-039-7 |
 | Q18 | Agent | Shop names are public. How is the pattern protected? | The whole pattern is kept private. The option stated the risk: if someone works out the pattern from one password, they can sign in to every seeded shop. | BR-039-7; AC-039-4.6 |
 | Q19 | Agent | Is preparing the dataset part of this feature? | No, outside, as in FEAT-014. | §3 preparation rules; §4 |
-| Q20 | Agent | What is the sample in the repository? | At least 200 products, loadable. | AC-039-1.3, AC-039-5.2 |
+| Q20 | Agent | What is the sample in the repository? | At least 200 products, loadable. Lowered to at least 40 on 2026-12-06 (Q25). | AC-039-1.3, AC-039-5.2 |
 | Q21 | Agent | What does the seed do with an entry that breaks a rule? | Skip it and report. | BR-039-4; US-039-3; FR-CAT-024 |
 | Q22 | Agent | On an empty environment, does the seed load the categories too? | Yes. | BR-039-1; AC-039-1.1 |
 | Q23 | Agent | Apply the SRS changes (0.23)? | Apply them. | §6 |
 | Q24 | Agent | Should the seed also check product text for contacts, links and "Tiki"? | No, preparation only; the sample is checked. | §3 preparation rules; AC-039-5.3 |
+| Q25 | User | (2026-12-06, T8) The exported sample has 3 shops and 40 products. | Change the docs to fit the file: the sample holds at least 40 products. | AC-039-1.3, AC-039-5.2; SRS 0.25 |
 
 Open, deferred: none.
 
@@ -140,6 +141,7 @@ Open, deferred: none.
 | ID | Change | Before → after | SRS version |
 | :-- | :-- | :-- | :-- |
 | FR-CAT-016 | Notes modified | "One command; data source OQ-1." → one command that loads the category tree first; prepared dataset from crawled Tiki products with made-up shops; full dataset outside the repository, a loadable sample of at least 200 inside. | 0.23 |
+| FR-CAT-016 | Notes modified (Q25) | a loadable sample of at least 200 inside → at least 40 inside. | 0.25 |
 | FR-CAT-017 | Notes modified | — → a re-run, including after an interrupted run, adds only what is missing and never overwrites later changes. | 0.23 |
 | FR-CAT-024 | Added (Must) | — → skip a seed shop or product that breaks a rule, load the rest, report each skipped entry with its reason. | 0.23 |
 | NFR-REL-007 | Modified | Restorable in 10 minutes or less → the same, not counting the time to load seed products, which has no limit. | 0.23 |

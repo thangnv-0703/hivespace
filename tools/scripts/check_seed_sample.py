@@ -21,7 +21,7 @@ import unicodedata
 from collections.abc import Iterator
 from pathlib import Path
 
-MIN_PRODUCTS, MAX_PRODUCTS, MIN_SHOPS = 200, 2000, 3
+MIN_PRODUCTS, MAX_PRODUCTS, MIN_SHOPS = 40, 2000, 3
 
 PATTERNS: dict[str, re.Pattern[str]] = {
     "phone number": re.compile(r"(\+84|0)[\s.\-]?\d([\s.\-]?\d){8,9}"),
