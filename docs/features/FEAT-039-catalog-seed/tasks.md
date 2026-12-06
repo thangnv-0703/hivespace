@@ -107,7 +107,13 @@
       > Unverified: AC-039-1.2 at full size, TAC-039-1, TAC-039-3, and the arrival of all stock rows. No `full-size-run.md`, so the hosting ADR (§8) has no measured sizes.
       > To run it later: `tests/system/HiveSpace.SystemTests/CatalogSeedFullSizeTests.cs`, on empty databases.
 
-- [ ] T11 — Verify (design §6 all rows, TAC-039-1..6)
+      > **Second run (2026-12-06), stopped by the owner, not done.** Dataset: `tools/datagen/catalog_seed.py --shops 100 --products 30000 --bad-products 50 --tree data/category-tree --seed 39`, in `.local/full-seed/`.
+      > Measured before the stop: the **Seed catalog** command took 288 s, and all 29,950 valid products were in `catalogdb`. The products step's peak working set was 95 MB (TAC-039-3 met), as on 2026-12-02.
+      > Not met: stock rows arrived at about 430 a minute (21,350 of 70,451 after about 52 minutes). From about 15:00 UTC, Catalog's outbox relay was refused by the Service Bus emulator: "The maximum entity size has been reached or exceeded" on topic `hivespace-events`, then namespace throttling (error 50002). Its last send was at 15:18, with 53,157 events still unsent.
+      > The backlog of about 100,000 events (one `ProductChanged` per product, one `VariantCreated` per variant) fills the emulator topic. Each of its three subscriptions keeps every event, and Inventory's consumer (`libs/go/eventbus`: one receiver, 10 messages per receive, handled one at a time) drains them too slowly.
+      > Still unverified: AC-039-1.2 (all stock rows) and TAC-039-1. No `full-size-run.md` was written.
+
+- [x] T11 — Verify (design §6 all rows, TAC-039-1..6)
       Done when all of these pass:
       - every AC and TAC check;
       - `dotnet build HiveSpace.slnx && dotnet test --solution HiveSpace.slnx` (NetArchTest layer rules and `PortLayoutTests` included);
@@ -117,3 +123,11 @@
       - the system tests.
 
       Also: the RTM Design ref is present, and the §8 obligations for FEAT-018/019/032/036/037 are noted for those designs. Any check that needs T8's sample stays open until T8 is done.
+
+      > Done 2026-12-06, with exceptions the owner accepted: T10 was skipped at the owner's request, so **AC-039-1.2** (all stock rows at full size) and **TAC-039-1** stay unverified. TAC-039-3 was measured in T10's stopped run (95 MB).
+      > Results:
+      > - `dotnet build` passed (0 warnings). `dotnet test --solution HiveSpace.slnx` passed: 1,008 tests, 0 failed. The 1 skipped test is `CatalogSeedFullSizeTests`, which skips unless its dataset is set. NetArchTest, `PortLayoutTests` and the system tests are included.
+      > - `go test -short ./services/inventory/...` passed: 73 tests.
+      > - `check_seed_sample.py .` is ok, and its pytest passed: 18 tests.
+      > - The RTM Design refs for FR-CAT-016, FR-CAT-017 and FR-CAT-024 are present. The design's §8 holds the obligations for FEAT-018, 019, 032, 036 and 037.
+      > - gitleaks is not installed locally; it runs in CI (`.github/workflows/security.yml`) on push.
