@@ -30,7 +30,8 @@ public sealed class SkeletonTests(StackFixture stack)
             await gateway.GetStringAsync(new Uri("/v1/categories", UriKind.Relative), TestContext.Current.CancellationToken));
 
         // The tree is loaded by an operator command (FEAT-014), so a fresh stack returns an empty root list.
-        Assert.Equal(JsonValueKind.Array, body.RootElement.GetProperty("items").ValueKind);    }
+        Assert.Equal(JsonValueKind.Array, body.RootElement.GetProperty("items").ValueKind);
+    }
 
     [Fact]
     public async Task Ping_event_reaches_go_and_python_inboxes_once()
