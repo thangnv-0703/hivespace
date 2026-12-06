@@ -25,8 +25,12 @@ regexes = [
 
 # FEAT-039 catalog-seed sample: each product's "key" is a UUID idempotency key (data/catalog-seed/README.md), which the
 # generic-api-key rule reads as a key. Only a bare UUID is allowed, and only in that file; any other secret there is still reported.
-[[allowlists]]
-description = "Catalog-seed product keys (UUIDs)"
-condition = "AND"
-paths = ['''(^|/)data/catalog-seed/sample/products\.jsonl$''']
-regexes = ['''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''']
+# gitleaks 8.24 (CI) has no top-level [[allowlists]], so this extends the default rule (it keeps all its other attributes).
+[[rules]]
+id = "generic-api-key"
+
+    [[rules.allowlists]]
+    description = "Catalog-seed product keys (UUIDs)"
+    condition = "AND"
+    paths = ['''(^|/)data/catalog-seed/sample/products\.jsonl$''']
+    regexes = ['''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''']
