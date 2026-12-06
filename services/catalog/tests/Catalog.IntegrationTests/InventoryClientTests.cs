@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using Catalog.Application.Abstractions;
 using Catalog.Domain.Products;
@@ -169,12 +170,24 @@ public sealed class InventoryClientTests : IAsyncLifetime
     public async Task Tac_015_3_availability_gives_up_after_500_ms()
     {
         _server.Delay = TimeSpan.FromSeconds(30);
-        var started = DateTime.UtcNow;
+        var elapsed = TimeSpan.Zero;
 
-        await Assert.ThrowsAsync<InventoryUnavailableException>(() => CallAsync(c => c.GetAvailabilityAsync([Variant], Ct)));
+        // Times the call alone: building the client's host first is not part of the deadline, and is slow on a busy runner.
+        await Assert.ThrowsAsync<InventoryUnavailableException>(() => CallAsync(async c =>
+        {
+            var clock = Stopwatch.StartNew();
+            try
+            {
+                return await c.GetAvailabilityAsync([Variant], Ct);
+            }
+            finally
+            {
+                elapsed = clock.Elapsed;
+            }
+        }));
 
         // Below the 2 s of the seller calls, so the shorter deadline is what ended it.
-        Assert.InRange(DateTime.UtcNow - started, TimeSpan.FromMilliseconds(400), TimeSpan.FromMilliseconds(1900));
+        Assert.InRange(elapsed, TimeSpan.FromMilliseconds(400), TimeSpan.FromMilliseconds(1900));
     }
 
     [Fact]
