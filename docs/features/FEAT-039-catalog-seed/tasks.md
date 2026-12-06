@@ -76,9 +76,11 @@
 
       A second run is refused while a step is running. The command's behaviour is covered by the T9 system test.
 
-- [ ] T8 — Commit the owner's sample (design §3.2, §5.5; AC-039-1.3, 5.2, 5.3; feature-spec §7 "categories agree")
+- [x] T8 — Commit the owner's sample (design §3.2, §5.5; AC-039-1.3, 5.2, 5.3; feature-spec §7 "categories agree")
       Depends on the owner's export (design §8). Replace the placeholder with `data/catalog-seed/sample/` and drop `--allow-missing-sample` from CI.
-      Done when: `check_seed_sample.py` passes, and a Catalog integration test loads `data/category-tree` plus the sample with 0 products skipped and ≥ 200 added. If the owner's sample is not yet available, stop here and report T8 as blocked, not done.
+      Done when: `check_seed_sample.py` passes, and a Catalog integration test loads `data/category-tree` plus the sample with 0 products skipped and ≥ 40 added. If the owner's sample is not yet available, stop here and report T8 as blocked, not done.
+
+      > Done 2026-12-06. The owner's export has 3 shops and 40 products (103 variants), so the sample minimum was lowered from 200 to 40 (feature-spec Q25, SRS 0.25). `check_seed_sample.py .` (no flag) passes; `SeedSampleTests` loads `data/category-tree` plus the sample: 40 added, 0 skipped.
 
 - [x] T9 — System test across the stack (design §6 rows marked "System test"; AC-039-1.1, 1.3, 1.5, 1.9, 2.4, 4.1, 4.2, 4.3, 4.4, 4.5; TAC-039-6)
       `tests/system/HiveSpace.SystemTests/CatalogSeedFlowTests.cs`, which runs **Seed catalog** through `Aspire.Hosting.Testing` with a test pattern.

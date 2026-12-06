@@ -26,7 +26,7 @@ datagen = load("catalog_seed", ROOT / "tools" / "datagen" / "catalog_seed.py")
 SOURCE = "Tiki crawl. BR-039-9 accepted. BR-039-10 BR-039-11 BR-039-12 BR-039-13 BR-039-14\n"
 
 
-def make_repo(tmp_path: Path, shops: int = 3, products: int = 200) -> Path:
+def make_repo(tmp_path: Path, shops: int = 3, products: int = 40) -> Path:
     base = tmp_path / "data" / "catalog-seed"
     (base / "sample").mkdir(parents=True)
     (base / "SOURCE.md").write_text(SOURCE, encoding="utf-8")
@@ -93,7 +93,7 @@ def test_option_attribute_text_shop_and_description_fields_are_scanned(tmp_path)
 
 
 def test_too_few_or_too_many_products_and_shops_fail(tmp_path):
-    assert any("199 products" in p for p in checker.check(make_repo(tmp_path / "a", products=199)))
+    assert any("39 products" in p for p in checker.check(make_repo(tmp_path / "a", products=39)))
     assert any("2 shops" in p for p in checker.check(make_repo(tmp_path / "b", shops=2)))
     assert any("2001 products" in p for p in checker.check(make_repo(tmp_path / "c", products=2001)))
 

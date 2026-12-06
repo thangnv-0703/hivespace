@@ -141,7 +141,7 @@ All such problems are listed with the file and line. A field with the wrong type
 
 **Sample files:**
 - `data/catalog-seed/SOURCE.md` records the origin (crawled Tiki products), the owner's acceptance (BR-039-9) and the preparation rules BR-039-10..14 (AC-039-5.1).
-- The sample holds at least 200 products in at least 3 shops (AC-039-5.2). `tools/scripts/check_seed_sample.py` enforces this and AC-039-5.3 in CI (§5.6).
+- The sample holds at least 40 products in at least 3 shops (AC-039-5.2). `tools/scripts/check_seed_sample.py` enforces this and AC-039-5.3 in CI (§5.6).
 
 ### 3.3 Rules per entry (FR-CAT-024, BR-039-3, BR-039-4)
 Each entry is checked against every rule, and **all** reasons are reported (AC-039-3.3). The reason codes are the services' existing error codes, plus `seed.*` codes for the dataset itself. `seed.*` codes appear only in the report and are documented in the README, not in `error-codes.yaml` (D-12).
@@ -313,7 +313,7 @@ sequenceDiagram
 
 ### 5.6 Sample check (`tools/scripts/check_seed_sample.py`, run in CI beside `i18n_parity.py`)
 The script fails when any of these holds:
-- the sample has fewer than 200 products or fewer than 3 shops, or more than 2,000 products (so it is clearly not the full set; AC-039-5.2);
+- the sample has fewer than 40 products or fewer than 3 shops, or more than 2,000 products (so it is clearly not the full set; AC-039-5.2);
 - another dataset directory is committed under `data/catalog-seed/`;
 - any shop name or description, or any product title, description, option name, option value or attribute text, matches one of these (AC-039-5.3):
   - a phone number (`(\+84|0)[\s.\-]?\d([\s.\-]?\d){8,9}`);
@@ -329,7 +329,7 @@ The script fails when any of these holds:
 | :-- | :-- |
 | AC-039-1.1 | System test: on a fresh stack, **Seed catalog** with the sample → `categories` holds `data/category-tree`'s 5,266 rows; integration (Catalog): `seed-categories` on an empty database reports `APPLIED` with FEAT-014's counts. |
 | AC-039-1.2 | Integration (Catalog and Identity): a generated dataset of 100 shops and 30,000 products with known bad entries (T10) → every valid entry exists and only the planted ones are in the report. The owner's run on the real full set is recorded in the acceptance report (§8). |
-| AC-039-1.3 | System test: the committed sample alone → ≥ 200 rows in `products`, each with `variants`, each variant with a `stock` row in `inventorydb`, and the shops in `identitydb`; the report shows 0 skipped (T8). |
+| AC-039-1.3 | System test: the committed sample alone → ≥ 40 rows in `products`, each with `variants`, each variant with a `stock` row in `inventorydb`, and the shops in `identitydb`; the report shows 0 skipped (T8). |
 | AC-039-1.4 | Integration (Catalog): a seeded product has `Status = active`, `ShopId` = the dataset `shopId`, `CategoryId` = a leaf, and the title, description, `product_attribute_values`, `product_options` and `variants` equal to the dataset entry after FEAT-012's cleaning. |
 | AC-039-1.5 | System test: each seeded variant has `PriceAmount` and `PriceCurrency = 'VND'` from the dataset; in `inventorydb`, `stock.on_hand` = dataset stock and `reserved = 0`, so available = on-hand (FR-INV-001). |
 | AC-039-1.6 | Integration (Catalog): a dataset entry with `imageUrls` → the product loads and no column or table holds the links (Catalog has no image store yet; `ProductChanged` carries none). |
@@ -353,7 +353,7 @@ The script fails when any of these holds:
 | AC-039-4.5 | Integration (Identity): no `Seed:PasswordPattern`, an empty one, or one without a placeholder → step 1 exits 1 with `seed.password_pattern_missing` / `_invalid`; no row in `users` or `shops`. Command test: steps 2–4 do not run, so no category is loaded either. |
 | AC-039-4.6 | Integration (Identity): with a known test pattern, stdout, stderr and the captured log contain neither the pattern nor any generated password. Repo: the pattern file lives under the git-ignored `.local/`; `gitleaks` runs in CI. Review: no doc names a pattern. |
 | AC-039-5.1 | Review plus script: `data/catalog-seed/SOURCE.md` exists and names Tiki, BR-039-9's acceptance and the preparation rules BR-039-10..14 (the check script asserts the file and its headings). |
-| AC-039-5.2 | `check_seed_sample.py`: 200 to 2,000 products in `sample/`, no other dataset under `data/catalog-seed/`. |
+| AC-039-5.2 | `check_seed_sample.py`: 40 to 2,000 products in `sample/`, no other dataset under `data/catalog-seed/`. |
 | AC-039-5.3 | `check_seed_sample.py`: no phone, email, link or "tiki" in the scanned text fields; a planted-fixture unit test of the script proves each pattern is caught. |
 
 **Technical criteria**

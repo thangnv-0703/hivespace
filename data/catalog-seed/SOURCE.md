@@ -16,4 +16,4 @@ Preparing the dataset is the owner's work, outside the seed (Q19). The seed chec
 - **BR-039-14:** the data keeps the crawled image links (`imageUrls`).
 
 ## Where the data is
-`sample/` is the committed sample (200 to 2,000 products, at least 3 shops). The full dataset is kept outside the repository (BR-039-2).
+`sample/` is the committed sample (40 to 2,000 products, at least 3 shops). The full dataset is kept outside the repository (BR-039-2).
