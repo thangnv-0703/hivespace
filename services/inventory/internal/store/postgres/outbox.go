@@ -3,11 +3,13 @@ package postgres
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 
 	"hivespace.dev/libs/go/eventbus"
+	"hivespace.dev/services/inventory/internal/app"
 	"hivespace.dev/services/inventory/internal/domain"
 )
 
@@ -20,6 +22,54 @@ type stockChangedData struct {
 	Version   int64     `json:"version"`
 	ChangedAt time.Time `json:"changedAt"`
 }
+
+// ClaimUnsent locks up to n unsent events, oldest first, in a transaction the claim holds open.
+func (s Store) ClaimUnsent(ctx context.Context, n int) (app.Claim, error) {
+	tx, err := s.Pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	c := &claim{tx: tx}
+	rows, err := tx.Query(ctx,
+		`SELECT id::text, envelope::text FROM outbox WHERE sent_at IS NULL
+		 ORDER BY occurred_at, id LIMIT $1 FOR UPDATE SKIP LOCKED`, n)
+	if err != nil {
+		c.Release(ctx)
+		return nil, err
+	}
+	var id, body string
+	_, err = pgx.ForEachRow(rows, []any{&id, &body}, func() error {
+		e, err := eventbus.Decode([]byte(body))
+		if err != nil {
+			return fmt.Errorf("outbox row %s: %w", id, err)
+		}
+		c.ids = append(c.ids, id)
+		c.events = append(c.events, e)
+		return nil
+	})
+	if err != nil {
+		c.Release(ctx)
+		return nil, err
+	}
+	return c, nil
+}
+
+type claim struct {
+	tx     pgx.Tx
+	ids    []string
+	events []eventbus.Envelope
+}
+
+func (c *claim) Events() []eventbus.Envelope { return c.events }
+
+func (c *claim) MarkSent(ctx context.Context) error {
+	if _, err := c.tx.Exec(ctx, `UPDATE outbox SET sent_at = now() WHERE id = ANY($1::uuid[])`, c.ids); err != nil {
+		return err
+	}
+	return c.tx.Commit(ctx)
+}
+
+func (c *claim) Release(ctx context.Context) { _ = c.tx.Rollback(ctx) }
 
 // stageStockChanged adds one StockChanged per stock to the outbox, in the transaction that wrote it (ADR-0002).
 func stageStockChanged(ctx context.Context, tx pgx.Tx, stocks []domain.Stock) error {

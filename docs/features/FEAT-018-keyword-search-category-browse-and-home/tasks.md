@@ -34,7 +34,7 @@
   - 0 for a retired variant;
   - the payload validates against the schema;
   - the migration applies up and down.
-- [ ] T4 — Inventory outbox relay (design §5.3): `libs/go/eventbus` `Publisher`, `ClaimUnsent` and `MarkSent`, `RunOutboxRelay` started in `cmd/inventory`.
+- [x] T4 — Inventory outbox relay (design §5.3): `libs/go/eventbus` `Publisher`, `ClaimUnsent` and `MarkSent`, `RunOutboxRelay` started in `cmd/inventory`.
 
   Done when:
   - a Testcontainers test shows staged rows published in order and marked sent;
