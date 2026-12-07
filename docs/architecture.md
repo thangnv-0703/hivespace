@@ -244,6 +244,7 @@ All internal calls are gRPC (ADR-0019), use internal ingress only, pass a deadli
 | Order → Payment | Initiate online payment | Saga compensates (FR-CHK-006) |
 | Order → Identity | Address snapshot at checkout | Checkout fails with a retry message |
 | Catalog → Inventory | Availability on the product page; set on-hand | Product page shows availability as unknown; stock edit fails |
+| Search-AI → Catalog | Category tree, streamed on start and on `CategoryTreeChanged` (FEAT-018 D-10) | Search-AI keeps the last tree and retries; keyword search and the home feed are unaffected |
 | Catalog, Identity → Media | Confirm a media item is ready and owned by the caller | Attach fails; the existing image is kept (FR-MEDIA-008) |
 
 ### 5.4 Events
@@ -254,8 +255,9 @@ All events use the envelope in ADR-0002 and have a JSON schema in `contracts/eve
 | :-- | :-- | :-- | :-- |
 | `UserRegistered`, `UserProfileChanged`, `PasswordChanged`, `ExternalLoginLinked` | Identity | Notification | Carry email, language, display name; `UserRegistered` carries the verification token (risk R-6) |
 | `ShopRegistered`, `ShopChanged` | Identity | Catalog, Notification, Search-AI | Shop snapshot, owner ID |
-| `CategoryTreeChanged` | Catalog | Search-AI | Seeded; used by NL interpretation |
-| `ProductChanged` | Catalog | Search-AI | Full snapshot with a monotonic `version`; stale versions ignored (FR-CAT-018, FR-NLS-007) |
+| `CategoryTreeChanged` | Catalog | Search-AI | Carries no tree; Search-AI reads the tree over gRPC. Used by browse (FEAT-018) and NL interpretation |
+| `ProductChanged` | Catalog | Search-AI | Full snapshot with a monotonic `version` and `createdAt`; stale versions ignored (FR-CAT-018, FR-NLS-007) |
+| `StockChanged` | Inventory | Search-AI | Available quantity per variant with a monotonic `version`; "Sold out" on result cards (FEAT-018 D-3). Every change to on-hand or reserved publishes it |
 | `VariantCreated` | Catalog | Inventory | Initial on-hand |
 | `ReviewChanged` | Catalog | Search-AI | Rating and count for result cards |
 | `CheckoutCompleted` | Order | Cart | Lines purchased; Cart removes them idempotently (FR-CHK-010) |

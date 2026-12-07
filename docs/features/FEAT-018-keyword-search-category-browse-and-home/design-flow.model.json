@@ -1,0 +1,85 @@
+{
+ "meta": {"title":"FEAT-018 · Keyword search, category browse and home","subtitle":"Search-AI builds its own read model from events and serves home, search and browse. Click any component, arrow or pin.","description":"The storefront calls one public search endpoint through the gateway. Search-AI answers from its Postgres read model, which Catalog's ProductChanged, Identity's shop events and Inventory's new StockChanged keep current; the category tree is pulled from Catalog over gRPC.","viewBox":[1180,720],
+  "footnote":"Source: technical-design.md in this folder (§3 contracts, §5 components, §7 decisions)."},
+ "frames":[
+  {"x":200,"y":30,"w":170,"h":270,"label":"Browser","style":"frame"},
+  {"x":600,"y":30,"w":200,"h":590,"label":"Services","style":"frame","labelPos":"bottom","tone":"service"},
+  {"x":900,"y":30,"w":200,"h":450,"label":"Stores","style":"dashed","labelPos":"bottom"}
+ ],
+ "nodes":[
+  {"id":"visitor","kind":"external","x":20,"y":60,"w":140,"h":56,"label":"Visitor","sub":"no sign-in","flow":"search","desc":"Anyone; home, browse and search are public (BR-018-1)."},
+  {"id":"seller","kind":"external","x":20,"y":220,"w":140,"h":56,"label":"Seller","sub":"edits products","flow":"index","desc":"Creates, edits, deactivates products and sets stock (FEAT-012, FEAT-013)."},
+  {"id":"web","kind":"frontend","x":210,"y":60,"w":150,"h":56,"label":"Storefront","sub":"/, /search, /categories","desc":"HomePage (banner, category grid, newest feed), SearchResultsPage, CategoryStrip, HeaderSearch, CategoryTree (lazy, through Catalog listCategories). State lives in the URL; Load more drops duplicate product ids (D-5, D-7)."},
+  {"id":"sc","kind":"frontend","x":210,"y":220,"w":150,"h":56,"label":"Seller centre","sub":"product pages","desc":"Unchanged; its writes trigger the events below."},
+  {"id":"gw","kind":"security","x":420,"y":60,"w":130,"h":56,"label":"Gateway","sub":"anonymous GET","desc":"New routes search and search-root (GET only) to search-ai; /v1/search-ai/** removed (§3.6)."},
+  {"id":"sa","kind":"service","x":620,"y":60,"w":160,"h":56,"label":"Search-AI","sub":"query + indexing","desc":"FastAPI. features/keyword_search: GET /v1/search, GET /v1/search/categories/top. features/indexing: ProductChanged, ShopRegistered/Changed, StockChanged, CategoryTreeChanged consumers with inbox and version checks (§5.1)."},
+  {"id":"cat","kind":"service","x":620,"y":220,"w":160,"h":56,"label":"Catalog","sub":"+ gRPC tree server","desc":"Adds createdAt to ProductChanged and its first gRPC server, CatalogService.ListCategoryTree, streamed over h2c (D-10)."},
+  {"id":"inv","kind":"service","x":620,"y":380,"w":160,"h":56,"label":"Inventory","sub":"+ StockChanged relay","desc":"Bumps stock.version, stages StockChanged per changed variant in the same transaction, and runs a new Go outbox relay (§5.3)."},
+  {"id":"idn","kind":"service","x":620,"y":520,"w":160,"h":56,"label":"Identity","sub":"shop events","desc":"Unchanged publisher of ShopRegistered and ShopChanged."},
+  {"id":"bus","kind":"backend","x":420,"y":380,"w":130,"h":56,"label":"Service Bus","sub":"search-ai sub","sigil":"service","desc":"One topic; new subscription search-ai-events (§5.4)."},
+  {"id":"sdb","kind":"database","x":920,"y":60,"w":160,"h":56,"label":"searchdb","sub":"read model, FTS","desc":"products (tsvector over unaccent, category_path, prices), product_versions, product_variants, variant_stock, shops, categories, inbox (§4.1)."},
+  {"id":"cdb","kind":"database","x":920,"y":220,"w":160,"h":56,"label":"catalogdb","sub":"products, categories","desc":"No schema change."},
+  {"id":"idb","kind":"database","x":920,"y":380,"w":160,"h":56,"label":"inventorydb","sub":"stock + version","desc":"Migration 0004_stock_version; outbox rows for StockChanged."}
+ ],
+ "edges":[
+  {"id":"e1","from":"visitor","to":"web","s":"emphasis"},
+  {"id":"e2","from":"web","to":"gw","s":"emphasis","label":"GET","data":{"p":"searchProducts (q | categoryId, minPrice, maxPrice, sort, page), listTopCategories; listCategories?parentId for the tree","f":"REST · JSON","c":"public","s":"Anonymous"}},
+  {"id":"e3","from":"gw","to":"sa","s":"emphasis","data":{"p":"SearchResults {items[productId, title, shop, price{min,max}, soldOut], total, page, pageSize, category?{path, children}}; 400 common.validation_failed, search.price_range_invalid; 404; 503","f":"REST · JSON","c":"public","s":"Internal ingress"}},
+  {"id":"e4","from":"sa","to":"sdb","s":"emphasis","fromAt":0.3,"toAt":0.3,"label":"query","data":{"p":"FTS match + category_path + price EXISTS; ORDER BY … product_id; LIMIT 20; count(*)","f":"SQL","c":"public","s":"Service-owned database; 2 s statement timeout"}},
+  {"id":"e5","from":"gw","to":"cat","s":"default","fromSide":"bottom","fromAt":0.75,"toSide":"left","toAt":0.5,"data":{"p":"listCategories?parentId (tree levels); seller product and stock writes","f":"REST · JSON","c":"internal","s":"Anonymous reads; seller session for writes"}},
+  {"id":"e6","from":"cat","to":"cdb","s":"default","label":"r/w","data":{"p":"Products, categories, outbox","f":"SQL","c":"internal","s":"Service-owned database"}},
+  {"id":"e7","from":"seller","to":"sc","s":"default"},
+  {"id":"e8","from":"sc","to":"gw","s":"default","fromAt":0.3,"toSide":"bottom","toAt":0.3,"label":"write","data":{"p":"create / update / status / stock","f":"REST · JSON","c":"internal","s":"Seller session"}},
+  {"id":"e9","from":"cat","to":"inv","s":"default","label":"gRPC","data":{"p":"ApplyStockChanges (existing)","f":"gRPC","c":"internal","s":"Seller bearer token"}},
+  {"id":"e10","from":"inv","to":"idb","s":"default","data":{"p":"stock version + 1; outbox StockChanged","f":"SQL","c":"internal","s":"One transaction"}},
+  {"id":"e11","from":"cat","to":"bus","s":"dashed","fromSide":"left","fromAt":0.8,"toSide":"right","toAt":0.2,"via":[[575,265],[575,391]],"label":"events","lx":560,"ly":330,"data":{"p":"ProductChanged v1 (+ createdAt), CategoryTreeChanged","f":"Event · JSON","c":"internal","s":"Outbox"}},
+  {"id":"e12","from":"inv","to":"bus","s":"dashed","fromSide":"left","toSide":"right","fromAt":0.6,"toAt":0.6,"data":{"p":"StockChanged v1 {variantId, available, version, changedAt}","f":"Event · JSON","c":"internal","s":"New Go outbox relay; Subject = eventType"}},
+  {"id":"e13","from":"idn","to":"bus","s":"dashed","fromSide":"left","toSide":"bottom","data":{"p":"ShopRegistered, ShopChanged (name, version)","f":"Event · JSON","c":"internal","s":"Outbox"}},
+  {"id":"e14","from":"bus","to":"sa","s":"dashed","fromSide":"right","fromAt":0.9,"toSide":"left","toAt":0.8,"via":[[590,430],[590,105]],"label":"deliver","lx":592,"ly":170,"data":{"p":"All four event types","f":"Event · JSON","c":"internal","s":"Inbox row + effect in one transaction; stale versions dropped","w":"Freshness target 60 s (FR-CAT-018)"}},
+  {"id":"e15","from":"sa","to":"sdb","s":"dashed","fromAt":0.7,"toAt":0.7,"label":"upsert","data":{"p":"products, variants, variant_stock, shops, categories","f":"SQL","c":"internal","s":"Service-owned database"}},
+  {"id":"e16","from":"sa","to":"cat","s":"security","fromSide":"bottom","toSide":"top","label":"tree","data":{"p":"ListCategoryTree → stream CategoryNode {id, parent_id, name_vi, name_en, position, image_url}","f":"gRPC stream","c":"internal","s":"Anonymous; internal ingress only (TAC-018-6)","w":"10 s deadline"}}
+ ],
+ "flows":{
+  "home":{"title":"Open the home page","button":"Home","color":"frontend","intro":"UC-007 alt 1b; US-018-1, US-018-8.","steps":[
+   {"e":["e1","e2","e3","e4"],"t":"<strong>Top categories</strong>: every root, ordered by active-product count, then file order."},
+   {"e":["e2","e3","e4"],"t":"<strong>Newest feed</strong>: <code>GET /v1/search?sort=newest</code>, 20 at a time with the total."},
+   {"e":["e3","e2"],"t":"<strong>Load more</strong> asks for the next page and drops duplicates."}]},
+  "search":{"title":"Search by keyword","button":"Keyword","color":"frontend","intro":"UC-007 main 1–4, alt 1a; US-018-2, US-018-4.","steps":[
+   {"e":["e1","e2","e3"],"t":"<strong>Submit</strong> a non-blank <code>q</code>, optionally with price and sort."},
+   {"e":["e4"],"t":"<strong>Match</strong> unaccented title and description; rank by relevance."},
+   {"e":["e3","e2"],"t":"<strong>Results</strong> with total, sold-out marks and shop names; breadcrumb <code>Home › Search for \"q\"</code>."}]},
+  "browse":{"title":"Browse a category","button":"Browse","color":"frontend","intro":"UC-007 main; US-018-3.","steps":[
+   {"e":["e1","e2","e3","e4"],"t":"<strong>Open /categories/{id}</strong>: products at or below it, newest first, plus path and children."},
+   {"e":["e2","e5","e6"],"t":"<strong>Expand the tree</strong>: further levels come from Catalog's listCategories."},
+   {"e":["e3","e2"],"t":"<strong>Pick another node</strong>: one category at a time."}]},
+  "index":{"title":"A product change reaches search","button":"Product change","color":"service","intro":"US-018-7, FR-CAT-018.","steps":[
+   {"e":["e7","e8","e5","e6"],"t":"<strong>Seller saves</strong>; Catalog stages ProductChanged."},
+   {"e":["e11","e14"],"t":"<strong>Event delivered</strong> to Search-AI's subscription."},
+   {"e":["e15"],"t":"<strong>Upsert or delete</strong> by version; visible within 60 s."}]},
+  "stock":{"title":"Stock marks a card sold out","button":"Stock change","color":"service","intro":"BR-018-10; D-3.","steps":[
+   {"e":["e7","e8","e5","e9","e10"],"t":"<strong>Seller sets stock</strong>; Inventory bumps the version and stages StockChanged."},
+   {"e":["e12","e14"],"t":"<strong>Relay publishes</strong>; Search-AI receives it."},
+   {"e":["e15"],"t":"<strong>variant_stock</strong> updated; every variant at 0 means Sold out."}]},
+  "tree":{"title":"Category tree refresh","button":"Tree","color":"security","intro":"D-10, D-11.","steps":[
+   {"e":["e11","e14"],"t":"<strong>CategoryTreeChanged</strong> after a load (or Search-AI starts with no tree)."},
+   {"e":["e16"],"t":"<strong>Stream the tree</strong> from Catalog over gRPC."},
+   {"e":["e15"],"t":"<strong>Replace categories</strong> and recompute every product's category_path."}]},
+  "down":{"title":"Search index unavailable","button":"Index down","color":"external","intro":"D-9, NFR-REL-008.","steps":[
+   {"e":["e2","e3","e4"],"t":"<strong>Database fails or passes 2 s</strong>: 503 common.dependency_unavailable."},
+   {"e":["e3","e2"],"t":"<strong>Error with Retry</strong>; no other service is involved."}]}
+ },
+ "notes":[
+  {"id":"N1","on":"sa","st":"decision","t":"D-1 One search endpoint","b":"Home, keyword and browse share filters, sort and paging; q with categoryId is refused."},
+  {"id":"N2","on":"sdb","st":"decision","t":"D-2 unaccent + simple FTS","b":"Title weight A, description B, <code>ts_rank_cd</code>. Trigram waits for FEAT-019's evaluation."},
+  {"id":"N3","on":"inv","st":"decision","t":"D-3 StockChanged per variant","b":"User choice: availability in the read model, no call at query time."},
+  {"id":"N4","on":"cat","st":"decision","t":"D-4, D-10 createdAt and gRPC tree","b":"Newest = first listed. Catalog's first gRPC server streams about 6,100 nodes."},
+  {"id":"N5","on":"web","st":"decision","t":"D-5, D-7 Paging and URLs","b":"Offset pages with product_id tiebreak; <code>/search</code> and <code>/categories/{id}</code>, state in the URL."},
+  {"id":"N6","on":"bus","st":"risk","t":"D-8 No backfill","b":"Reset local databases and re-seed; a shared environment needs a re-publish first."},
+  {"id":"N7","on":"inv","st":"risk","t":"Reservations must publish","b":"FEAT-017 and later must stage StockChanged on every reserved change."},
+  {"id":"G1","st":"decision","t":"D-6 Category in the response","b":"Path and children come with browse results, avoiding getCategory's heavy leaf payload."},
+  {"id":"G2","st":"decision","t":"D-9 Freshness and failure","b":"Events within 60 s; store down → 503 and Retry; index behind → briefly stale."},
+  {"id":"G3","st":"decision","t":"D-11 Tree on start","b":"Loaded when empty and on every CategoryTreeChanged; products indexed earlier get their path then."},
+  {"id":"G4","st":"consider","t":"Architecture amended","b":"§5.3 Search-AI → Catalog; §5.4 StockChanged and ProductChanged.createdAt."}
+ ],
+ "sections":[{"type":"notes","title":"Decisions and open items"}]
+}
