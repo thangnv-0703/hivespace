@@ -75,7 +75,7 @@
 - [x] T9 — Contract scenarios: `contracts/features/search-ai/search.feature` and `top-categories.feature` with `@operation` tags. Extend the `tests/contract` runner to start Search-AI with its database and to seed it through events (design §6).
 
   Done when: `tests/contract` passes, with every "Contract" check in design §6 present.
-- [ ] T10 — Storefront logic and data (design §5.5; BR-018-9, BR-018-12): `features/search/api.ts`, `searchQuery.ts`, the routes `/search` and `/categories/:categoryId`, and vi/en strings.
+- [x] T10 — Storefront logic and data (design §5.5; BR-018-9, BR-018-12): `features/search/api.ts`, `searchQuery.ts`, the routes `/search` and `/categories/:categoryId`, and vi/en strings.
 
   Done when:
   - unit tests for AC-018-2.7, 4.6 (client side) and 6.2 (URL round-trip, page not stored) pass;

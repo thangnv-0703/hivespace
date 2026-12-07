@@ -1,0 +1,13 @@
+{
+  "home": {
+    "title": "Shopping made easy on HiveSpace",
+    "subtitle": "Thousands of products from Vietnamese shops. Find them by keyword or by category.",
+    "browseCategories": "Browse categories",
+    "categories": "Categories",
+    "categoriesFailed": "Couldn't load categories.",
+    "newArrivals": "New arrivals",
+    "productsFailed": "Couldn't load products.",
+    "emptyTitle": "No products yet",
+    "emptyMessage": "Shops will be listing soon. Please check back later."
+  }
+}

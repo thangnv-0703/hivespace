@@ -9,16 +9,12 @@
     "menu": "Mở menu",
     "closeMenu": "Đóng menu",
     "search": "Tìm kiếm",
-    "searchPlaceholder": "Tìm sản phẩm, cửa hàng...",
+    "searchPlaceholder": "Tìm sản phẩm",
     "account": {
       "profile": "Hồ sơ",
       "changePassword": "Đổi mật khẩu"
     },
     "close": "Đóng"
-  },
-  "home": {
-    "title": "Chào mừng đến HiveSpace",
-    "subtitle": "Mua sắm từ nhiều cửa hàng trong một lần thanh toán."
   },
   "catalog": {
     "categories": "Danh mục",

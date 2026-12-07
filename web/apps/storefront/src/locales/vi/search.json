@@ -1,0 +1,54 @@
+{
+  "search": {
+    "submit": "Tìm kiếm",
+    "breadcrumb": "Breadcrumb",
+    "home": "Trang chủ",
+    "keywordCrumb": "Tìm kiếm \"{q}\"",
+    "keywordTitle": "Kết quả cho \"{q}\"",
+    "allProducts": "Tất cả sản phẩm",
+    "category": "Danh mục",
+    "total": "{total} sản phẩm",
+    "sortBy": "Sắp xếp",
+    "sort": {
+      "relevance": "Liên quan nhất",
+      "newest": "Mới nhất",
+      "price_asc": "Giá thấp đến cao",
+      "price_desc": "Giá cao đến thấp"
+    },
+    "subcategories": "Danh mục con",
+    "expand": "Mở {name}",
+    "childrenFailed": "Không tải được.",
+    "priceRange": "Khoảng giá",
+    "priceFrom": "Từ",
+    "priceTo": "Đến",
+    "apply": "Áp dụng",
+    "clear": "Xóa",
+    "priceInvalid": "Giá tối thiểu phải nhỏ hơn hoặc bằng giá tối đa.",
+    "chip": {
+      "range": "Giá: {min} – {max}",
+      "from": "Giá: từ {min}",
+      "upTo": "Giá: đến {max}"
+    },
+    "filters": "Bộ lọc",
+    "filtersCount": "Bộ lọc ({count})",
+    "clearFilters": "Xóa bộ lọc",
+    "removeFilter": "Bỏ lọc {label}",
+    "shown": "Đang hiển thị {shown} / {total} sản phẩm",
+    "loadMore": "Xem thêm",
+    "failed": "Không tải được kết quả. Vui lòng thử lại.",
+    "noResults": {
+      "title": "Không tìm thấy sản phẩm phù hợp",
+      "keyword": "Thử từ khóa ngắn hơn hoặc khác đi, hoặc bỏ bớt bộ lọc nhé.",
+      "browse": "Danh mục này chưa có sản phẩm phù hợp. Thử bỏ bộ lọc giá hoặc xem danh mục khác.",
+      "clearPrice": "Xóa bộ lọc giá"
+    },
+    "notFound": {
+      "title": "Không tìm thấy danh mục",
+      "message": "Danh mục này không tồn tại hoặc đã bị gỡ."
+    },
+    "card": {
+      "noReviews": "Chưa có đánh giá",
+      "soldOut": "Hết hàng"
+    }
+  }
+}
