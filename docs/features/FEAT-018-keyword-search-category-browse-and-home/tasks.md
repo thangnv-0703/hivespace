@@ -67,7 +67,7 @@
   - a product indexed before the tree;
   - start-up with Catalog down, then recovered (TAC-018-5);
   - the sync filling an empty model from a fake `CatalogService`, skipping a version already applied, and resuming after a failed page (TAC-018-8).
-- [ ] T8 — Search-AI queries and routes (design §3.1, §3.2, §5.1; FR-SRCH-001..009, FR-SRCH-012, BR-018-4..10, BR-018-17).
+- [x] T8 — Search-AI queries and routes (design §3.1, §3.2, §5.1; FR-SRCH-001..009, FR-SRCH-012, BR-018-4..10, BR-018-17).
 
   Done when:
   - Py-int tests pass for AC-018-1.4, 2.1–2.6, 3.1, 3.2, 4.4, 4.5, 4.7, 4.8, 5.3, 8.4–8.6;

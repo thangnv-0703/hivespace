@@ -1,4 +1,4 @@
-"""FastAPI app factory: migration, event subscription, start-up sync and the error body."""
+"""FastAPI app factory: routes, migration, event subscription, start-up sync and the error body."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from hivespace_common.errors import ApiError, language_of, response_of
 from search_ai.db.engine import create_engine, migrate
 from search_ai.features.indexing import sync
 from search_ai.features.indexing.consumer import make_handler
+from search_ai.features.keyword_search.router import make_router
 from search_ai.providers.catalog.grpc_source import GrpcCatalogSource
 from search_ai.settings import Settings
 
@@ -54,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await engine.dispose()
 
     app = FastAPI(title="HiveSpace Search-AI", lifespan=lifespan)
+    app.include_router(make_router(engine, currency=cfg.currency, timeout_seconds=cfg.query_timeout_seconds))
 
     def error_response(request: Request, error: ApiError) -> JSONResponse:
         status, body = response_of(error, language_of(request.headers.get("accept-language")))

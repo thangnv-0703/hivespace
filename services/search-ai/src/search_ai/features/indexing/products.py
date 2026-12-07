@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import BigInteger, delete, func, select, text
+from sqlalchemy import Integer, delete, func, select, text
 from sqlalchemy.dialects.postgresql import ARRAY, insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 from sqlalchemy.sql import literal
@@ -42,7 +42,7 @@ async def apply(conn: AsyncConnection, snapshot: ProductSnapshot) -> bool:
         shop_id=snapshot.shop_id,
         category_id=snapshot.category_id,
         # Empty until the tree is known; the next tree load fills it (D-11).
-        category_path=func.coalesce(path.scalar_subquery(), literal([], ARRAY(BigInteger))),
+        category_path=func.coalesce(path.scalar_subquery(), literal([], ARRAY(Integer))),
         title=snapshot.title,
         description=snapshot.description,
         prices=amounts,
