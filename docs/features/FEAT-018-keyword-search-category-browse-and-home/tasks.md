@@ -112,4 +112,4 @@
   - TAC-018-8: Search-AI started on an empty database and the sync restored all 848 Active products, identical to the previous index in id, shop, category path, title, creation time and version. The original database was restored afterwards.
   - TAC-018-6: the gateway answers 404 to the Catalog gRPC path.
   - Suites: .NET 1,021 passed, 1 skipped (the full-size seed measurement, off by default; includes `tests/system`); Go 96 passed, lint clean; search-ai 47 and notification 98 passed with ruff, mypy and import-linter; web lint, typecheck, test, build; contract 276 of 276; E2E 31 of 31; i18n parity.
-  - **Not run:** the D-8 reset of the local databases, which deletes local data and is left to the developer. No acceptance check depends on it; until it is done, products seeded before this feature are never marked "Sold out" locally.
+  - D-8 reset: done afterwards on the developer's confirmation (`hivespace-postgres` deleted, sample catalogue re-seeded): 40 Active products indexed, and all 103 variants have a stock row in Search-AI.
