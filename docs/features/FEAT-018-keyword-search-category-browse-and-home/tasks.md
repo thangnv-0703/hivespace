@@ -91,7 +91,7 @@
   - TAC-018-5 passes (image error → placeholder);
   - lint (Sheriff), typecheck and build pass;
   - `tests/system` checks that read the old category bar are updated and pass.
-- [ ] T12 — E2E: extend the hero flow for UC-007 in `tests/e2e/features/` (main, alt 1a, alt 1b, exc 2a).
+- [x] T12 — E2E: extend the hero flow for UC-007 in `tests/e2e/features/` (main, alt 1a, alt 1b, exc 2a).
   - Anonymous home page, then a category tile, breadcrumb, sub-category and tree.
   - Keyword search with and without diacritics, price filter, sort, and "Load more".
   - Open a product and come back with the state kept.

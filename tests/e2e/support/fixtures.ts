@@ -1,3 +1,4 @@
+import type { Cookie } from '@playwright/test'
 import { createBdd, test as base } from 'playwright-bdd'
 
 /** State a scenario's steps share: the account being registered and the link from its email. */
@@ -8,6 +9,10 @@ export interface World {
   verifyLink?: string
   shopName?: string
   productUrl?: string
+  /** A word unique to this run, in the names of the products it creates. */
+  run?: string
+  shownBefore?: number
+  sellerCookies?: Cookie[]
 }
 
 export const test = base.extend<{ world: World }>({
