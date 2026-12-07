@@ -7,18 +7,21 @@
   - Rewrite `search-ai.yaml`: `searchProducts`, `listTopCategories`, and removal of the ping operation.
   - Add `catalog.proto`.
   - Add `StockChanged/v1`; add `createdAt` to `ProductChanged/v1`.
-  - Add `search.price_range_invalid` with vi and en messages.
+  - Add `search.price_range_invalid` and the six `search.*` detail codes with vi and en messages (design §3.7).
+  - `searchProducts` takes `currency` and returns the shared `PageMeta` (design §3.1, D-12).
   - Regenerate the Python stubs and the web API client.
 
-  Done when: spectral, `buf lint` and `buf breaking` pass; the generated code is up to date (CI drift check).
+  Done when: spectral, `buf lint` and `buf breaking` pass; the locale parity check passes; the generated code is up to date (CI drift check).
 - [ ] T2 — Catalog (design §3.3, §3.4, §5.2):
   - `createdAt` in `ProductChangedData`;
   - `ICategoryTreeReader` and `EfCategoryTreeReader`;
-  - `CategoryTreeGrpcService` on an h2c `grpc` endpoint.
+  - `IProductSnapshotReader` and `EfProductSnapshotReader`;
+  - `CatalogGrpcService` (`ListCategoryTree`, `ListProducts`) on an h2c `grpc` endpoint.
 
   Done when:
   - integration tests show the outbox `ProductChanged` validates against the new schema with `createdAt` = `CreatedAt` (TAC-018-2);
   - a gRPC test over `valid-v1` streams every category, parents first, siblings by position, with names and images;
+  - gRPC tests for `ListProducts`: 1,203 products at 500 per page, each exactly once with live variants, `createdAt`, version and shop name and version; `INVALID_ARGUMENT` for page size 501 and a malformed cursor (TAC-018-9);
   - architecture tests pass.
 - [ ] T3 — Inventory event (design §3.5, §4.2, §5.3; FR-CAT-018, BR-018-10):
   - migration `0004_stock_version`;
@@ -55,19 +58,20 @@
   - the migration applies up and down on Testcontainers Postgres;
   - `search_fold('Áo Khoác Đồng')` = `ao khoac dong`;
   - mypy, ruff and import-linter pass.
-- [ ] T7 — Search-AI indexing (design §5.1; FR-CAT-018, BR-018-2, BR-018-15): the `products`, `shops`, `stock` and `category_tree` consumers, plus `providers/catalog` with the start-up tree loader.
+- [ ] T7 — Search-AI indexing (design §5.1; FR-CAT-018, BR-018-2, BR-018-15, D-13): the `products`, `shops`, `stock` and `category_tree` consumers, plus `providers/catalog` and the start-up sync (`sync.py`: tree, then `ListProducts` pages).
 
   Done when: Py-int tests pass for:
   - AC-018-2.4 and AC-018-8.7;
   - TAC-018-3 (duplicates and stale versions, including stale active after inactive);
   - the tree pull rewriting `category_path`;
   - a product indexed before the tree;
-  - start-up with Catalog down, then recovered (TAC-018-5).
+  - start-up with Catalog down, then recovered (TAC-018-5);
+  - the sync filling an empty model from a fake `CatalogService`, skipping a version already applied, and resuming after a failed page (TAC-018-8).
 - [ ] T8 — Search-AI queries and routes (design §3.1, §3.2, §5.1; FR-SRCH-001..009, FR-SRCH-012, BR-018-4..10, BR-018-17).
 
   Done when:
   - Py-int tests pass for AC-018-1.4, 2.1–2.6, 3.1, 3.2, 4.4, 4.5, 4.7, 4.8, 5.3, 8.4–8.6;
-  - route tests cover every §3.1 error, including the 503 on a database timeout.
+  - route tests cover every §3.1 error with its detail code, the default `currency` and the `PageMeta` shape (TAC-018-7), including the 503 on a database timeout.
 - [ ] T9 — Contract scenarios: `contracts/features/search-ai/search.feature` and `top-categories.feature` with `@operation` tags. Extend the `tests/contract` runner to start Search-AI with its database and to seed it through events (design §6).
 
   Done when: `tests/contract` passes, with every "Contract" check in design §6 present.
@@ -76,7 +80,7 @@
   Done when:
   - unit tests for AC-018-2.7, 4.6 (client side) and 6.2 (URL round-trip, page not stored) pass;
   - the locale parity check passes.
-- [ ] T11 — Storefront screens (SCR-STF-001, SCR-STF-002). Build them from ui-design.md, produced by ui-design before this task:
+- [ ] T11 — Storefront screens (SCR-STF-001, SCR-STF-002). Build them from [ui-design.md](ui-design.md); visual reference in [mockups/](mockups/) (the spec wins on any difference):
   - `HomePage` (banner, `CategoryGrid`, feed);
   - `SearchResultsPage` with `CategoryTree`, Filter panel, `PriceFilter`, sort, `ResultCard` and "Load more";
   - `CategoryStrip` replacing `CategoryBar`;
@@ -96,7 +100,8 @@
 
   Done when: the scenarios pass on desktop and at 360 px against the local stack.
 - [ ] T13 — Verify.
-  - Reset local databases and re-seed (D-8).
+  - Reset local databases and re-seed once (D-8, for stock).
+  - Restart the stack with Search-AI's database emptied and confirm the sync restores every Active product (TAC-018-8).
   - Run every suite in AGENTS.md "Commands".
   - Measure TAC-018-1 with 10,000 Active products: generate them with `tools/datagen` if the seed has fewer, use 20 concurrent users for 60 s through the gateway, and record p50, p95 and p99 here.
 

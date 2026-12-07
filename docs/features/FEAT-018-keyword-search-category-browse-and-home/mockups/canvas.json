@@ -1,0 +1,69 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-07T12:00:00Z"
+  },
+  "title": "FEAT-018 · Keyword search, category browse and home",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1760,
+      "title": "SCR-STF-001 Home (desktop): banner, category grid, newest feed",
+      "expand": "fill"
+    },
+    "Browse.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 1300,
+      "title": "SCR-STF-002 Category browse (desktop): breadcrumb, left list of sub-categories (one opened), price, sort",
+      "expand": "fill"
+    },
+    "Keyword.dc.html": {
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 1100,
+      "title": "SCR-STF-002 Keyword results: price range invalid, no tree",
+      "expand": "fill"
+    },
+    "States.dc.html": {
+      "x": 0,
+      "y": 1880,
+      "w": 1280,
+      "h": 1200,
+      "title": "States: no results, load failed, category not found, loading, home feed empty"
+    },
+    "Mobile.dc.html": {
+      "x": 1360,
+      "y": 1880,
+      "w": 860,
+      "h": 1260,
+      "title": "SCR-STF-002 browse at 390 px (sub-category chips) and its Filters sheet (price only)"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Browse.dc.html",
+    "Keyword.dc.html",
+    "States.dc.html",
+    "Mobile.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -260,
+      "text": "FEAT-018: Keyword search, category browse and home",
+      "kind": "title1",
+      "maxW": 4000
+    }
+  },
+  "designSystems": []
+}

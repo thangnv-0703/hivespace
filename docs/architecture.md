@@ -244,7 +244,7 @@ All internal calls are gRPC (ADR-0019), use internal ingress only, pass a deadli
 | Order → Payment | Initiate online payment | Saga compensates (FR-CHK-006) |
 | Order → Identity | Address snapshot at checkout | Checkout fails with a retry message |
 | Catalog → Inventory | Availability on the product page; set on-hand | Product page shows availability as unknown; stock edit fails |
-| Search-AI → Catalog | Category tree, streamed on start and on `CategoryTreeChanged` (FEAT-018 D-10) | Search-AI keeps the last tree and retries; keyword search and the home feed are unaffected |
+| Search-AI → Catalog | Category tree, streamed on start and on `CategoryTreeChanged` (FEAT-018 D-10); every product with its shop name, paged on start to repair lost events (FEAT-018 D-13) | Search-AI keeps the last tree and model and retries; keyword search and the home feed are unaffected |
 | Catalog, Identity → Media | Confirm a media item is ready and owned by the caller | Attach fails; the existing image is kept (FR-MEDIA-008) |
 
 ### 5.4 Events

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trang chủ HiveSpace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#3641f5}a:hover{color:#2a31d8}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1760px; background: #f9fafb">
+  <header style="background: #ffffff; border-bottom: 1px solid #e4e7ec">
+    <div style="max-width: 1440px; margin: 0 auto; padding: 0 24px; height: 80px; display: flex; align-items: center; gap: 24px; box-sizing: border-box">
+      <a href="#" style="text-decoration: none; color: #101828; font: 700 24px 'Outfit',sans-serif">HiveSpace</a>
+      <form role="search" style="flex: 1; max-width: 640px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 0 0 14px; border: 1px solid #667085; border-radius: 8px; background: #fff; box-sizing: border-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" aria-label="Tìm kiếm" placeholder="Tìm sản phẩm" style="flex: 1; min-width: 0; border: 0; outline: 0; font-size: 14px; color: #101828; background: transparent">
+        <button type="submit" aria-label="Tìm kiếm" style="width: 44px; height: 42px; border: 0; background: transparent; color: #344054; border-radius: 0 8px 8px 0; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+        <a href="#" style="font-size: 14px; color: #344054; text-decoration: none; padding: 0 8px">Kênh người bán</a>
+        <button type="button" style="height: 44px; padding: 0 12px; border: 1px solid #e4e7ec; border-radius: 8px; background: #fff; font-size: 14px; color: #344054">VI</button>
+        <a href="#" style="height: 44px; display: flex; align-items: center; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 500; color: #344054; text-decoration: none; box-sizing: border-box">Đăng nhập</a>
+        <span style="width: 1px; height: 24px; background: #e4e7ec"></span>
+        <button type="button" aria-label="Giỏ hàng" style="width: 44px; height: 44px; border: 0; background: transparent; color: #344054"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 6H6"/></svg></button>
+      </div>
+    </div>
+    <nav aria-label="Danh mục" style="border-top: 1px solid #e4e7ec">
+      <div style="max-width: 1440px; margin: 0 auto; padding: 0 12px; height: 44px; display: flex; overflow: hidden; box-sizing: border-box">
+        <sc-for list="{{strip}}" as="c" hint-placeholder-count="10">
+          <a href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 12px; white-space: nowrap; font-size: 14px; color: #344054; text-decoration: none">{{c}}</a>
+        </sc-for>
+      </div>
+    </nav>
+  </header>
+
+  <main style="max-width: 1440px; margin: 0 auto; padding: 32px 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+    <section style="background: #161950; color: #ffffff; border-radius: 12px; padding: 48px; display: flex; align-items: center; gap: 32px; overflow: hidden">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
+        <h1 style="margin: 0; font-size: 48px; line-height: 60px; font-weight: 700">Mua sắm dễ dàng trên HiveSpace</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 24px; color: #dde9ff; max-width: 560px">Hàng nghìn sản phẩm từ các shop Việt. Tìm theo từ khóa hoặc theo danh mục.</p>
+        <a href="#categories" style="margin-top: 8px; height: 48px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; background: #ffffff; color: #344054; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 16px; font-weight: 500; text-decoration: none; box-sizing: border-box">Xem danh mục <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+      </div>
+      <svg width="260" height="200" viewBox="0 0 260 200" fill="none" aria-hidden="true">
+        <path d="M70 30l40 23v46l-40 23-40-23V53z" stroke="#7592ff" stroke-width="2"/>
+        <path d="M150 70l40 23v46l-40 23-40-23V93z" fill="#465fff" fill-opacity="0.35" stroke="#9cb9ff" stroke-width="2"/>
+        <path d="M200 10l30 17v35l-30 17-30-17V27z" stroke="#c2d6ff" stroke-width="2"/>
+      </svg>
+    </section>
+
+    <section id="categories" style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 600">Danh mục</h2>
+      <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 16px">
+        <sc-for list="{{tiles}}" as="t" hint-placeholder-count="20">
+          <a href="#" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none">
+            <span style="width: 80px; height: 80px; border-radius: 6px; background: {{t.bg}}; display: flex; align-items: center; justify-content: center; color: {{t.fg}}">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+            </span>
+            <span style="font-size: 14px; line-height: 20px; color: #101828; text-align: center">{{t.name}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 600">Sản phẩm mới</h2>
+      <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px">
+        <sc-for list="{{products}}" as="p" hint-placeholder-count="12">
+          <a href="#" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: #101828">
+            <span style="position: relative; aspect-ratio: 1 / 1; background: #f2f4f7; display: flex; align-items: center; justify-content: center; color: #667085">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="opacity: {{p.op}}"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+              <sc-if value="{{p.soldOut}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 8px; left: 8px; height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 4px; background: #ffffff; border: 1px solid #e4e7ec; font-size: 12px; font-weight: 500; color: #344054">Hết hàng</span></sc-if>
+            </span>
+            <span style="padding: 12px; display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 14px; line-height: 20px; height: 40px; overflow: hidden">{{p.title}}</span>
+              <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: #d92d20">{{p.price}}</span>
+              <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 18px; color: #667085"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Chưa có đánh giá</span>
+              <span style="font-size: 12px; line-height: 18px; color: #667085; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.shop}}</span>
+            </span>
+          </a>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 8px">
+        <p style="margin: 0; font-size: 14px; color: #667085">Đang hiển thị 20 / 57 sản phẩm</p>
+        <button type="button" style="height: 44px; padding: 0 16px; background: #ffffff; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 500; color: #344054">Xem thêm</button>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const names = ['Điện thoại - Máy tính bảng','Thời trang nữ','Thời trang nam','Nhà cửa - Đời sống','Làm đẹp - Sức khỏe','Điện gia dụng','Thể thao - Dã ngoại','Đồ chơi - Mẹ & bé','Laptop - Máy vi tính','Giày - Dép nữ','Đồng hồ và trang sức','Balo và vali','Sách, VPP & quà tặng','Bách hóa online','Máy ảnh - Quay phim','Ô tô - Xe máy - Xe đạp','Phụ kiện thời trang','Điện tử - Điện lạnh','Túi thời trang nam','Voucher - Dịch vụ'];
+    const tiles = names.map((name, i) => ({ name, bg: i % 7 === 3 ? '#f2f4f7' : '#ecf3ff', fg: i % 7 === 3 ? '#667085' : '#465fff' }));
+    const products = [
+      ['Áo khoác gió nam chống nước 2 lớp', '150.000 ₫ – 350.000 ₫', 'Shop Gió Bắc', false],
+      ['Đồng hồ nữ dây da mặt tròn', '890.000 ₫', 'Time House', false],
+      ['Tai nghe bluetooth chống ồn', '1.290.000 ₫', 'Âm Thanh Việt', true],
+      ['Bình giữ nhiệt inox 750 ml', '189.000 ₫ – 229.000 ₫', 'Nhà Xinh', false],
+      ['Giày chạy bộ nam đế êm', '650.000 ₫', 'Run Run', false],
+      ['Balo laptop 15.6 inch chống sốc', '420.000 ₫', 'Túi Đẹp', false],
+      ['Nồi chiên không dầu 5 lít', '1.590.000 ₫', 'Bếp Việt', false],
+      ['Sữa rửa mặt dịu nhẹ 150 ml', '135.000 ₫', 'Da Xinh', false],
+      ['Bộ lego xếp hình thành phố', '760.000 ₫', 'Bé Vui', true],
+      ['Ốp lưng điện thoại trong suốt', '45.000 ₫ – 65.000 ₫', 'Phụ Kiện 24h', false],
+      ['Sách “Lược sử thời gian”', '118.000 ₫', 'Nhà Sách Mới', false],
+      ['Thảm tập yoga 6 mm', '210.000 ₫', 'Thể Thao Xanh', false]
+    ].map(([title, price, shop, soldOut]) => ({ title, price, shop, soldOut, op: soldOut ? 0.6 : 1 }));
+    return { strip: names.slice(0, 10), tiles, products };
+  }
+}
+</script>
+</body>
+</html>

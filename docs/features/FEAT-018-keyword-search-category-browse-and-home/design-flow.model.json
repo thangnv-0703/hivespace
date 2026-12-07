@@ -13,7 +13,7 @@
   {"id":"sc","kind":"frontend","x":210,"y":220,"w":150,"h":56,"label":"Seller centre","sub":"product pages","desc":"Unchanged; its writes trigger the events below."},
   {"id":"gw","kind":"security","x":420,"y":60,"w":130,"h":56,"label":"Gateway","sub":"anonymous GET","desc":"New routes search and search-root (GET only) to search-ai; /v1/search-ai/** removed (§3.6)."},
   {"id":"sa","kind":"service","x":620,"y":60,"w":160,"h":56,"label":"Search-AI","sub":"query + indexing","desc":"FastAPI. features/keyword_search: GET /v1/search, GET /v1/search/categories/top. features/indexing: ProductChanged, ShopRegistered/Changed, StockChanged, CategoryTreeChanged consumers with inbox and version checks (§5.1)."},
-  {"id":"cat","kind":"service","x":620,"y":220,"w":160,"h":56,"label":"Catalog","sub":"+ gRPC tree server","desc":"Adds createdAt to ProductChanged and its first gRPC server, CatalogService.ListCategoryTree, streamed over h2c (D-10)."},
+  {"id":"cat","kind":"service","x":620,"y":220,"w":160,"h":56,"label":"Catalog","sub":"+ gRPC server","desc":"Adds createdAt to ProductChanged and its first gRPC server, CatalogService: ListCategoryTree streamed over h2c (D-10) and ListProducts paged for the start-up sync (D-13)."},
   {"id":"inv","kind":"service","x":620,"y":380,"w":160,"h":56,"label":"Inventory","sub":"+ StockChanged relay","desc":"Bumps stock.version, stages StockChanged per changed variant in the same transaction, and runs a new Go outbox relay (§5.3)."},
   {"id":"idn","kind":"service","x":620,"y":520,"w":160,"h":56,"label":"Identity","sub":"shop events","desc":"Unchanged publisher of ShopRegistered and ShopChanged."},
   {"id":"bus","kind":"backend","x":420,"y":380,"w":130,"h":56,"label":"Service Bus","sub":"search-ai sub","sigil":"service","desc":"One topic; new subscription search-ai-events (§5.4)."},
@@ -23,8 +23,8 @@
  ],
  "edges":[
   {"id":"e1","from":"visitor","to":"web","s":"emphasis"},
-  {"id":"e2","from":"web","to":"gw","s":"emphasis","label":"GET","data":{"p":"searchProducts (q | categoryId, minPrice, maxPrice, sort, page), listTopCategories; listCategories?parentId for the tree","f":"REST · JSON","c":"public","s":"Anonymous"}},
-  {"id":"e3","from":"gw","to":"sa","s":"emphasis","data":{"p":"SearchResults {items[productId, title, shop, price{min,max}, soldOut], total, page, pageSize, category?{path, children}}; 400 common.validation_failed, search.price_range_invalid; 404; 503","f":"REST · JSON","c":"public","s":"Internal ingress"}},
+  {"id":"e2","from":"web","to":"gw","s":"emphasis","label":"GET","data":{"p":"searchProducts (q | categoryId, minPrice, maxPrice, currency, sort, page), listTopCategories; listCategories?parentId for the tree","f":"REST · JSON","c":"public","s":"Anonymous"}},
+  {"id":"e3","from":"gw","to":"sa","s":"emphasis","data":{"p":"SearchResults {items[productId, title, shop, price{min,max}, soldOut], page: PageMeta{page, pageSize, total}, category?{path, children}}; 400 common.validation_failed (search.* detail codes), search.price_range_invalid; 404; 503","f":"REST · JSON","c":"public","s":"Internal ingress"}},
   {"id":"e4","from":"sa","to":"sdb","s":"emphasis","fromAt":0.3,"toAt":0.3,"label":"query","data":{"p":"FTS match + category_path + price EXISTS; ORDER BY … product_id; LIMIT 20; count(*)","f":"SQL","c":"public","s":"Service-owned database; 2 s statement timeout"}},
   {"id":"e5","from":"gw","to":"cat","s":"default","fromSide":"bottom","fromAt":0.75,"toSide":"left","toAt":0.5,"data":{"p":"listCategories?parentId (tree levels); seller product and stock writes","f":"REST · JSON","c":"internal","s":"Anonymous reads; seller session for writes"}},
   {"id":"e6","from":"cat","to":"cdb","s":"default","label":"r/w","data":{"p":"Products, categories, outbox","f":"SQL","c":"internal","s":"Service-owned database"}},
@@ -37,7 +37,7 @@
   {"id":"e13","from":"idn","to":"bus","s":"dashed","fromSide":"left","toSide":"bottom","data":{"p":"ShopRegistered, ShopChanged (name, version)","f":"Event · JSON","c":"internal","s":"Outbox"}},
   {"id":"e14","from":"bus","to":"sa","s":"dashed","fromSide":"right","fromAt":0.9,"toSide":"left","toAt":0.8,"via":[[590,430],[590,105]],"label":"deliver","lx":592,"ly":170,"data":{"p":"All four event types","f":"Event · JSON","c":"internal","s":"Inbox row + effect in one transaction; stale versions dropped","w":"Freshness target 60 s (FR-CAT-018)"}},
   {"id":"e15","from":"sa","to":"sdb","s":"dashed","fromAt":0.7,"toAt":0.7,"label":"upsert","data":{"p":"products, variants, variant_stock, shops, categories","f":"SQL","c":"internal","s":"Service-owned database"}},
-  {"id":"e16","from":"sa","to":"cat","s":"security","fromSide":"bottom","toSide":"top","label":"tree","data":{"p":"ListCategoryTree → stream CategoryNode {id, parent_id, name_vi, name_en, position, image_url}","f":"gRPC stream","c":"internal","s":"Anonymous; internal ingress only (TAC-018-6)","w":"10 s deadline"}}
+  {"id":"e16","from":"sa","to":"cat","s":"security","fromSide":"bottom","toSide":"top","label":"gRPC","data":{"p":"ListCategoryTree → stream CategoryNode {id, parent_id, name_vi, name_en, position, image_url}; ListProducts(after, 500) → ProductSnapshot {id, shop, category, title, description, status, variants[price], version, createdAt}, ShopRef {name, version}","f":"gRPC (stream; paged unary)","c":"internal","s":"Anonymous; internal ingress only (TAC-018-6)","w":"Tree: on start and on CategoryTreeChanged. Products: on every start (D-13). 10 s deadline per call"}}
  ],
  "flows":{
   "home":{"title":"Open the home page","button":"Home","color":"frontend","intro":"UC-007 alt 1b; US-018-1, US-018-8.","steps":[
@@ -64,6 +64,10 @@
    {"e":["e11","e14"],"t":"<strong>CategoryTreeChanged</strong> after a load (or Search-AI starts with no tree)."},
    {"e":["e16"],"t":"<strong>Stream the tree</strong> from Catalog over gRPC."},
    {"e":["e15"],"t":"<strong>Replace categories</strong> and recompute every product's category_path."}]},
+  "sync":{"title":"Start-up sync","button":"Sync","color":"service","intro":"D-13, TAC-018-8: repairs lost events and data older than the subscription.","steps":[
+   {"e":["e16"],"t":"<strong>On every start</strong>: stream the tree, then page ListProducts 500 at a time."},
+   {"e":["e15"],"t":"<strong>Apply each page</strong> in one transaction: shops, then products, with the same version checks as events."},
+   {"e":["e16","e15"],"t":"<strong>Retry with backoff</strong> if Catalog is down; search keeps answering meanwhile."}]},
   "down":{"title":"Search index unavailable","button":"Index down","color":"external","intro":"D-9, NFR-REL-008.","steps":[
    {"e":["e2","e3","e4"],"t":"<strong>Database fails or passes 2 s</strong>: 503 common.dependency_unavailable."},
    {"e":["e3","e2"],"t":"<strong>Error with Retry</strong>; no other service is involved."}]}
@@ -74,11 +78,13 @@
   {"id":"N3","on":"inv","st":"decision","t":"D-3 StockChanged per variant","b":"User choice: availability in the read model, no call at query time."},
   {"id":"N4","on":"cat","st":"decision","t":"D-4, D-10 createdAt and gRPC tree","b":"Newest = first listed. Catalog's first gRPC server streams about 6,100 nodes."},
   {"id":"N5","on":"web","st":"decision","t":"D-5, D-7 Paging and URLs","b":"Offset pages with product_id tiebreak; <code>/search</code> and <code>/categories/{id}</code>, state in the URL."},
-  {"id":"N6","on":"bus","st":"risk","t":"D-8 No backfill","b":"Reset local databases and re-seed; a shared environment needs a re-publish first."},
+  {"id":"N6","on":"bus","st":"risk","t":"D-8 No stock backfill","b":"Products and shops are repaired by the start-up sync (D-13); stock needs one reset and re-seed, and a shared environment needs the subscription before stock is set."},
   {"id":"N7","on":"inv","st":"risk","t":"Reservations must publish","b":"FEAT-017 and later must stage StockChanged on every reserved change."},
   {"id":"G1","st":"decision","t":"D-6 Category in the response","b":"Path and children come with browse results, avoiding getCategory's heavy leaf payload."},
   {"id":"G2","st":"decision","t":"D-9 Freshness and failure","b":"Events within 60 s; store down → 503 and Retry; index behind → briefly stale."},
   {"id":"G3","st":"decision","t":"D-11 Tree on start","b":"Loaded when empty and on every CategoryTreeChanged; products indexed earlier get their path then."},
+  {"id":"G5","st":"decision","t":"D-12 Currency on price bounds, a code per field","b":"<code>currency</code> defaults to VND (Money rule); each validation detail has a <code>search.*</code> code; paging uses the shared <code>PageMeta</code>."},
+  {"id":"G6","st":"decision","t":"D-13 Start-up sync of products and shops","b":"The Service Bus emulator is not persistent, so events can be lost. On every start Search-AI pages Catalog's <code>ListProducts</code> and applies each snapshot with the version checks. Stock still needs one reset and re-seed (D-8)."},
   {"id":"G4","st":"consider","t":"Architecture amended","b":"§5.3 Search-AI → Catalog; §5.4 StockChanged and ProductChanged.createdAt."}
  ],
  "sections":[{"type":"notes","title":"Decisions and open items"}]

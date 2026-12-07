@@ -3,7 +3,7 @@
 > Feature from: docs/implementation-plan.md · Epic: E5 Search-AI
 > Implements: FR-SRCH-001..012, FR-CAT-018, FR-CAT-021, FR-LOC-007 (category names) · Realizes: UC-007 · Screens: SCR-STF-001, SCR-STF-002
 > Status: Agreed
-> Signed off: 2026-12-07
+> Signed off: 2026-12-07 · Amended: 2026-12-07 (Q18, agreed by the user at UI review)
 > Date: 2026-12-07
 
 ## 1. Summary
@@ -46,10 +46,10 @@ Acceptance criteria:
 - **AC-018-3.1** Given a category with sub-categories, when the user opens it, then the results hold the active products of that category and of every category below it.
 - **AC-018-3.2** Given category browse with no keyword, then results are ordered newest first unless the user picks another sort order, and "relevance" is not offered.
 - **AC-018-3.3** Given the user opens "Áo khoác" under "Thời trang nam", then the breadcrumb shows `Home › Thời trang nam › Áo khoác`, and pressing a level opens that level.
-- **AC-018-3.4** Given a category with sub-categories, then all of its direct sub-categories are listed above the results, and pressing one opens it; a category with no sub-categories shows no such list.
-- **AC-018-3.5** Given the category browse page, then the whole category tree shows on the left with every node expandable, and the current category is highlighted with the categories above it expanded.
-- **AC-018-3.6** Given the user presses a node in the tree, then that category opens, replacing the current one; only one category applies at a time.
-- **AC-018-3.7** Given a phone-sized screen, then the tree is in a "Filter" panel together with the price filter, and the breadcrumb and the sub-category list stay on the page.
+- **AC-018-3.4** Given a category with sub-categories, then all of its direct sub-categories are listed (on the left on a wider screen, above the results on a phone), and pressing one opens it; a category with no sub-categories shows no such list.
+- **AC-018-3.5** Given the category browse page on a wider screen, then the left panel lists only the current category's direct sub-categories, each expandable to show its own sub-categories level by level; the rest of the category tree is not shown. Given a category with no sub-categories, then there is no left panel: no category list and no price filter.
+- **AC-018-3.6** Given the user presses a category in the left list, at any level, then that category opens, replacing the current one; only one category applies at a time.
+- **AC-018-3.7** Given a phone-sized screen, then the breadcrumb and the direct sub-categories stay on the page and the price filter is in a "Filter" panel; a category with no sub-categories has no "Filter" panel.
 - **AC-018-3.8** Given a category with no active products in it or below it, when the user opens it, then the no-results message shows.
 
 ### US-018-4: Narrow and sort the results
@@ -113,7 +113,8 @@ Acceptance criteria:
 | BR-018-4 | Browsing a category includes all categories below it. | FR-SRCH-003 |
 | BR-018-5 | Default order: relevance for a keyword search; newest for category browse and the home feed. Relevance is offered only when there is a keyword. | FR-SRCH-006, FR-SRCH-012 / Q5 |
 | BR-018-6 | Results come 20 at a time with the total count; "Load more" adds the next 20. | FR-SRCH-008 / Q4 |
-| BR-018-7 | Only one category applies at a time, and only on the category browse page, picked from the breadcrumb, the sub-category list or the whole category tree (shown in full, without counts). Keyword search has no category filter. | FR-SRCH-004 / Q14, Q15, Q16 |
+| BR-018-7 | Only one category applies at a time, and only on the category browse page, picked from the breadcrumb or the list of the current category's sub-categories (each expandable to deeper levels, without counts). Keyword search has no category filter. | FR-SRCH-004 / Q14, Q15, Q16, Q18 |
+| BR-018-18 | A category with no sub-categories has no left panel and no "Filter" panel: no category list and no price filter. A price range carried over from the previous page still applies and can be removed. | Q18 |
 | BR-018-8 | A product matches a price range if at least one of its variants is priced in it. Prices are VND. | FR-SRCH-005 |
 | BR-018-9 | An empty or spaces-only search is not submitted; a minimum price above the maximum is refused. | Q7 |
 | BR-018-10 | A product whose every variant is sold out stays in results, in its normal place, marked "Sold out". Availability means on-hand minus reserved, as on the product page. | Q3, BR-015-4 |
@@ -154,6 +155,7 @@ Acceptance criteria:
 | Q15 | Agent | What does the left tree hold, and what replaces it on phones? | The whole category tree; on phones a "Filter" panel with the tree and the price filter. | 2026-12-07 | BR-018-7; AC-018-3.5, 3.7 |
 | Q16 | User | The category filter should not appear in keyword search; breadcrumb like `Home › Search for "xxx"`. | Agreed: keyword search has price filter and sort only; category is chosen on the browse page. FR-SRCH-004 reworded. | 2026-12-07 | AC-018-2.8; FR-SRCH-004 modified (SRS 0.26) |
 | Q17 | User | At plan review: the home page should always show every category, even with no active products. | Agreed; supersedes Q13. Empty categories go after those with products. | 2026-12-07 | AC-018-8.6, BR-018-16, BR-018-17 changed |
+| Q18 | User | At UI review: should the left panel show the whole tree or only the chosen category's children? | Only the direct sub-categories, each expandable to deeper levels; they replace the list above the results on wider screens (it stays on phones); a category with no sub-categories shows no left panel and no price filter (user confirmed, aware that leaf pages then have no price filter). Supersedes Q15's "whole tree". | 2026-12-07 | AC-018-3.4, 3.5, 3.6, 3.7, BR-018-7 changed; BR-018-18 added |
 
 Open, deferred: none.
 

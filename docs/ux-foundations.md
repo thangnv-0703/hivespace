@@ -218,7 +218,7 @@ Reference pages **not carried over** (out of scope per SRS §1.2): notifications
 
 #### Surface-specific components
 
-SearchBar, InterpretedQueryBar, FilterPanel, ProductCard, ProductGrid, VariantSelector, CartShopGroup, OrderSummary (sticky on mobile), AddressCard and AddressFormModal, ReviewForm and ReviewItem, CategoryBar, HeroBanner, MockPaymentPanel. Specs are in [design.md §4.7](design.md#47-commerce-components-stf-productcard-is-also-used-in-sel-previews). MockPaymentPanel: a card showing the amount, with four outcome buttons (success, failure, delay, duplicate callback). It is labelled "Demo provider" so it is never mistaken for a real gateway.
+SearchBar, InterpretedQueryBar, FilterPanel, CategoryTree, ProductCard, ProductGrid, VariantSelector, CartShopGroup, OrderSummary (sticky on mobile), AddressCard and AddressFormModal, ReviewForm and ReviewItem, CategoryBar, HeroBanner, CategoryTile, MockPaymentPanel. Specs are in [design.md §4.7](design.md#47-commerce-components-stf-productcard-is-also-used-in-sel-previews). MockPaymentPanel: a card showing the amount, with four outcome buttons (success, failure, delay, duplicate callback). It is labelled "Demo provider" so it is never mistaken for a real gateway.
 
 #### Token overrides
 
