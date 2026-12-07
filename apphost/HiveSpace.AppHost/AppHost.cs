@@ -7,8 +7,8 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var infra = builder.AddInfrastructure();
 var go = builder.AddGoServices(infra);
-var python = builder.AddPythonServices(infra);
 var dotnet = builder.AddDotnetServices(infra, go);
+var python = builder.AddPythonServices(infra, dotnet.Catalog);
 builder.AddSeed(dotnet);
 var web = builder.AddWeb();
 builder.AddGateway(infra, dotnet, go, python, web);

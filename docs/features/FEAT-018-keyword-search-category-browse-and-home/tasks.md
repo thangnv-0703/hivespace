@@ -41,7 +41,7 @@
   - a failed send leaves them unsent and they are retried;
   - the message has `Subject` and an `eventType` property equal to the event type (TAC-018-2);
   - depguard passes.
-- [ ] T5 — Wiring (design §3.6, §5.4):
+- [x] T5 — Wiring (design §3.6, §5.4):
   - AppHost: `searchdb`, `search-ai-events` subscription, Search-AI messaging and Catalog gRPC reference, Catalog `grpc` endpoint;
   - gateway: the `search` and `search-root` anonymous GET routes; remove the `search-ai` route.
 

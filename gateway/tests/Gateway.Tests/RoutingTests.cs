@@ -90,6 +90,49 @@ public sealed class RoutingTests : IClassFixture<GatewayTestHost>
     }
 
     [Theory]
+    [InlineData("/v1/search", "/search-ai-cluster/v1/search")]
+    [InlineData("/v1/search?q=ao&page=2", "/search-ai-cluster/v1/search")]
+    [InlineData("/v1/search/categories/top", "/search-ai-cluster/v1/search/categories/top")]
+    public async Task Tac_018_6_search_reads_reach_search_ai_anonymously(string path, string forwarded)
+    {
+        using var client = _host.NewClient();
+
+        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+
+        response.EnsureSuccessStatusCode();
+        var echoed = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal(forwarded, echoed.GetProperty("path").GetString());
+        Assert.Equal(string.Empty, echoed.GetProperty("authorization").GetString());
+    }
+
+    [Theory]
+    [InlineData("/v1/search")]
+    [InlineData("/v1/search/nl")]
+    [InlineData("/hivespace.catalog.v1.CatalogService/ListProducts")]
+    [InlineData("/hivespace.catalog.v1.CatalogService/ListCategoryTree")]
+    public async Task Tac_018_6_a_post_to_search_or_the_catalog_grpc_service_is_not_forwarded(string path)
+    {
+        using var client = _host.NewClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(new { q = "x" }) };
+        request.Headers.Add("X-HS-CSRF", "1");
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.False(response.IsSuccessStatusCode, body);
+        Assert.DoesNotContain("-cluster", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Tac_018_6_no_gateway_cluster_addresses_a_grpc_endpoint()
+    {
+        var clusters = _host.ShippedClusterAddresses();
+
+        Assert.Contains("http://catalog", clusters);
+        Assert.DoesNotContain(clusters, a => a.Contains("grpc", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
     [InlineData("/v1/categories?parentId=1789")]
     [InlineData("/v1/categories/1795")]
     public async Task Category_reads_reach_the_catalog_cluster_anonymously(string path)
