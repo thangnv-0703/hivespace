@@ -43,6 +43,11 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **A** Rotation with zero leeway: what goes wrong in a real browser app, and how did you solve it? — [refresh-token-rotation §9](concepts/refresh-token-rotation.md#interview-questions)
 - **A** Absolute or sliding session lifetime? Which did HiveSpace choose and why? — [refresh-token-rotation §9](concepts/refresh-token-rotation.md#interview-questions)
 - **D** The user changes their password. What should happen to existing refresh tokens? — [refresh-token-rotation §9](concepts/refresh-token-rotation.md#interview-questions)
+- **F** Why do JWT claims go stale, and what are the options? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#fundamentals)
+- **A** The user changes their name. Why doesn't the header update immediately, and how did you fix it? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#applied-about-this-project)
+- **D** The forced refresh fails (Identity down). What does the user see, and is that right? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#deep-dive-and-follow-ups)
+- **D** A role is removed from a user. Is "force refresh" enough? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#deep-dive-and-follow-ups)
+- **A** When would you refresh tokens before they expire, on purpose? — [refresh-token-rotation §9](concepts/refresh-token-rotation.md#interview-questions)
 
 ## BFF pattern and token storage
 
@@ -65,6 +70,8 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **A** Why ES256 rather than HS256 in HiveSpace? — [jwt §9](concepts/jwt.md#interview-questions)
 - **D** JWTs can't be revoked. How do you deal with that? — [jwt §9](concepts/jwt.md#interview-questions)
 - **F** What do you check, in what order, when validating a JWT? — [jwt §9](concepts/jwt.md#interview-questions)
+- **A** Why does Identity validate the token when the gateway already did? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#applied-about-this-project)
+- **A** Your token carries the user's name. They change it. What happens, and what are your options? — [jwt §9](concepts/jwt.md#interview-questions)
 
 ## Password hashing and auth attack defences
 
@@ -79,3 +86,49 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 
 - **A** Registration has to send an email from another service. How do you avoid losing or duplicating it? — [FEAT-001 §6](features/FEAT-001-register-and-sign-in.md#applied-about-this-project)
 - **D** Why put the plain verification token in an event? Isn't that leaking a secret? — [FEAT-001 §6](features/FEAT-001-register-and-sign-in.md#deep-dive-and-follow-ups)
+- **F** What is the transactional outbox, and what problem does it solve? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#fundamentals)
+- **A** How does a language change reach emails sent by another service? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#applied-about-this-project)
+- **A** What exactly is in the `UserProfileChanged` event, and why not more? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#applied-about-this-project)
+- **D** Outbox gives at-least-once. What if the consumer receives events out of order? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#deep-dive-and-follow-ups)
+- **F** What is the dual-write problem? — [outbox-pattern](concepts/outbox-pattern.md#interview-questions)
+- **F** How does the transactional outbox solve it, and what does it cost? — [outbox-pattern](concepts/outbox-pattern.md#interview-questions)
+- **D** Polling vs CDC (log tailing) for the outbox? — [outbox-pattern](concepts/outbox-pattern.md#interview-questions)
+- **A** Where exactly can HiveSpace's relay create a duplicate? — [outbox-pattern](concepts/outbox-pattern.md#interview-questions)
+- **D** How do you test that the event really commits atomically with the data? — [outbox-pattern](concepts/outbox-pattern.md#interview-questions)
+- **F** Why do consumers need to be idempotent? — [idempotent-consumer](concepts/idempotent-consumer.md#interview-questions)
+- **F** How does an inbox table make a consumer idempotent, and why must it be in the same transaction? — [idempotent-consumer](concepts/idempotent-consumer.md#interview-questions)
+- **D** Two copies of the same event hit two pods at the same millisecond. What happens? — [idempotent-consumer](concepts/idempotent-consumer.md#interview-questions)
+- **F** How do you handle side effects like sending an email that can't be rolled back? — [idempotent-consumer](concepts/idempotent-consumer.md#interview-questions)
+- **A** What bug did you have with the inbox, and what did it teach you? — [idempotent-consumer](concepts/idempotent-consumer.md#interview-questions)
+
+## API authorization (IDOR, mass assignment)
+
+- **F** What is IDOR, and how do you prevent it? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#fundamentals)
+- **F** What is mass assignment (over-posting)? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#fundamentals)
+- **A** How does Identity know which user's profile to return, and why can't a client fake it? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#applied-about-this-project)
+- **F** What is BOLA/IDOR and why is it #1 in the OWASP API Top 10? — [object-level-authorization](concepts/object-level-authorization.md#interview-questions)
+- **F** How do you design an API so IDOR is impossible for user-owned data? — [object-level-authorization](concepts/object-level-authorization.md#interview-questions)
+- **A** Your gateway already authenticates users and sets `X-User-Id`. Why not just trust that in the services? — [object-level-authorization](concepts/object-level-authorization.md#interview-questions)
+- **F** 403 or 404 when a user asks for someone else's order? — [object-level-authorization](concepts/object-level-authorization.md#interview-questions)
+- **F** Are UUIDs enough to stop enumeration? — [object-level-authorization](concepts/object-level-authorization.md#interview-questions)
+- **F** What is mass assignment, and how do you prevent it? — [mass-assignment](concepts/mass-assignment.md#interview-questions)
+- **F** Ignore or reject unknown fields? — [mass-assignment](concepts/mass-assignment.md#interview-questions)
+- **A** How does HiveSpace stop a user from changing their email through the profile API? — [mass-assignment](concepts/mass-assignment.md#interview-questions)
+- **F** Mass assignment vs IDOR? — [mass-assignment](concepts/mass-assignment.md#interview-questions)
+
+## REST API design and validation
+
+- **F** PUT vs PATCH: what's the difference, and which is idempotent? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#fundamentals)
+- **A** What does the profile PUT return when several fields are wrong? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#applied-about-this-project)
+
+## Time zones
+
+- **F** Why validate "date of birth not in the future" in a specific time zone? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#fundamentals)
+
+## Concurrency
+
+- **D** Your single-flight uses `ConcurrentDictionary.GetOrAdd`. What's the catch? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#deep-dive-and-follow-ups)
+- **F** What is single-flight, and when do you need it? — [single-flight](concepts/single-flight.md#interview-questions)
+- **F** What's wrong with `ConcurrentDictionary.GetOrAdd(key, _ => StartWorkAsync())`? — [single-flight](concepts/single-flight.md#interview-questions)
+- **A** Why keep completed entries for 30 seconds instead of removing them right away? — [single-flight](concepts/single-flight.md#interview-questions)
+- **D** How would you make the refresh coalescing work across three gateway replicas? — [single-flight](concepts/single-flight.md#interview-questions)

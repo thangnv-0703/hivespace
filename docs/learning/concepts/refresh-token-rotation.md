@@ -1,7 +1,7 @@
 # Refresh tokens and rotation
 
 > Related: [jwt](jwt.md) · [oauth2](oauth2.md) · [bff-pattern](bff-pattern.md) · [oidc](oidc.md)
-> Applied in: [FEAT-001](../features/FEAT-001-register-and-sign-in.md)
+> Applied in: [FEAT-001](../features/FEAT-001-register-and-sign-in.md), [FEAT-002](../features/FEAT-002-profile-and-language.md)
 > New to this? Read [OAuth 2.0](oauth2.md) and [JWT](jwt.md) Part 1 first. Preparing for an interview? Jump to [Part 2](#part-2--reference-and-interview).
 
 # Part 1 — Learn it from scratch
@@ -263,6 +263,20 @@ RFC 9700 says refresh tokens for **public** clients must be sender-constrained o
 - **Limits:** single-flight is per gateway process, so two replicas could still race; and an issued access token
   survives logout for up to 15 minutes.
 
+**FEAT-002 — profile and language: a refresh on demand.**
+
+- **Why:** the header name and the UI language come from claims in the access token. After a save they would be stale
+  for up to 15 minutes (decision D-4).
+- **How:** after a successful save the SPA calls `POST /bff/session/refresh`. The endpoint checks the CSRF header itself
+  (the `/v1/*` middleware doesn't cover `/bff/*`) and calls `ForceRefreshAsync`, which skips the 60-second window and
+  reuses the single-flight exchange ([BffEndpoints.cs:36-48](../../../gateway/src/Gateway/Auth/BffEndpoints.cs),
+  [SessionTokens.cs:27-31](../../../gateway/src/Gateway/Auth/SessionTokens.cs)). Identity rebuilds the claims from the
+  database on the exchange, so the new token has the new name and language.
+- **The race it exposed:** the single-flight used `GetOrAdd` with a plain task, whose factory can run twice under
+  contention and spend the rotating token twice. FEAT-002 wrapped it in `Lazy` ([single-flight](single-flight.md)).
+- **If the forced refresh fails** (Identity down, token revoked), the gateway clears the cookie and answers
+  `200 {isAuthenticated:false}`: the profile was saved, but the user is signed out. Safe, if harsh.
+
 ## Interview questions
 
 1. **Why have both access tokens and refresh tokens? Why not one long-lived access token?**
@@ -313,6 +327,16 @@ RFC 9700 says refresh tokens for **public** clients must be sender-constrained o
    **stamp** in the `hs.idp` cookie must match the credential's current stamp, so an old IdP session cannot get new
    codes ([ConnectEndpoints.cs:68-70](../../../services/identity/src/Identity.Api/Oidc/ConnectEndpoints.cs)). Details
    in [FEAT-003's design](../../features/FEAT-003-change-password/technical-design.md).
+   </details>
+
+6. **When would you refresh tokens before they expire, on purpose?**
+   <details><summary>Answer</summary>
+
+   When the claims inside them must change now: after the user edits data that tokens carry (HiveSpace FEAT-002: name
+   and language), after a role is granted (seller onboarding), or after a password change to spend the pre-change
+   refresh token (FEAT-003). HiveSpace exposes `POST /bff/session/refresh`, which forces a refresh-token exchange through
+   the same single-flight path and returns the new user info. It costs one extra token exchange per change, instead of
+   a profile lookup on every page load.
    </details>
 
 ## References

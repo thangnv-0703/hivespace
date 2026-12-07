@@ -1,7 +1,7 @@
 # JWT, JWS and JWKS
 
 > Related: [oidc](oidc.md) · [oauth2](oauth2.md) · [refresh-token-rotation](refresh-token-rotation.md) · [bff-pattern](bff-pattern.md)
-> Applied in: [FEAT-001](../features/FEAT-001-register-and-sign-in.md)
+> Applied in: [FEAT-001](../features/FEAT-001-register-and-sign-in.md), [FEAT-002](../features/FEAT-002-profile-and-language.md)
 > New to this? Read Part 1 top to bottom. Preparing for an interview? Jump to [Part 2](#part-2--reference-and-interview).
 
 # Part 1 — Learn it from scratch
@@ -264,6 +264,17 @@ RFC 8725 (*JWT Best Current Practices*) lists most of these.
   deleted cookie, so the exposure is a copied cookie. See [refresh-token-rotation](refresh-token-rotation.md) and
   FEAT-001 §5 item 3.
 
+**FEAT-002 — profile and language.**
+
+- **A second verifier.** Identity now validates the same access token for its own `/v1/me/*` API. Because Identity is
+  the issuer, it uses OpenIddict's `UseLocalServer()`: its own signing keys and issuer, no JWKS download, audience
+  `hivespace-api` ([OpenIddictSetup.cs:113-119](../../../services/identity/src/Identity.Api/Oidc/OpenIddictSetup.cs)).
+  The `me` policy accepts only this bearer scheme ([Program.cs:38-42](../../../services/identity/src/Identity.Api/Program.cs)).
+- **Claims are snapshots.** `name` and `lang` are claims, so after a profile edit the token is stale until it is
+  replaced. FEAT-002 added a forced refresh (see [refresh-token-rotation](refresh-token-rotation.md)).
+- **Tests of the validation:** `ProfileApiTests.Ac9` sends a tampered token and a token re-signed with the server's own
+  key but the wrong audience; both are rejected, proving the `aud` check is real, not just the signature.
+
 ## Interview questions
 
 1. **Is a JWT encrypted? What can an attacker do with one they intercepted?**
@@ -319,6 +330,16 @@ RFC 8725 (*JWT Best Current Practices*) lists most of these.
    once if unknown); verify the signature; only then read claims: `iss` equals the expected issuer, `aud` contains your
    audience, `exp` (and `nbf`) with small skew, and any required claims or scopes. HiveSpace's
    `AccessTokenValidator` does exactly this with `JsonWebTokenHandler`.
+   </details>
+
+7. **Your token carries the user's name. They change it. What happens, and what are your options?**
+   <details><summary>Answer</summary>
+
+   Every token already issued keeps the old name until it expires, because a JWT is a signed snapshot. Options: short
+   lifetimes (HiveSpace: 15 min); force a refresh right after a change the user made themselves (HiveSpace's
+   `POST /bff/session/refresh` in FEAT-002); keep volatile data out of tokens and read it from an API; and for
+   security-relevant changes (roles removed), revoke refresh tokens and accept one access-token lifetime or add a deny
+   list.
    </details>
 
 ## References
