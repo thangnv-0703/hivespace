@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hivespace.dev/events/StockChanged/v1.schema.json",
+  "title": "StockChanged v1 (producer: inventory). A variant's sellable quantity (on-hand minus reserved, 0 when retired) after any change. One event per variant; correlation id is the variant id. Consumers drop a version not higher than the one they hold.",
+  "type": "object",
+  "required": ["variantId", "available", "version", "changedAt"],
+  "properties": {
+    "variantId": { "type": "string", "format": "uuid" },
+    "available": { "type": "integer", "minimum": 0 },
+    "version": { "type": "integer", "minimum": 1 },
+    "changedAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

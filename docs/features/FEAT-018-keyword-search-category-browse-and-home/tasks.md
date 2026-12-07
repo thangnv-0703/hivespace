@@ -3,7 +3,7 @@
 > Executes: docs/features/FEAT-018-keyword-search-category-browse-and-home/technical-design.md
 > Status: pending · Last updated: 2026-12-07
 
-- [ ] T1 — Contracts (design §3).
+- [x] T1 — Contracts (design §3).
   - Rewrite `search-ai.yaml`: `searchProducts`, `listTopCategories`, and removal of the ping operation.
   - Add `catalog.proto`.
   - Add `StockChanged/v1`; add `createdAt` to `ProductChanged/v1`.

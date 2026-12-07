@@ -14,6 +14,11 @@ export default defineConfig([
     plugins: ['@hey-api/client-fetch'],
   },
   {
+    input: '../../../contracts/openapi/search-ai.yaml',
+    output: 'src/search',
+    plugins: ['@hey-api/client-fetch'],
+  },
+  {
     input: '../../../contracts/openapi/gateway.yaml',
     output: 'src/gateway',
     plugins: ['@hey-api/client-fetch'],
