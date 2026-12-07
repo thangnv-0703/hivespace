@@ -15,7 +15,7 @@ type querier interface {
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 }
 
-const selectStock = `SELECT variant_id::text, on_hand, reserved, retired_at IS NOT NULL
+const selectStock = `SELECT variant_id::text, on_hand, reserved, retired_at IS NOT NULL, version
 FROM stock WHERE variant_id = ANY($1::uuid[]) ORDER BY variant_id`
 
 func readStock(ctx context.Context, q querier, sql string, variantIDs []string) ([]domain.Stock, error) {
@@ -25,7 +25,7 @@ func readStock(ctx context.Context, q querier, sql string, variantIDs []string) 
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.Stock, error) {
 		var s domain.Stock
-		err := row.Scan(&s.VariantID, &s.OnHand, &s.Reserved, &s.Retired)
+		err := row.Scan(&s.VariantID, &s.OnHand, &s.Reserved, &s.Retired, &s.Version)
 		return s, err
 	})
 }
@@ -60,10 +60,15 @@ func (s Store) ApplyStockChanges(ctx context.Context, change app.Change, plan ap
 		return items, nil, tx.Commit(ctx)
 	}
 
-	if _, err := tx.Exec(ctx,
+	rows, err := tx.Query(ctx,
 		`INSERT INTO stock (variant_id, on_hand, reserved, created_at, updated_at)
 		 SELECT id, 0, 0, now(), now() FROM unnest($1::uuid[]) AS id ORDER BY id
-		 ON CONFLICT (variant_id) DO NOTHING`, ids); err != nil {
+		 ON CONFLICT (variant_id) DO NOTHING RETURNING variant_id::text`, ids)
+	if err != nil {
+		return nil, nil, err
+	}
+	created, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
 		return nil, nil, err
 	}
 
@@ -88,12 +93,27 @@ func (s Store) ApplyStockChanges(ctx context.Context, change app.Change, plan ap
 	if err != nil {
 		return nil, nil, err
 	}
+	if err := stageStockChanged(ctx, tx, changedStock(items, created, changes)); err != nil {
+		return nil, nil, err
+	}
 	return items, nil, tx.Commit(ctx)
+}
+
+// changedStock is the stock of every variant this change created, set to a new total or retired.
+func changedStock(items []domain.Stock, created []string, changes domain.Changes) []domain.Stock {
+	changed := make(map[string]bool, len(items))
+	for _, id := range append(slices.Clone(created), changes.Retire...) {
+		changed[id] = true
+	}
+	for _, u := range changes.Updates {
+		changed[u.VariantID] = true
+	}
+	return slices.DeleteFunc(slices.Clone(items), func(s domain.Stock) bool { return !changed[s.VariantID] })
 }
 
 func writeChanges(ctx context.Context, tx pgx.Tx, changes domain.Changes, reference string) error {
 	for _, u := range changes.Updates {
-		if _, err := tx.Exec(ctx, `UPDATE stock SET on_hand = $2, updated_at = now() WHERE variant_id = $1`,
+		if _, err := tx.Exec(ctx, `UPDATE stock SET on_hand = $2, version = version + 1, updated_at = now() WHERE variant_id = $1`,
 			u.VariantID, u.OnHand); err != nil {
 			return err
 		}
@@ -105,7 +125,7 @@ func writeChanges(ctx context.Context, tx pgx.Tx, changes domain.Changes, refere
 		return nil
 	}
 	_, err := tx.Exec(ctx,
-		`UPDATE stock SET retired_at = now(), updated_at = now() WHERE variant_id = ANY($1::uuid[])`, changes.Retire)
+		`UPDATE stock SET retired_at = now(), version = version + 1, updated_at = now() WHERE variant_id = ANY($1::uuid[])`, changes.Retire)
 	return err
 }
 

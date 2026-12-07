@@ -23,7 +23,7 @@
   - a gRPC test over `valid-v1` streams every category, parents first, siblings by position, with names and images;
   - gRPC tests for `ListProducts`: 1,203 products at 500 per page, each exactly once with live variants, `createdAt`, version and shop name and version; `INVALID_ARGUMENT` for page size 501 and a malformed cursor (TAC-018-9);
   - architecture tests pass.
-- [ ] T3 — Inventory event (design §3.5, §4.2, §5.3; FR-CAT-018, BR-018-10):
+- [x] T3 — Inventory event (design §3.5, §4.2, §5.3; FR-CAT-018, BR-018-10):
   - migration `0004_stock_version`;
   - `StockChanged` staged in `CreateStock` and `ApplyStockChanges`;
   - `eventbus.NewEnvelope`.
