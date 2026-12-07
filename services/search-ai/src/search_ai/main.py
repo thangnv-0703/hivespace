@@ -1,17 +1,64 @@
-"""FastAPI app factory."""
+"""FastAPI app factory: migration, event subscription and the error body."""
 
 from __future__ import annotations
 
-from fastapi import FastAPI, Response
+import asyncio
+import contextlib
+from collections.abc import AsyncIterator
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from sqlalchemy import text
 
-from hivespace_common import otel
-from search_ai.features.ping.router import router as ping_router
+from hivespace_common import eventbus, otel
+from hivespace_common.errors import ApiError, language_of, response_of
+from search_ai.db.engine import create_engine, migrate
+from search_ai.features.indexing.consumer import make_handler
+from search_ai.settings import Settings
 
 
-def create_app() -> FastAPI:
+def create_app(settings: Settings | None = None) -> FastAPI:
     otel.setup("search-ai")
-    app = FastAPI(title="HiveSpace search-ai")
+    cfg = settings or Settings()  # values come from the environment
+    engine = create_engine(cfg.async_database_url)
+
+    @contextlib.asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        await asyncio.to_thread(migrate, cfg.async_database_url)
+        tasks: list[asyncio.Task[None]] = []
+        if cfg.messaging_connection:
+            tasks.append(
+                asyncio.create_task(
+                    eventbus.run_subscription(
+                        cfg.messaging_connection,
+                        cfg.events_topic,
+                        cfg.events_subscription,
+                        make_handler(engine),
+                    )
+                )
+            )
+        yield
+        for task in tasks:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+        await engine.dispose()
+
+    app = FastAPI(title="HiveSpace Search-AI", lifespan=lifespan)
+
+    def error_response(request: Request, error: ApiError) -> JSONResponse:
+        status, body = response_of(error, language_of(request.headers.get("accept-language")))
+        return JSONResponse(body, status_code=status)
+
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, error: ApiError) -> JSONResponse:
+        return error_response(request, error)
+
+    @app.exception_handler(Exception)
+    async def unhandled(request: Request, _: Exception) -> JSONResponse:
+        # Starlette logs the exception; the caller sees only the code.
+        return error_response(request, ApiError("common.internal"))
 
     @app.get("/health")
     async def health() -> Response:
@@ -19,10 +66,13 @@ def create_app() -> FastAPI:
 
     @app.get("/ready")
     async def ready() -> Response:
-        # No dependencies yet; the first slice adds its database check here.
+        try:
+            async with engine.connect() as conn:
+                await conn.execute(text("SELECT 1"))
+        except Exception:  # noqa: BLE001 - readiness reports any dependency failure
+            return Response("Unhealthy", status_code=503, media_type="text/plain")
         return Response("Healthy", media_type="text/plain")
 
-    app.include_router(ping_router)
     FastAPIInstrumentor.instrument_app(app, excluded_urls="health,ready")
     return app
 

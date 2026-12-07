@@ -48,7 +48,7 @@
   Done when:
   - gateway tests show anonymous GET to `/v1/search` and `/v1/search/categories/top` is forwarded to search-ai, a POST is not, and the Catalog gRPC port has no route (TAC-018-6);
   - the AppHost starts with every resource healthy.
-- [ ] T6 — Search-AI foundation (design §4.1, §5.1):
+- [x] T6 — Search-AI foundation (design §4.1, §5.1):
   - `settings.py`, `db/`, Alembic `0001_read_model`;
   - `hivespace_common.errors` and the error handler;
   - lifespan with migration and subscription;
