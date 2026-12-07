@@ -3,11 +3,9 @@ package postgres
 import (
 	"context"
 	"encoding/json"
-	"os"
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/santhosh-tekuri/jsonschema/v6"
 
 	"hivespace.dev/libs/go/eventbus"
 	"hivespace.dev/services/inventory/internal/app"
@@ -58,24 +56,7 @@ func (f fixture) stockEvents(variantID string) []stockChangedData {
 
 func validate(t *testing.T, schema string, body []byte) {
 	t.Helper()
-	compiled, err := jsonschema.NewCompiler().Compile("../../../../../contracts/events/" + schema)
-	if err != nil {
-		t.Fatal(err)
-	}
-	file := t.TempDir() + "/body.json"
-	if err := os.WriteFile(file, body, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	reader, err := os.Open(file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = reader.Close() }()
-	value, err := jsonschema.UnmarshalJSON(reader)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := compiled.Validate(value); err != nil {
+	if err := checkSchema(schema, body); err != nil {
 		t.Fatalf("%s does not match %s: %v", body, schema, err)
 	}
 }
