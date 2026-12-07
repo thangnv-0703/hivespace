@@ -422,6 +422,9 @@ public sealed class ProductManageTests(PostgresFixture postgres) : IClassFixture
         var sent = (await rig.OutboxAsync("ProductChanged"))[1..];
         Assert.Equal([("inactive", 2), ("active", 3)], sent.Select(e => (e.Data.GetProperty("status").GetString(), e.Data.GetProperty("version").GetInt32())));
         Assert.All(sent, e => Assert.True(ProductCreateTests.Schema("ProductChanged").Evaluate(e.Data).IsValid));
+        // TAC-018-2: a status change keeps the first listing time.
+        var listed = (await rig.OutboxAsync("ProductChanged"))[0].Data.GetProperty("createdAt").GetDateTimeOffset();
+        Assert.All(sent, e => Assert.Equal(listed, e.Data.GetProperty("createdAt").GetDateTimeOffset(), TimeSpan.FromMicroseconds(1)));
         Assert.Equal(events + 2, await rig.EventCountAsync());
         Assert.Empty(rig.Inventory.Changes);
     }

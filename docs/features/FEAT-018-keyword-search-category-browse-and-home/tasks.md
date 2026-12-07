@@ -12,7 +12,7 @@
   - Regenerate the Python stubs and the web API client.
 
   Done when: spectral, `buf lint` and `buf breaking` pass; the locale parity check passes; the generated code is up to date (CI drift check).
-- [ ] T2 — Catalog (design §3.3, §3.4, §5.2):
+- [x] T2 — Catalog (design §3.3, §3.4, §5.2):
   - `createdAt` in `ProductChangedData`;
   - `ICategoryTreeReader` and `EfCategoryTreeReader`;
   - `IProductSnapshotReader` and `EfProductSnapshotReader`;

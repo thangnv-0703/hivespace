@@ -209,6 +209,11 @@ public sealed class ProductCreateTests(PostgresFixture postgres) : IClassFixture
             variants.Select(v => v.Data.GetProperty("variantId").GetGuid()).Order());
 
         Assert.True(Schema("ProductChanged").Evaluate(changed.Data).IsValid, "ProductChanged does not match its schema");
+        // TAC-018-2: createdAt is the product's creation time.
+        await using (var db = rig.Db())
+        {
+            Assert.Equal((await db.Products.SingleAsync(Ct)).CreatedAt, changed.Data.GetProperty("createdAt").GetDateTimeOffset(), TimeSpan.FromMicroseconds(1));
+        }
         Assert.All(variants, v =>
         {
             var evaluation = Schema("VariantCreated").Evaluate(v.Data, new EvaluationOptions { OutputFormat = OutputFormat.List });
