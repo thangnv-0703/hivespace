@@ -30,10 +30,9 @@ export async function startSearchAi(): Promise<RunningService> {
 
   const output: string[] = []
   // psycopg's async mode cannot use the loop uvicorn picks on Windows.
-  const child = spawn(python, ['-m', 'uvicorn', 'search_ai.main:app', '--host', '127.0.0.1', '--port', String(port), '--loop', 'asyncio:SelectorEventLoop'], {
-    cwd: serviceDir,
-    env,
-  })
+  const args = ['-m', 'uvicorn', 'search_ai.main:app', '--host', '127.0.0.1', '--port', String(port), '--loop', 'asyncio:SelectorEventLoop']
+  // seed() blocks this process, so it cannot see an idle connection being closed: keep it open longer than any seed.
+  const child = spawn(python, [...args, '--timeout-keep-alive', '120'], { cwd: serviceDir, env })
   for (const stream of [child.stdout, child.stderr]) {
     stream.on('data', (chunk: Buffer) => {
       output.push(chunk.toString())

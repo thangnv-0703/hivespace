@@ -99,10 +99,17 @@
   - Phone width with the Filter panel and a narrower strip.
 
   Done when: the scenarios pass on desktop and at 360 px against the local stack.
-- [ ] T13 — Verify.
+- [x] T13 — Verify.
   - Reset local databases and re-seed once (D-8, for stock).
   - Restart the stack with Search-AI's database emptied and confirm the sync restores every Active product (TAC-018-8).
   - Run every suite in AGENTS.md "Commands".
   - Measure TAC-018-1 with 10,000 Active products: generate them with `tools/datagen` if the seed has fewer, use 20 concurrent users for 60 s through the gateway, and record p50, p95 and p99 here.
 
   Done when: every AC and TAC in design §6 is shown to pass.
+
+  Results (2026-12-07, local):
+  - TAC-018-1: 10,000 Active products, 20 concurrent users, 60 s through the gateway: 12,931 requests, 0 failures, **p50 93 ms, p95 156 ms, p99 187 ms** (limit p95 500 ms). The extra 9,152 products came from `tools/datagen` and were loaded into a temporary Search-AI database through the indexing code, so no local catalogue data was added.
+  - TAC-018-8: Search-AI started on an empty database and the sync restored all 848 Active products, identical to the previous index in id, shop, category path, title, creation time and version. The original database was restored afterwards.
+  - TAC-018-6: the gateway answers 404 to the Catalog gRPC path.
+  - Suites: .NET 1,021 passed, 1 skipped (the full-size seed measurement, off by default; includes `tests/system`); Go 96 passed, lint clean; search-ai 47 and notification 98 passed with ruff, mypy and import-linter; web lint, typecheck, test, build; contract 276 of 276; E2E 31 of 31; i18n parity.
+  - **Not run:** the D-8 reset of the local databases, which deletes local data and is left to the developer. No acceptance check depends on it; until it is done, products seeded before this feature are never marked "Sold out" locally.
