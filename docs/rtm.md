@@ -88,7 +88,7 @@
 | FR-SRCH-001 | a user submits a keyword query, return active products whose title or descriptio… | Must | Active | P0-4 | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
 | FR-SRCH-002 | a user submits a query written without Vietnamese diacritics, also match product… | Should | Active | Inferred | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
 | FR-SRCH-003 | a user browses a category, list the active products in that category and its des… | Must | Active | P0-4, US-2 | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
-| FR-SRCH-004 | a user applies a category filter to a result set, restrict the results to that c… | Must | Active | P0-4 | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
+| FR-SRCH-004 | a user picks a category from the tree or sub-category list, show that category's… | Must | Active | P0-4 | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
 | FR-SRCH-005 | a user applies a minimum price, a maximum price, or both, restrict results to pr… | Must | Active | P0-4 | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
 | FR-SRCH-006 | a user selects a sort order (relevance for keyword queries, price ascending, pri… | Must | Active | P0-4 | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
 | FR-SRCH-007 | a user applies several filters and a sort order together, apply all of them to t… | Must | Active | P0-4 | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
@@ -96,6 +96,7 @@
 | FR-SRCH-009 | a search returns no products, then say so and suggest broadening the query or fi… | Should | Active | Inferred | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
 | FR-SRCH-010 | show on each result the image, title, price (or price range), rating summary and… | Should | Active | Inferred, US-2 | UC-007 | ADR-0003 | FEAT-018 | _TBD_ |
 | FR-SRCH-011 | allow browsing, keyword search and natural-language search without authenticatio… | Should | Active | Inferred | UC-007, UC-008 | ADR-0003, ADR-0008 | FEAT-018 | _TBD_ |
+| FR-SRCH-012 | a user opens the home page, list the active products newest first, in pages of 20. | Should | Active | FEAT-018 spec | UC-007 | _TBD_ | FEAT-018 | _TBD_ |
 | FR-NLS-001 | a buyer submits a free-text Vietnamese query, interpret it into structured const… | Must | Active | P0-11, US-1 | UC-008 | ADR-0003, ADR-0014 | FEAT-019 | _TBD_ |
 | FR-NLS-002 | interpret Vietnamese price shorthand in a query (for example "300k", "dưới 300k"… | Must | Active | P0-11, US-1 | UC-008 | ADR-0003, ADR-0014 | FEAT-019 | _TBD_ |
 | FR-NLS-003 | constraints have been interpreted, return the active products satisfying the har… | Must | Active | P0-11 | UC-008 | ADR-0003, ADR-0014 | FEAT-019 | _TBD_ |
