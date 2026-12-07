@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     messaging_connection: str = Field(default="", alias="ConnectionStrings__messaging")
     events_topic: str = Field(default="hivespace-events", alias="EVENTS_TOPIC")
     events_subscription: str = Field(default="search-ai", alias="EVENTS_SUBSCRIPTION")
-    # host:port of Catalog's internal gRPC endpoint; empty turns the tree load and the start-up sync off.
+    # host:port of Catalog's internal gRPC endpoint; empty turns indexing off.
     catalog_grpc: str = Field(default="", alias="CATALOG_GRPC")
     # A search that takes longer answers 503 (FEAT-018 D-9).
     query_timeout_seconds: float = Field(default=2.0, alias="QUERY_TIMEOUT_SECONDS")

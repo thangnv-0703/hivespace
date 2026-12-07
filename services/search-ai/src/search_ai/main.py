@@ -1,4 +1,4 @@
-"""FastAPI app factory: migration, event subscription and the error body."""
+"""FastAPI app factory: migration, event subscription, start-up sync and the error body."""
 
 from __future__ import annotations
 
@@ -14,7 +14,9 @@ from sqlalchemy import text
 from hivespace_common import eventbus, otel
 from hivespace_common.errors import ApiError, language_of, response_of
 from search_ai.db.engine import create_engine, migrate
+from search_ai.features.indexing import sync
 from search_ai.features.indexing.consumer import make_handler
+from search_ai.providers.catalog.grpc_source import GrpcCatalogSource
 from search_ai.settings import Settings
 
 
@@ -26,23 +28,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @contextlib.asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         await asyncio.to_thread(migrate, cfg.async_database_url)
-        tasks: list[asyncio.Task[None]] = []
-        if cfg.messaging_connection:
-            tasks.append(
-                asyncio.create_task(
-                    eventbus.run_subscription(
-                        cfg.messaging_connection,
-                        cfg.events_topic,
-                        cfg.events_subscription,
-                        make_handler(engine),
+        catalog = GrpcCatalogSource(cfg.catalog_grpc) if cfg.catalog_grpc else None
+        tasks: list[asyncio.Task[object]] = []
+        if catalog is not None:
+            # In the background: search answers from the current model meanwhile (TAC-018-5).
+            tasks.append(asyncio.create_task(sync.run(engine, catalog)))
+            if cfg.messaging_connection:
+                tasks.append(
+                    asyncio.create_task(
+                        eventbus.run_subscription(
+                            cfg.messaging_connection,
+                            cfg.events_topic,
+                            cfg.events_subscription,
+                            make_handler(engine, catalog),
+                        )
                     )
                 )
-            )
         yield
         for task in tasks:
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
+        if catalog is not None:
+            await catalog.close()
         await engine.dispose()
 
     app = FastAPI(title="HiveSpace Search-AI", lifespan=lifespan)

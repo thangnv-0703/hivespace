@@ -58,7 +58,7 @@
   - the migration applies up and down on Testcontainers Postgres;
   - `search_fold('Áo Khoác Đồng')` = `ao khoac dong`;
   - mypy, ruff and import-linter pass.
-- [ ] T7 — Search-AI indexing (design §5.1; FR-CAT-018, BR-018-2, BR-018-15, D-13): the `products`, `shops`, `stock` and `category_tree` consumers, plus `providers/catalog` and the start-up sync (`sync.py`: tree, then `ListProducts` pages).
+- [x] T7 — Search-AI indexing (design §5.1; FR-CAT-018, BR-018-2, BR-018-15, D-13): the `products`, `shops`, `stock` and `category_tree` consumers, plus `providers/catalog` and the start-up sync (`sync.py`: tree, then `ListProducts` pages).
 
   Done when: Py-int tests pass for:
   - AC-018-2.4 and AC-018-8.7;
