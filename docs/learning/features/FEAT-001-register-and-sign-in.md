@@ -8,6 +8,10 @@
 Note: the code has grown since FEAT-001 (lockout and `max_age` re-auth from FEAT-005, password stamps from FEAT-003/004,
 the second OIDC client from ADR-0027). Links point at today's code; those later parts are marked when they appear.
 
+New to these terms? Read Part 1 ("Learn it from scratch") of each concept note first, in this order:
+[OAuth 2.0](../concepts/oauth2.md) → [OIDC](../concepts/oidc.md) → [PKCE](../concepts/pkce.md) →
+[JWT](../concepts/jwt.md) → [refresh tokens](../concepts/refresh-token-rotation.md) → [BFF](../concepts/bff-pattern.md).
+
 ## 1. The 60-second pitch
 
 - **Situation:** HiveSpace is a microservice marketplace (storefront plus seller centre). Every later feature needs a

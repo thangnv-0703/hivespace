@@ -2,80 +2,259 @@
 
 > Related: [oidc](oidc.md) · [pkce](pkce.md) · [bff-pattern](bff-pattern.md) · [jwt](jwt.md) · [refresh-token-rotation](refresh-token-rotation.md)
 > Applied in: [FEAT-001](../features/FEAT-001-register-and-sign-in.md)
+> New to this? Read Part 1 top to bottom. Preparing for an interview? Jump to [Part 2](#part-2--reference-and-interview).
 
-## 1. In one sentence
+# Part 1 — Learn it from scratch
 
-OAuth 2.0 is a framework that lets an application get a limited, expiring **access token** to call an API on behalf
-of a user, so the user never hands their password to that application.
+## In one sentence
 
-## 2. The problem it solves
+OAuth 2.0 is a set of rules that lets one application use your account on another service (for example "read my
+Google Photos") **without ever seeing your password**. Instead of your password, the application gets a temporary
+pass, called an **access token**, that only allows what you agreed to.
 
-Before OAuth, a "connect your Gmail contacts" feature asked for your Gmail **password**. The third-party app then had
-full access forever: it could read everything, you could not limit it, and the only way to revoke it was changing your
-password, which broke every other app too.
+## Words you need first
 
-OAuth replaces the password with a **token** that is:
-- **scoped** (only "read contacts", not "send mail"),
-- **short-lived** (minutes, not forever),
-- **revocable** per application,
-- issued by the service that owns the account, after **the user** says yes on **that service's** page.
+| Word | What it means |
+| :-- | :-- |
+| **Browser** | The program the user sees (Chrome, Edge). It runs on the user's computer, so anything in it can be seen or changed by the user, by extensions, or by malicious scripts. |
+| **Server** | A program running in a data centre. Users cannot see inside it, so it can keep secrets. |
+| **HTTP request / response** | How a browser or server talks to a server: a request has a method (`GET` = read, `POST` = send data), a URL, headers (key–value metadata) and maybe a body. The server answers with a status code (`200 OK`, `302 Found`, `401 Unauthorized`) and a body. |
+| **Query string** | The part of a URL after `?`: `https://shop.test/search?q=shoes&page=2` has two parameters, `q` and `page`. It is visible in the address bar, in browser history and in server logs. |
+| **Redirect (302)** | A response that says "go to this other URL instead" in a `Location` header. The browser follows it automatically. OAuth uses redirects to move the user between websites. |
+| **HTTPS / TLS** | HTTP encrypted on the wire, so nobody between the two computers can read or change the messages. |
+| **Token** | A string that works like a ticket. Whoever holds it can use it. It is not a password: it is issued for a purpose, expires, and can be cancelled. |
+| **Bearer token** | A token that works for "whoever bears (holds) it", with no other proof. Like cash: if someone steals it, they can spend it. Sent as the header `Authorization: Bearer <token>`. |
+| **API** | A server endpoint meant for programs, not humans: `GET /api/photos` returns JSON. |
+| **Front channel** | Messages that travel **through the browser**, usually as redirects with data in the URL. Easy to see and tamper with. |
+| **Back channel** | Messages sent **directly from one server to another** over HTTPS. The browser never sees them. |
+| **Authentication vs authorization** | Authentication = proving **who you are** (password, fingerprint). Authorization = deciding **what you may do** (read photos, not delete them). OAuth is about authorization. |
 
-## 3. Mental model
+## The story: life without it
 
-A **hotel key card**. Reception (authorization server) checks your passport once, then gives you a card (access
-token). The card opens your room and the gym (scopes), not other rooms, and stops working on check-out day (expiry).
-Doors (resource servers) never see your passport: they only check that the card is valid.
+Meet **Lan**. She keeps her photos in **PhotoCloud**. She finds a website, **PrintNow**, that prints photo albums.
+PrintNow wants to read her photos from PhotoCloud.
 
-| Term | Meaning | In HiveSpace |
-| :-- | :-- | :-- |
-| Resource owner | The user who owns the data | The buyer or seller |
-| Client | The app that wants access | The gateway BFF (`hivespace-storefront`, `hivespace-seller`) |
-| Authorization server (AS) | Authenticates the user, issues tokens | Identity service (OpenIddict) |
-| Resource server (RS) | The API that accepts tokens | Gateway edge + every service behind it |
-| Access token | Credential sent to the API, usually a bearer token | ES256 JWT, 15 min, audience `hivespace-api` |
-| Refresh token | Credential to get new access tokens without the user | 7 days, rotating, only the gateway holds it |
-| Scope | What access is requested | `openid email profile roles offline_access` |
-| Grant | The way the client obtains a token | Authorization code (+ PKCE) and refresh token |
-| Redirect URI | Where the AS sends the user back | `{host}/bff/callback`, `{host}/bff/callback/seller` |
+Before OAuth, this is how it worked:
 
-**Important:** OAuth is about **authorization** (what a client may do). It does not standardise *who the user is*.
-That is what [OpenID Connect](oidc.md) adds.
+1. PrintNow shows a form: "Enter your PhotoCloud email and password."
+2. Lan types her password into **PrintNow's** page.
+3. PrintNow's server logs in to PhotoCloud **as Lan**, with her password, and downloads the photos.
+4. PrintNow keeps the password in its database, so it can do the same next month.
 
-## 4. How it works — the authorization code grant
+What goes wrong:
+
+- **Too much power.** With the password, PrintNow can also delete photos, change Lan's email or read her messages.
+  Lan wanted "read photos", but a password gives everything.
+- **No expiry.** PrintNow can keep using it forever.
+- **No way to undo just one app.** To stop PrintNow, Lan must change her password, which also breaks every other app
+  she gave it to.
+- **One leak, total loss.** If PrintNow's database is hacked, the attackers get Lan's real PhotoCloud password, and
+  probably her email password too if she reuses it.
+- **Lan learns a bad habit.** She gets used to typing her password into other sites. That is exactly what phishing
+  sites rely on.
+
+What we want instead:
+
+1. Lan types her password **only on PhotoCloud's own page**.
+2. PhotoCloud asks her: "PrintNow wants to **read your photos**. Allow?"
+3. PrintNow gets a **ticket** that only allows reading photos, expires soon, and can be cancelled for PrintNow alone.
+
+That ticket is the **access token**, and the rules for getting it are OAuth 2.0.
+
+## The idea in plain words
+
+Think of a **hotel**:
+
+1. You show your passport **at reception** (only reception sees it).
+2. Reception gives you a **key card**.
+3. The card opens **your room and the gym**, not other rooms.
+4. It stops working on check-out day.
+5. Doors never see your passport. They only check the card.
+
+| Hotel | OAuth 2.0 | In the story | In HiveSpace |
+| :-- | :-- | :-- | :-- |
+| You, the guest | **Resource owner**: the user who owns the data | Lan | The buyer or seller |
+| Someone you let into your room | **Client**: the app that wants access | PrintNow | The gateway (BFF) |
+| Reception | **Authorization server (AS)**: checks who you are, issues tokens | PhotoCloud's login service | The Identity service (OpenIddict) |
+| A door with a card reader | **Resource server (RS)**: the API that accepts tokens | PhotoCloud's photo API | The gateway edge and the services behind it |
+| The key card | **Access token** | | A 15-minute signed JWT |
+| "Room and gym only" | **Scope**: what the token allows | `photos.read` | `openid email profile roles offline_access` |
+| A voucher to get a new card without showing your passport again | **Refresh token** | | 7 days, kept by the gateway |
+
+## Step by step, with real messages
+
+The most common way to get a token is the **authorization code flow**. Here it is with PrintNow and PhotoCloud. All
+values are fake.
 
 ```mermaid
 sequenceDiagram
-    actor U as User (browser)
-    participant C as Client
-    participant AS as Authorization server
-    participant RS as Resource server (API)
+    actor L as Lan's browser
+    participant P as PrintNow server (client)
+    participant AS as PhotoCloud login (authorization server)
+    participant API as PhotoCloud photo API (resource server)
 
-    U->>C: click "Sign in"
-    C-->>U: 302 to AS /authorize (client_id, redirect_uri, scope, state, code_challenge)
-    U->>AS: GET /authorize
-    AS->>U: login (and consent if third-party)
-    U->>AS: credentials
-    AS-->>U: 302 redirect_uri?code=...&state=...
-    U->>C: GET redirect_uri?code=...&state=...
-    C->>C: check state matches
-    C->>AS: POST /token (code, redirect_uri, code_verifier, client auth)
-    AS-->>C: access_token, refresh_token, expires_in
-    C->>RS: GET /api with Authorization: Bearer access_token
-    RS-->>C: data
+    L->>P: 1. click "Import from PhotoCloud"
+    P-->>L: 2. 302 redirect to AS /authorize?...
+    L->>AS: 3. GET /authorize?...
+    AS-->>L: 4. login page, then "Allow PrintNow to read photos?"
+    L->>AS: Lan logs in and clicks Allow
+    AS-->>L: 5. 302 redirect to PrintNow /callback?code=...&state=...
+    L->>P: 6. GET /callback?code=...&state=...
+    P->>AS: 7. POST /token (code + client secret + code_verifier)  [back channel]
+    AS-->>P: 8. access_token, refresh_token
+    P->>API: 9. GET /photos  Authorization: Bearer <access_token>
+    API-->>P: 10. Lan's photos (JSON)
 ```
 
-1. The client sends the user's browser to the AS **front channel** (redirects through the browser).
-2. The user authenticates **at the AS**, never at the client.
-3. The AS returns a one-time, short-lived **authorization code** to the redirect URI.
-4. The client exchanges the code on the **back channel** (direct server-to-server HTTPS) for tokens. Tokens never
-   travel through the browser's address bar.
-5. The client calls the API with the access token as a **bearer** token (RFC 6750: whoever holds it can use it).
-6. When the access token expires, the client uses the **refresh token** at `/token` (`grant_type=refresh_token`).
+### Steps 1–2: PrintNow sends Lan to PhotoCloud
 
-Why the two-step code then token? The front channel (URLs, browser history, referrer headers, logs) is leaky. Only a
-useless-on-its-own code goes there. The valuable token goes over the back channel with client authentication and PKCE.
+Lan clicks "Import". PrintNow does **not** show a password box. It answers with a redirect to PhotoCloud:
 
-## 5. Variants and when to use each
+```http
+HTTP/1.1 302 Found
+Location: https://login.photocloud.test/authorize
+  ?response_type=code
+  &client_id=printnow
+  &redirect_uri=https%3A%2F%2Fprintnow.test%2Fcallback
+  &scope=photos.read
+  &state=af0ifjsldkj
+  &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+  &code_challenge_method=S256
+```
+
+(Line breaks are added for reading; a real URL is one line.)
+
+| Parameter | What it is | Why it is there |
+| :-- | :-- | :-- |
+| `response_type=code` | "Send me back an authorization code" | Picks the authorization code flow |
+| `client_id=printnow` | PrintNow's public name, registered with PhotoCloud in advance | So PhotoCloud knows which app is asking and can show its name to Lan |
+| `redirect_uri` | Where to send Lan back afterwards | PhotoCloud only accepts URIs registered for `printnow`, so a code can't be sent to an attacker's site |
+| `scope=photos.read` | What PrintNow asks for | Lan sees it and approves only this |
+| `state` | A random value PrintNow remembers for this browser | PrintNow checks it on return, so an attacker can't push their own response into Lan's browser (CSRF, explained in [bff-pattern](bff-pattern.md)) |
+| `code_challenge`, `code_challenge_method` | The PKCE challenge, a hash of a secret PrintNow keeps | Ties the code to this exact login attempt (see [pkce](pkce.md)) |
+
+### Steps 3–4: Lan logs in **at PhotoCloud**
+
+The browser follows the redirect. Lan is now on `login.photocloud.test`. She can check the address bar. She types her
+password **here**, and PhotoCloud asks "Allow PrintNow to read your photos?" PrintNow never sees any of it.
+
+### Steps 5–6: PhotoCloud sends Lan back with a code
+
+```http
+HTTP/1.1 302 Found
+Location: https://printnow.test/callback?code=SplxlOBeZQQYbYS6WxSbIA&state=af0ifjsldkj
+```
+
+| Parameter | What it is | Why it is there |
+| :-- | :-- | :-- |
+| `code` | The **authorization code**: a one-time, short-lived (seconds to minutes) ticket that can be swapped for tokens | It travels through the browser, so it is designed to be useless alone: it needs PrintNow's secret and PKCE verifier |
+| `state` | The same value PrintNow sent | PrintNow compares it with what it stored. A mismatch means "this response is not from the login I started": reject it |
+
+### Steps 7–8: PrintNow swaps the code for tokens (back channel)
+
+PrintNow's **server** calls PhotoCloud **directly**. The browser is not involved:
+
+```http
+POST /token HTTP/1.1
+Host: login.photocloud.test
+Content-Type: application/x-www-form-urlencoded
+Authorization: Basic cHJpbnRub3c6czNjcjN0   (base64 of "printnow:s3cr3t")
+
+grant_type=authorization_code
+&code=SplxlOBeZQQYbYS6WxSbIA
+&redirect_uri=https%3A%2F%2Fprintnow.test%2Fcallback
+&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+```
+
+| Parameter | Why it is there |
+| :-- | :-- |
+| `grant_type=authorization_code` | "I'm swapping a code". The same endpoint also handles other grants, such as refresh |
+| `code` | The code from step 6 |
+| `redirect_uri` | Must match step 2, so a code issued for one URI can't be redeemed for another |
+| `code_verifier` | The PKCE secret. PhotoCloud hashes it and checks that it matches the `code_challenge` from step 2 |
+| `Authorization: Basic ...` | The **client secret**: proves this request really comes from PrintNow's server |
+
+The answer:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "access_token": "eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOi...",
+  "token_type": "Bearer",
+  "expires_in": 900,
+  "refresh_token": "8xLOxBtZp8",
+  "scope": "photos.read"
+}
+```
+
+| Field | Meaning |
+| :-- | :-- |
+| `access_token` | The pass for the API. Often a [JWT](jwt.md) |
+| `token_type: Bearer` | Use it as `Authorization: Bearer ...`; whoever holds it can use it |
+| `expires_in: 900` | Valid for 900 seconds (15 minutes) |
+| `refresh_token` | Used later at `/token` to get a new access token without Lan logging in again ([refresh-token-rotation](refresh-token-rotation.md)) |
+| `scope` | What was actually granted (may be less than requested) |
+
+### Steps 9–10: PrintNow calls the API
+
+```http
+GET /photos HTTP/1.1
+Host: api.photocloud.test
+Authorization: Bearer eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOi...
+```
+
+The photo API checks the token: is it genuine, not expired, meant for this API, and does it include `photos.read`?
+If yes, it returns Lan's photos. It never sees Lan's password.
+
+### Why two steps (code, then token)?
+
+Why not put the access token directly in the step-5 redirect? Because the front channel leaks: URLs are stored in
+browser history, sent in `Referer` headers, written in proxy logs, and readable by browser extensions. So only the
+**code** goes there, and a code is worthless without the client secret and PKCE verifier. The valuable token travels
+only on the **back channel**. (An old flow called "implicit" did put the token in the URL, and it is now forbidden.)
+
+## Worked example
+
+Lan's timeline in minutes:
+
+| Time | What happens |
+| :-- | :-- |
+| 0:00 | Lan clicks "Import". Redirect to PhotoCloud |
+| 0:20 | Lan logs in at PhotoCloud and clicks Allow. Redirect back with `code` (valid ~1 minute, one use) |
+| 0:21 | PrintNow swaps the code: gets an access token (valid until 15:21) and a refresh token |
+| 0:21–15:21 | PrintNow calls the API with the access token |
+| 15:21 | The access token expires; the API answers `401` |
+| 15:21 | PrintNow sends the refresh token to `/token` with `grant_type=refresh_token`, gets a new access token. Lan does nothing |
+| Day 3 | Lan opens PhotoCloud settings → "Connected apps" → removes PrintNow. PhotoCloud revokes the refresh token. Within 15 minutes PrintNow loses access. Lan's password never changed and her other apps keep working |
+
+## Common misconceptions
+
+| Myth | Reality |
+| :-- | :-- |
+| "OAuth is a login protocol." | OAuth is about **access** (authorization). It does not tell the client who the user is in a standard way. Login is added by [OpenID Connect](oidc.md) on top of OAuth. |
+| "The access token proves who the user is." | It proves that someone allowed *some* client to call *this* API. It may have been issued to a different app. Use the OIDC ID token for identity. |
+| "OAuth encrypts my data." | No. HTTPS protects the messages. OAuth only decides who gets a token. |
+| "The client sees my password." | Never, in correct OAuth. You type it only on the authorization server's page. |
+| "A token is just a password with a different name." | A token is limited (scopes), short-lived, issued to one app, and revocable without touching your password. |
+| "OAuth is only for third-party apps." | It also fits first-party apps with several clients and APIs, like HiveSpace: one login, standard tokens every service can check. |
+
+## Try it yourself
+
+1. Start the stack (`dotnet run --project apphost/HiveSpace.AppHost`) and open http://localhost:5080.
+2. Open **DevTools → Network** and tick **Preserve log**. Click **Sign in** and log in.
+3. Find the request to `/connect/authorize`. Read its query string and match every parameter to the table in
+   steps 1–2. Notice `client_id=hivespace-storefront` and `code_challenge_method=S256`.
+4. Find the redirect to `/bff/callback?code=...&state=...`: that is step 5.
+5. Look for a request to `/connect/token`. You **won't find one**: the gateway makes it server to server (back
+   channel), so the browser never sees the tokens.
+6. Open http://localhost:5080/.well-known/openid-configuration. It lists the endpoints (`authorization_endpoint`,
+   `token_endpoint`, `revocation_endpoint`) and the supported `grant_types_supported`.
+
+# Part 2 — Reference and interview
+
+## Variants and when to use each
 
 | Grant | Use when | Avoid when |
 | :-- | :-- | :-- |
@@ -92,7 +271,7 @@ cannot (an SPA's JavaScript, a mobile app binary), so it relies on PKCE alone.
 **OAuth 2.1** (IETF draft) mostly consolidates current best practice: PKCE required for code flow, implicit and
 password grants removed, exact redirect URI matching, refresh tokens sender-constrained or rotated for public clients.
 
-## 6. Security and pitfalls
+## Security and pitfalls
 
 | Pitfall | Attack | Defence |
 | :-- | :-- | :-- |
@@ -105,7 +284,7 @@ password grants removed, exact redirect URI matching, refresh tokens sender-cons
 | Using OAuth for login without OIDC | "I got an access token, so the user is X" — tokens can be issued for another client (confused deputy) | Use OIDC's ID token, validate `aud` = your client id |
 | Bearer token replay | Anyone with the token can use it | TLS everywhere; short lifetime; sender-constrained tokens (DPoP RFC 9449, mTLS RFC 8705) |
 
-## 7. Compared with neighbours
+## Compared with neighbours
 
 | | OAuth 2.0 | OpenID Connect | SAML 2.0 | API key |
 | :-- | :-- | :-- | :-- | :-- |
@@ -114,11 +293,7 @@ password grants removed, exact redirect URI matching, refresh tokens sender-cons
 | User involved | Usually | Yes | Yes | No |
 | Typical use | "App X may read my calendar" | "Sign in with Google" | Corporate SSO to SaaS | Server calls a third-party API |
 
-**Authentication vs authorization:** authentication = proving who you are (password, passkey). Authorization = what
-you may do (scopes, roles). OAuth is the second; it *uses* the AS's authentication but does not expose it in a standard
-way.
-
-## 8. Applied in HiveSpace
+## Applied in HiveSpace
 
 **FEAT-001 — register and sign in.** Identity is the authorization server, built with OpenIddict
 ([OpenIddictSetup.cs:73-119](../../../services/identity/src/Identity.Api/Oidc/OpenIddictSetup.cs)). It allows only the
@@ -141,7 +316,7 @@ Where HiveSpace departs from the textbook:
   session before issuing a code.
 - No consent screen: allowed for first-party clients; you would add consent for third-party apps.
 
-## 9. Interview questions
+## Interview questions
 
 1. **What are the four OAuth roles? Map them to a real system.**
    <details><summary>Answer</summary>
@@ -198,12 +373,16 @@ Where HiveSpace departs from the textbook:
    the project's goal is learning it. Cost: more moving parts.
    </details>
 
-## 10. References
+## References
 
+Start here:
+- [oauth.net/2](https://oauth.net/2/) — readable index of all the OAuth specs, with short explanations.
+- [OAuth 2.0 Simplified (Aaron Parecki)](https://www.oauth.com/) — a free beginner's book on the flows.
+
+Specs:
 - [RFC 6749 — The OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749) — roles, grants, endpoints.
 - [RFC 6750 — Bearer Token Usage](https://www.rfc-editor.org/rfc/rfc6750) — the `Authorization: Bearer` header.
 - [RFC 9700 — OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700) — today's rules: PKCE, exact redirect URIs, no implicit.
 - [OAuth 2.1 (IETF draft)](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) — the consolidated next version.
 - [RFC 7009 — Token Revocation](https://www.rfc-editor.org/rfc/rfc7009) and [RFC 7662 — Token Introspection](https://www.rfc-editor.org/rfc/rfc7662).
 - [RFC 8628 — Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628).
-- [oauth.net](https://oauth.net/2/) — readable index of all the OAuth specs.

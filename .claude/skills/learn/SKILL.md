@@ -36,13 +36,18 @@ Principles:
 3. **Concepts are shared, features are not.** One concept note per concept,
    reused across features. Extend an existing note ("Applied in FEAT-NNN")
    instead of writing a second copy.
-4. **Accurate and sourced.** Concept facts cite primary sources (RFCs, OpenID
+4. **Teach from zero.** Concept notes are for a reader who has never heard
+   of the concept: define every term before using it, tell a concrete story
+   before the general rule, and show the real HTTP messages with sample
+   values. Part 1 of each note must be readable alone by a beginner
+   (`references/concept-template.md`).
+5. **Accurate and sourced.** Concept facts cite primary sources (RFCs, OpenID
    specs, official vendor docs, OWASP). When unsure of a detail, check the
    source (WebSearch / web-fetch) rather than guess. Never invent an RFC
    section number.
-5. **Active recall over reading.** Answers go in collapsed `<details>` blocks
+6. **Active recall over reading.** Answers go in collapsed `<details>` blocks
    so the user can test themselves; quiz mode asks before it tells.
-6. **The user steers.** After the main file, ask what to explore; never write
+7. **The user steers.** After the main file, ask what to explore; never write
    every concept note unasked.
 
 ## Inputs

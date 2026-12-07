@@ -2,60 +2,179 @@
 
 > Related: [oauth2](oauth2.md) · [oidc](oidc.md) · [bff-pattern](bff-pattern.md)
 > Applied in: [FEAT-001](../features/FEAT-001-register-and-sign-in.md)
+> New to this? Read [OAuth 2.0](oauth2.md) Part 1 first (especially "authorization code"). Preparing for an interview? Jump to [Part 2](#part-2--reference-and-interview).
 
-## 1. In one sentence
+# Part 1 — Learn it from scratch
 
-PKCE (say "pixie", RFC 7636) makes an authorization code usable only by the party that started the login: the client
-sends a hash of a one-time secret with the authorize request, then must show the secret itself to exchange the code.
+## In one sentence
 
-## 2. The problem it solves
+PKCE (say "pixie") is a trick that makes an OAuth **authorization code** useless to anyone who steals it: the app
+that starts the login keeps a random secret, sends only a **fingerprint** (hash) of it at the start, and must show the
+secret itself to redeem the code at the end.
 
-An authorization code travels through the browser in a redirect URL. Anyone who sees it might redeem it:
-- On **mobile**, another app can register the same custom URL scheme (`myapp://callback`) and receive the code.
-- **Public clients** (SPAs, mobile apps) have no client secret, so a stolen code was enough to get tokens.
-- **Code injection:** an attacker gets their own code into a victim's callback (or a victim's code into their own),
-  mixing up sessions. A client secret does not stop this, because the legitimate client redeems the code.
+## Words you need first
 
-PKCE ties the code to the exact client instance and login attempt that asked for it.
-
-## 3. Mental model
-
-A **coat check with a torn ticket**. When you hand in your coat (start the login), you keep one half of a ticket
-(verifier) and give the attendant a photo of it (challenge). Later someone shows up with the claim slip (code). The
-attendant only returns the coat to whoever presents the matching torn half. A thief who copied the slip has no half.
-
-| Term | Meaning |
+| Word | What it means |
 | :-- | :-- |
-| `code_verifier` | High-entropy random string, 43–128 characters (letters, digits, `-._~`), kept by the client |
-| `code_challenge` | `BASE64URL(SHA256(code_verifier))` for method `S256` |
-| `code_challenge_method` | `S256` (use this) or `plain` (challenge = verifier; only if SHA-256 is impossible) |
+| **Authorization code** | The one-time ticket the login server sends back through the browser after the user logs in. The app swaps it for tokens. See [oauth2](oauth2.md). |
+| **Hash function** | A function that turns any input into a fixed-size "fingerprint". The same input always gives the same output; you **cannot** go back from the output to the input; and changing one character changes the whole output. **SHA-256** is the standard one: it always outputs 256 bits (32 bytes). |
+| **Base64url** | A way to write bytes as text using only `A–Z a–z 0–9 - _`, so it is safe inside URLs. 32 bytes become 43 characters. |
+| **Random / CSPRNG** | "Cryptographically secure pseudo-random number generator": the random source an attacker cannot predict (`RandomNumberGenerator` in .NET, `crypto.getRandomValues` in browsers). |
+| **Public client** | An app that **cannot keep a secret**: a mobile app or a browser SPA. Anyone can download it and read any "secret" inside. |
+| **Confidential client** | An app running on a server, which **can** keep a client secret. HiveSpace's gateway is one. |
+| **Custom URL scheme** | On a phone, an app can register links like `myapp://callback` so the OS opens that app. Two apps can register the same scheme. |
+| **Front channel / back channel** | Through the browser (visible, leaky) / server to server (private). See [oauth2](oauth2.md). |
 
-## 4. How it works
+## The story: life without it
+
+**Minh** uses **BankApp** on his phone, which logs in with OAuth. BankApp is a public client: it has no secret.
+
+1. BankApp opens the system browser at the login server: `/authorize?client_id=bankapp&redirect_uri=bankapp://callback`.
+2. Minh logs in. The login server redirects to `bankapp://callback?code=XYZ`.
+3. The phone's OS must decide which app opens `bankapp://`. A malicious **FlashlightApp** Minh installed last week
+   also registered `bankapp://`. The OS gives the link **to FlashlightApp**.
+4. FlashlightApp now has `code=XYZ`. It calls `/token` with `client_id=bankapp&code=XYZ`. There's no secret to check,
+   because BankApp has none.
+5. The login server returns tokens for Minh's account **to the attacker**.
+
+The code was the only thing needed. Anyone who saw it could use it.
+
+A related attack hits even apps **with** a secret, called **code injection**: an attacker logs in to their own account,
+gets a code, and tricks the victim's browser into delivering that code to the real app's callback. The real app
+redeems it with its real secret, and the victim is now working inside the attacker's account (for example, saving a
+card into it).
+
+What we want instead:
+
+1. A stolen code is worthless without something the thief can't have.
+2. That "something" must never travel through the browser where the thief can see it.
+3. It must work without a client secret (phones, SPAs).
+
+## The idea in plain words
+
+A **coat check with a torn ticket**:
+
+1. You give your coat to the attendant and tear a ticket in half.
+2. You keep one half (**verifier**). You give the attendant a **photo** of your half (**challenge**). The photo is
+   enough to recognise the half later, but you can't make the half from the photo.
+3. Later, someone shows up with the claim slip (the **code**). The attendant only returns the coat if they also
+   present the real torn half that matches the photo.
+4. A thief who copied the claim slip, or even saw the photo, doesn't have your half.
+
+| Coat check | PKCE |
+| :-- | :-- |
+| Your torn half | `code_verifier`: a random string the app keeps |
+| The photo of it | `code_challenge` = `BASE64URL(SHA256(code_verifier))` |
+| The claim slip | The authorization code |
+| Attendant compares half with photo | The server hashes the verifier and compares it to the stored challenge |
+
+## Step by step, with real messages
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
+    participant C as App (client)
     actor B as Browser
-    participant AS as Authorization server
+    participant AS as Login server
 
-    C->>C: verifier = random 43-128 chars, challenge = BASE64URL(SHA256(verifier))
-    C-->>B: 302 /authorize?...&code_challenge=X&code_challenge_method=S256
-    B->>AS: /authorize
-    AS->>AS: store challenge X with the code it will issue
-    AS-->>B: 302 callback?code=C
+    C->>C: 1. verifier = random, challenge = BASE64URL(SHA256(verifier))
+    C-->>B: 2. 302 /authorize?...&code_challenge=CH&code_challenge_method=S256
+    B->>AS: 3. /authorize (user logs in)
+    AS->>AS: 4. store CH next to the code it issues
+    AS-->>B: 5. 302 callback?code=C
     B->>C: callback?code=C
-    C->>AS: POST /token code=C&code_verifier=verifier
-    AS->>AS: SHA256(verifier) == X ? issue tokens : invalid_grant
+    C->>AS: 6. POST /token code=C & code_verifier=verifier   [back channel]
+    AS->>AS: 7. SHA256(verifier) == CH ? tokens : invalid_grant
     AS-->>C: tokens
 ```
 
-1. Per login attempt, the client generates a fresh verifier and keeps it (in memory, session, or protected state).
-2. Only the **challenge** (a hash) goes to the browser and the AS. A hash cannot be reversed into the verifier.
-3. The AS remembers the challenge with the code.
-4. At the token endpoint, the client sends the **verifier** over the back channel. The AS hashes and compares.
-5. Someone who intercepted the code does not have the verifier, so the exchange fails.
+### Step 1: the app makes a secret and its fingerprint
 
-## 5. Variants and when to use each
+The app generates a fresh random **verifier** for **this login attempt only** (43–128 characters from
+`A–Z a–z 0–9 - . _ ~`), then hashes it. Using the example from RFC 7636 Appendix B:
+
+```text
+code_verifier  = dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+SHA-256 (hex)  = 13d31e961a1ad8ec2f16b10c4c982e0876a878ad6df144566ee1894acb70f9c3
+code_challenge = E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM   (the 32 bytes above, base64url)
+```
+
+The app keeps the verifier **private** (on a server, in memory or in encrypted state). Only the challenge leaves.
+
+### Step 2: only the fingerprint goes through the browser
+
+```http
+HTTP/1.1 302 Found
+Location: http://localhost:5080/connect/authorize?client_id=hivespace-storefront
+  &response_type=code&redirect_uri=...&scope=openid...&state=...
+  &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+  &code_challenge_method=S256
+```
+
+| Parameter | Why it is there |
+| :-- | :-- |
+| `code_challenge` | The fingerprint. Safe to show: you can't compute the verifier from it |
+| `code_challenge_method=S256` | "I used SHA-256". The other value, `plain`, means challenge = verifier, which leaks the secret into the URL; avoid it |
+
+### Steps 3–5: the login server remembers the challenge
+
+The user logs in. The server stores `E9Melhoa...` **together with** the code it issues, then redirects with `code=C`.
+Anyone may see `C` now. That is fine.
+
+### Step 6: the app proves it started this login
+
+```http
+POST /connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code&code=C&redirect_uri=...
+&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+```
+
+This goes on the **back channel**: the browser never sees the verifier.
+
+### Step 7: the server checks
+
+It computes `BASE64URL(SHA256("dBjftJeZ...EjXk"))` = `E9Melhoa...-cM`, compares it with what it stored for code `C`,
+and issues tokens only if they are equal. Otherwise it answers `400 invalid_grant`.
+
+## Worked example
+
+The same theft as the story, now with PKCE:
+
+| Step | Without PKCE | With PKCE |
+| :-- | :-- | :-- |
+| BankApp starts login | Sends nothing secret | Keeps verifier `dBjf...EjXk`, sends challenge `E9Me...-cM` |
+| FlashlightApp steals `code=XYZ` | Has everything it needs | Has the code and could even see the challenge in the URL |
+| FlashlightApp calls `/token` | Gets Minh's tokens | Must send a `code_verifier`. It doesn't have one; it can't reverse the hash. Gets `invalid_grant` |
+| BankApp calls `/token` | (Too late, already used) | Sends the real verifier, gets the tokens |
+
+Code injection with PKCE: the attacker's code was issued with the **attacker's** challenge. The real app redeems it
+with **its own** verifier for the victim's login attempt, so the hashes don't match and the server refuses.
+
+## Common misconceptions
+
+| Myth | Reality |
+| :-- | :-- |
+| "PKCE is only for mobile apps." | It started there, but today's best practice (RFC 9700) and OAuth 2.1 use it for **every** client, including server apps with a secret. |
+| "PKCE replaces the client secret." | They prove different things: the secret proves **which app**; PKCE proves **which login attempt**. Confidential clients use both. |
+| "PKCE protects my tokens." | It only protects the **code** on its trip through the browser. Once tokens exist, you protect them separately ([bff-pattern](bff-pattern.md)). |
+| "The challenge must be kept secret." | No, it is a hash; showing it is safe. The **verifier** is the secret. |
+| "I can reuse one verifier." | Each login attempt needs a fresh one, otherwise a stolen verifier works again. |
+
+## Try it yourself
+
+1. Compute the RFC example yourself (Python):
+   ```bash
+   python -c "import hashlib,base64;v=b'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';print(base64.urlsafe_b64encode(hashlib.sha256(v).digest()).rstrip(b'=').decode())"
+   ```
+   It prints `E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM`. Change one letter of the verifier and see the whole output change.
+2. Sign in on http://localhost:5080 with DevTools → Network open. Find `code_challenge` in the `/connect/authorize`
+   URL. Sign out and in again: the challenge is different each time (a fresh verifier per attempt).
+3. Search the network log for the verifier. You won't find it: the gateway sends it server to server.
+
+# Part 2 — Reference and interview
+
+## Variants and when to use each
 
 | Situation | PKCE? |
 | :-- | :-- |
@@ -66,7 +185,7 @@ sequenceDiagram
 
 Servers should **require** PKCE and **reject `plain`**, otherwise an attacker can downgrade.
 
-## 6. Security and pitfalls
+## Security and pitfalls
 
 | Pitfall | Effect | Defence |
 | :-- | :-- | :-- |
@@ -77,7 +196,7 @@ Servers should **require** PKCE and **reject `plain`**, otherwise an attacker ca
 | Thinking PKCE replaces `state` | PKCE binds code to client; `state` also carries app state | RFC 9700 allows PKCE as the CSRF protection when the AS is known to support it; keeping `state` too costs nothing |
 | Thinking PKCE protects tokens | PKCE only protects the **code**; tokens stolen later (XSS) are not covered | Keep tokens out of the browser ([BFF](bff-pattern.md)) |
 
-## 7. Compared with neighbours
+## Compared with neighbours
 
 | | Client secret | PKCE | `state` | `nonce` |
 | :-- | :-- | :-- | :-- | :-- |
@@ -85,7 +204,7 @@ Servers should **require** PKCE and **reject `plain`**, otherwise an attacker ca
 | Checked by | AS at `/token` | AS at `/token` | Client at callback | Client on the ID token |
 | Works for public clients | No | Yes | Yes | Yes |
 
-## 8. Applied in HiveSpace
+## Applied in HiveSpace
 
 **FEAT-001 — register and sign in.**
 
@@ -105,7 +224,7 @@ Servers should **require** PKCE and **reject `plain`**, otherwise an attacker ca
   `SameSite=Lax` over plain HTTP, a cross-site `form_post` callback would drop them, so HiveSpace uses
   `ResponseMode = query` (a top-level GET) ([GatewayAuth.cs:74-75](../../../gateway/src/Gateway/Auth/GatewayAuth.cs)).
 
-## 9. Interview questions
+## Interview questions
 
 1. **What attack does PKCE prevent, and how?**
    <details><summary>Answer</summary>
@@ -151,7 +270,7 @@ Servers should **require** PKCE and **reject `plain`**, otherwise an attacker ca
    (DPoP).
    </details>
 
-## 10. References
+## References
 
 - [RFC 7636 — Proof Key for Code Exchange](https://www.rfc-editor.org/rfc/rfc7636) — the mechanism and the original mobile threat.
 - [RFC 9700 — OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700) — PKCE for all clients, code injection.

@@ -2,69 +2,198 @@
 
 > Related: [oidc](oidc.md) · [oauth2](oauth2.md) · [refresh-token-rotation](refresh-token-rotation.md) · [bff-pattern](bff-pattern.md)
 > Applied in: [FEAT-001](../features/FEAT-001-register-and-sign-in.md)
+> New to this? Read Part 1 top to bottom. Preparing for an interview? Jump to [Part 2](#part-2--reference-and-interview).
 
-## 1. In one sentence
+# Part 1 — Learn it from scratch
 
-A JSON Web Token is a compact, URL-safe string `header.payload.signature` that carries claims and is signed (JWS), so
-anyone with the issuer's public key can check it was not forged or changed, without asking the issuer.
+## In one sentence
 
-## 2. The problem it solves
+A JWT (JSON Web Token, say "jot") is a string made of three parts, `header.payload.signature`. The payload holds facts
+about the user as JSON, and the signature lets any service check, **without calling anyone**, that the facts were
+written by the login server and not changed.
 
-With **opaque** tokens (random strings), every API must ask the authorization server "is this token valid, who is
-it?" on every request (introspection), which adds a network call, latency and a single point of failure. A
-**self-contained** signed token carries its own claims and expiry: the API verifies the signature locally with a public
-key it cached, and needs no call. That is what lets the HiveSpace gateway validate every request without calling
-Identity.
+## Words you need first
 
-The price: a self-contained token **cannot be recalled**. It stays valid until `exp`, whatever happens at the issuer.
-
-## 3. Mental model
-
-A **sealed letter of introduction**. Anyone can read it (it is not encrypted), but the wax seal (signature) proves who
-wrote it and that nobody edited it. You check the seal against the issuer's published stamp (public key in the JWKS).
-The letter has a date after which nobody should accept it (`exp`).
-
-| Term | Meaning |
+| Word | What it means |
 | :-- | :-- |
-| JWT (RFC 7519) | The claims format: a JSON object of claims, encoded as JWS or JWE |
-| JWS (RFC 7515) | Signed: `base64url(header).base64url(payload).base64url(signature)` — readable by anyone |
-| JWE (RFC 7516) | Encrypted: five parts, payload hidden |
-| JWK / JWKS (RFC 7517) | A public key as JSON / a set of them, published at `jwks_uri` |
-| `alg` | Signing algorithm in the header: `ES256`, `RS256`, `HS256`, ... |
-| `kid` | Key id in the header, selects which JWKS key verifies it |
-| Registered claims | `iss` issuer, `sub` subject, `aud` audience, `exp` expiry, `nbf` not before, `iat` issued at, `jti` unique id |
+| **JSON** | A text format for data: `{"name": "An", "roles": ["Buyer"]}`. |
+| **Claim** | One name–value pair in the payload, a fact about the token or the user: `"sub": "0b6f..."`. |
+| **Encoding vs encryption** | **Encoding** changes how data is written so it fits somewhere (anyone can reverse it, no key needed). **Encryption** hides data so only someone with the key can read it. A normal JWT is **encoded and signed, not encrypted**. |
+| **Base64url** | An encoding that writes any bytes using only `A–Z a–z 0–9 - _`, safe in URLs and headers. `{"alg":"ES256"}` becomes `eyJhbGciOiJFUzI1NiJ9`. Anyone can decode it. |
+| **Hash** | A one-way fingerprint of data (SHA-256): same input, same output; can't be reversed. See [pkce](pkce.md). |
+| **Key pair (private / public key)** | Two linked keys. The **private key** is secret and is used to **sign**. The **public key** is shared with everyone and can only **verify**. Knowing the public key doesn't let you sign. |
+| **Digital signature** | A value computed from the data with the private key. Verifying it with the public key proves (1) the owner of the private key made it and (2) the data hasn't changed by even one character. |
+| **HMAC** | A "signature" made with one **shared secret**: whoever can verify can also sign. |
+| **Unix time** | A time written as seconds since 1970-01-01 00:00 UTC. `1796647500` = 2026-12-07 12:45:00 UTC. |
+| **Issuer, audience** | Who made the token (`iss`) and who it is meant for (`aud`). |
+| **Opaque token** | A random string with no meaning inside, like a cloakroom number. Only the server that issued it can look up what it means. |
 
-Example decoded access token from HiveSpace (shape, illustrative values):
+## The story: life without it
 
-```json
-// header
-{ "alg": "ES256", "kid": "…", "typ": "at+jwt" }
-// payload
-{ "iss": "http://localhost:5080/", "sub": "0193…", "aud": "hivespace-api",
-  "exp": 1765100000, "iat": 1765099100, "email": "…", "email_verified": "true",
-  "name": "…", "role": ["Buyer"], "lang": "vi", "scope": "openid email profile roles offline_access" }
-```
+HiveSpace has a gateway and many services. Imagine access tokens were **opaque** random strings like
+`8f3a9c1e7b...`:
 
-## 4. How it works — validation
+1. A buyer opens the cart page. The browser makes 8 API calls.
+2. For each call, the gateway must ask Identity: "Is `8f3a9c1e7b...` valid? Who is it? What roles?"
+3. That's 8 extra network calls per page, for every user. Identity becomes a bottleneck: if it is slow, every page is
+   slow; if it is down, **nothing** works, even browsing products for signed-in users.
+
+What if the token itself **said** who the user is? A naive try: put plain JSON in it, `{"sub":"user-1","role":"Buyer"}`.
+But then a user could edit it to `"role":"Seller"` or `"sub":"user-2"`. Nothing would detect it.
+
+What we want instead:
+
+1. The token carries the facts (user id, roles, expiry), so services don't need to ask Identity.
+2. Nobody can change those facts without being detected.
+3. Services can check this with a key they can download publicly, so only Identity can **create** tokens.
+
+That is a signed JWT.
+
+## The idea in plain words
+
+A **letter of introduction with a wax seal**:
+
+- Anyone can **read** the letter. It is not hidden.
+- The **seal** proves who wrote it and that nobody edited it: a broken or wrong seal means "reject".
+- You check the seal against the writer's **published stamp design** (the public key), which everyone can get.
+- The letter says until when it is valid.
+
+| Letter | JWT | In HiveSpace |
+| :-- | :-- | :-- |
+| The envelope label: "sealed with stamp k1, style ES256" | **Header**: `alg`, `kid` | `{"alg":"ES256","kid":"...","typ":"at+jwt"}` |
+| The letter text | **Payload**: claims | `sub`, `email`, `role`, `exp`... |
+| The wax seal | **Signature** | ES256 (ECDSA with P-256 and SHA-256) |
+| The writer's published stamp designs | **JWKS**: the public keys as JSON | `/.well-known/jwks` |
+| "Valid until" | `exp` | 15 minutes after issue |
+
+## Step by step, with real messages
 
 ```mermaid
 sequenceDiagram
-    participant V as Verifier (gateway)
-    participant D as Issuer discovery + JWKS
-    V->>D: GET /.well-known/openid-configuration (cached)
-    V->>D: GET jwks_uri (cached, refreshed hourly or on unknown kid)
-    Note over V: on each request
-    V->>V: split token, parse header (alg, kid)
-    V->>V: alg in allow-list? key with this kid in JWKS?
-    V->>V: verify signature over header.payload
-    V->>V: check iss, aud, exp/nbf with small clock skew
-    V->>V: accept and use claims
+    participant I as Identity (issuer)
+    participant G as Gateway (verifier)
+    participant B as Browser / client
+
+    G->>I: 0. GET /.well-known/openid-configuration, then GET /.well-known/jwks (cached)
+    I-->>G: public keys
+    I->>I: 1. build header + payload, sign with PRIVATE key
+    I-->>G: 2. access token (after login or refresh)
+    B->>G: 3. request (cookie)
+    G->>G: 4. verify signature with PUBLIC key, check iss, aud, exp
+    G->>G: 5. use claims: X-User-Id, X-User-Roles
 ```
 
-Order matters: **verify the signature before trusting anything in the payload**, and decide the algorithm from your
-configuration, not from the token.
+### Step 0: the verifier downloads the public keys (JWKS)
 
-Algorithm families:
+```http
+GET /.well-known/jwks HTTP/1.1
+Host: localhost:5080
+```
+
+Response (the `x` and `y` values are sample values, not HiveSpace's key):
+
+```json
+{
+  "keys": [
+    { "kty": "EC", "use": "sig", "kid": "k1", "alg": "ES256", "crv": "P-256",
+      "x": "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU",
+      "y": "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0" }
+  ]
+}
+```
+
+| Field | Meaning |
+| :-- | :-- |
+| `kty: EC`, `crv: P-256` | An elliptic-curve key on the P-256 curve |
+| `kid` | Key id. A token's header says which `kid` signed it, so the verifier picks the right key, even while an old and a new key coexist during rotation |
+| `x`, `y` | The public key itself. Safe to publish |
+| `use: sig` | For checking signatures |
+
+The private key never leaves Identity.
+
+### Step 1: the issuer builds and signs the token
+
+1. Write the header JSON and base64url it.
+2. Write the payload JSON and base64url it.
+3. Join them with a dot: `header.payload`. Sign that text with the private key.
+4. Base64url the signature and append it: `header.payload.signature`.
+
+### Step 4: the verifier checks it, in this order
+
+1. Split on the dots. Decode the header. **Check `alg` is one you allow** (HiveSpace: only `ES256`). Never let the token
+   choose the algorithm.
+2. Find the key whose `kid` matches. Unknown `kid`? Re-download the JWKS once (the issuer may have rotated keys).
+3. Verify the signature over `header.payload`. If it fails, **stop**: nothing in the payload can be trusted.
+4. Now read the payload and check: `iss` = the expected issuer; `aud` contains this API (`hivespace-api`); `exp` is in
+   the future and `nbf` (if present) in the past, allowing a small clock skew.
+5. Accept, and use the claims.
+
+## Worked example
+
+A simplified HiveSpace-style access token (fake data; the signature part is not a real signature):
+
+```text
+eyJhbGciOiJFUzI1NiIsImtpZCI6ImsxIiwidHlwIjoiYXQrand0In0
+.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUwODAvIiwic3ViIjoiMGI2ZjFjMmUtNWQ0YS00ZjdlLTlhNTEtM2MyZDhlN2YxYTkwIiwiYXVkIjoiaGl2ZXNwYWNlLWFwaSIsImlhdCI6MTc5NjY0NzUwMCwiZXhwIjoxNzk2NjQ4NDAwLCJlbWFpbCI6ImFuQGV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOiJ0cnVlIiwibmFtZSI6IkFuIE5ndXllbiIsImxhbmciOiJ2aSIsInJvbGUiOiJCdXllciJ9
+.FAKE-SIGNATURE
+```
+
+(It is one line in reality; split here at the dots.)
+
+**Part 1, the header**, decoded:
+
+```json
+{"alg":"ES256","kid":"k1","typ":"at+jwt"}
+```
+
+`ES256` = signed with ECDSA on curve P-256 using SHA-256. `kid` = which JWKS key. `typ: at+jwt` = "this is an access
+token" (RFC 9068), so it can't be confused with an ID token.
+
+**Part 2, the payload**, decoded:
+
+| Claim | Value | Meaning |
+| :-- | :-- | :-- |
+| `iss` | `http://localhost:5080/` | Issued by HiveSpace Identity (public origin) |
+| `sub` | `0b6f1c2e-5d4a-4f7e-9a51-3c2d8e7f1a90` | The user's id |
+| `aud` | `hivespace-api` | Meant for HiveSpace's APIs |
+| `iat` | `1796647500` | Issued 2026-12-07 12:45:00 UTC |
+| `exp` | `1796648400` | Expires 13:00:00 UTC, 900 s = 15 min later |
+| `email`, `email_verified` | `an@example.com`, `"true"` | From the `email` scope |
+| `name`, `lang` | `An Nguyen`, `vi` | Profile |
+| `role` | `Buyer` | Becomes `X-User-Roles` for the services |
+
+Real HiveSpace tokens also carry `scope`, `auth_time`, `amr` and OpenIddict's own housekeeping claims.
+
+**Part 3, the signature.** If an attacker changes `"role":"Buyer"` to `"role":"Seller"`, the payload's base64url
+changes, the signature no longer matches, and step 4.3 rejects the token. To make a matching signature they'd need
+Identity's private key.
+
+## Common misconceptions
+
+| Myth | Reality |
+| :-- | :-- |
+| "JWTs are encrypted." | Signed JWTs (JWS) are just encoded. Anyone holding one can read it at jwt.io. Never put secrets in a JWT. (Encrypted JWTs, JWE, exist but are a different format.) |
+| "A JWT is a session." | It's a self-contained token. You can't end it early; it stays valid until `exp`. That's why access tokens are short. |
+| "Decoding = validating." | Decoding just reads it. Validation means checking signature, `alg`, `iss`, `aud`, `exp`. Skipping any one is a vulnerability. |
+| "The header tells me which algorithm to use." | The verifier must decide the allowed algorithms. Trusting the header enabled the `alg: none` and RS256/HS256 confusion attacks. |
+| "Logout deletes the JWT." | It deletes your copy. Another copy keeps working until `exp`. |
+| "Bigger claims are free." | The token travels with every request. Keep it small. |
+
+## Try it yourself
+
+1. Decode the worked example yourself, no website needed:
+   ```bash
+   python -c "import base64,sys;s=sys.argv[1];print(base64.urlsafe_b64decode(s+'='*(-len(s)%4)).decode())" eyJhbGciOiJFUzI1NiIsImtpZCI6ImsxIiwidHlwIjoiYXQrand0In0
+   ```
+   Do the same with the payload part.
+2. Open http://localhost:5080/.well-known/jwks with the AppHost running and compare its fields to step 0.
+3. Put a breakpoint in [AccessTokenValidator.cs](../../../gateway/src/Gateway/Auth/AccessTokenValidator.cs), sign in,
+   and inspect a real token's claims and the `TokenValidationParameters`. (The tokens never reach the browser, so
+   that's the place to see one.) Don't paste real tokens into online tools.
+
+# Part 2 — Reference and interview
+
+## Algorithm families
 
 | | HS256 | RS256 | ES256 |
 | :-- | :-- | :-- | :-- |
@@ -73,7 +202,7 @@ Algorithm families:
 | Key / signature size | — | 2048+ bit key, 256-byte signature | 256-bit key, 64-byte signature, similar strength to RSA 3072 |
 | Fits | One service signing for itself | Many verifiers | Many verifiers, compact tokens |
 
-## 5. Variants and when to use each
+## Variants and when to use each
 
 | Choice | Use when | Avoid when |
 | :-- | :-- | :-- |
@@ -84,7 +213,7 @@ Algorithm families:
 | Asymmetric (ES256/RS256) | Issuer and verifiers are different services | — |
 | Symmetric (HS256) | Signer and verifier are the same service | Several services verify (each could forge) |
 
-## 6. Security and pitfalls
+## Security and pitfalls
 
 | Pitfall / attack | What happens | Defence |
 | :-- | :-- | :-- |
@@ -101,7 +230,7 @@ Algorithm families:
 
 RFC 8725 (*JWT Best Current Practices*) lists most of these.
 
-## 7. Compared with neighbours
+## Compared with neighbours
 
 | | JWT access token | Opaque token | Server session id |
 | :-- | :-- | :-- | :-- |
@@ -111,7 +240,7 @@ RFC 8725 (*JWT Best Current Practices*) lists most of these.
 | Leaks claims if intercepted | Yes (readable) | No | No |
 | Cross-service | Easy | Needs AS on every call | Needs shared store |
 
-## 8. Applied in HiveSpace
+## Applied in HiveSpace
 
 **FEAT-001 — register and sign in.**
 
@@ -135,7 +264,7 @@ RFC 8725 (*JWT Best Current Practices*) lists most of these.
   deleted cookie, so the exposure is a copied cookie. See [refresh-token-rotation](refresh-token-rotation.md) and
   FEAT-001 §5 item 3.
 
-## 9. Interview questions
+## Interview questions
 
 1. **Is a JWT encrypted? What can an attacker do with one they intercepted?**
    <details><summary>Answer</summary>
@@ -192,7 +321,7 @@ RFC 8725 (*JWT Best Current Practices*) lists most of these.
    `AccessTokenValidator` does exactly this with `JsonWebTokenHandler`.
    </details>
 
-## 10. References
+## References
 
 - [RFC 7519 — JSON Web Token](https://www.rfc-editor.org/rfc/rfc7519) — claims and format.
 - [RFC 7515 — JWS](https://www.rfc-editor.org/rfc/rfc7515), [RFC 7516 — JWE](https://www.rfc-editor.org/rfc/rfc7516), [RFC 7517 — JWK](https://www.rfc-editor.org/rfc/rfc7517), [RFC 7518 — JWA](https://www.rfc-editor.org/rfc/rfc7518).

@@ -2,63 +2,203 @@
 
 > Related: [jwt](jwt.md) · [oauth2](oauth2.md) · [bff-pattern](bff-pattern.md) · [oidc](oidc.md)
 > Applied in: [FEAT-001](../features/FEAT-001-register-and-sign-in.md)
+> New to this? Read [OAuth 2.0](oauth2.md) and [JWT](jwt.md) Part 1 first. Preparing for an interview? Jump to [Part 2](#part-2--reference-and-interview).
 
-## 1. In one sentence
+# Part 1 — Learn it from scratch
 
-A refresh token is a long-lived credential the client uses only with the authorization server to get new short-lived
-access tokens. **Rotation** means each use returns a new refresh token and kills the old one, so a stolen copy is
-quickly useless and its reuse can be detected.
+## In one sentence
 
-## 2. The problem it solves
+A refresh token is a long-lived "renewal voucher" that an app uses, only with the login server, to get fresh
+short-lived access tokens without asking the user to log in again. **Rotation** means each voucher works **once**: using
+it gives you a new one, so a stolen copy quickly becomes useless and its reuse gives the theft away.
 
-There is a tension:
-- **Security** wants access tokens to be short-lived, because they are bearer tokens and cannot be recalled.
-- **UX** wants users to stay signed in for days.
+## Words you need first
 
-Refresh tokens resolve it: the access token lives 15 minutes, and the refresh token (7 days) silently gets a new one.
-Unlike access tokens, refresh tokens are **checked by the issuer on every use**, so they can be revoked (logout,
-password change, ban).
-
-But a refresh token that never changes is a long-lived secret. If it leaks, the attacker can mint access tokens for
-days and nobody notices. **Rotation** fixes that.
-
-## 3. Mental model
-
-A **ticket book with one ticket at a time**. Each time you hand in your ticket at the counter you get a fresh ticket
-and a day pass. If someone copied your old ticket and shows up with it, the counter knows that ticket was already
-handed in: someone is cheating, so it can cancel the whole book.
-
-| Term | Meaning |
+| Word | What it means |
 | :-- | :-- |
-| Refresh token | Credential for `grant_type=refresh_token` at `/token`; never sent to APIs |
-| `offline_access` | OIDC scope that asks for a refresh token |
-| Rotation | Each refresh returns a new refresh token; the old one is marked redeemed |
-| Reuse detection | Presenting an already-redeemed token is treated as theft |
-| Token family | All refresh tokens descending from one login; may be revoked together |
-| Reuse leeway | Grace period in which a just-redeemed token is still accepted (network retries, races) |
-| Absolute vs sliding lifetime | Session ends N days after **login** vs N days after **last use** |
+| **Access token** | The short-lived pass sent to APIs on every call. Usually a [JWT](jwt.md) the APIs check by themselves, so it **can't be cancelled** before it expires. HiveSpace: 15 minutes. |
+| **Refresh token** | A long-lived credential sent **only to the authorization server's `/token` endpoint**, never to APIs. The server looks it up on every use, so it **can** be cancelled. HiveSpace: 7 days. |
+| **Expiry (`exp`)** | The moment a token stops working. |
+| **Revoke** | Cancel a token at the server before it expires (RFC 7009 defines a `/revoke` endpoint). |
+| **Grant** | A way to get tokens. `grant_type=refresh_token` means "here's my refresh token, give me new tokens". |
+| **`offline_access`** | The OIDC scope that asks for a refresh token ("keep access even when I'm not actively logging in"). |
+| **Race condition** | A bug where the result depends on which of two simultaneous actions finishes first. |
+| **Concurrent requests** | Several HTTP requests in flight at the same time, for example a page loading the cart, the header and recommendations at once. |
 
-## 4. How it works
+## The story: life without it
+
+### Attempt 1: one long-lived access token
+
+HiveSpace gives An an access token valid for **7 days**. Simple: she stays logged in all week.
+
+Then a laptop with a debugging proxy, a log line, or a malware infection exposes that token on Monday. The attacker
+can call every API **as An until Sunday**. And because APIs check JWTs by themselves, without asking Identity, even
+"log out" or "change password" can't stop it. There is no "off switch".
+
+### Attempt 2: short access token only
+
+Make it 15 minutes. A leak now hurts for at most 15 minutes. But An is thrown back to the login screen every 15
+minutes. Nobody would use the shop.
+
+### Attempt 3: short access token + refresh token
+
+- Access token: 15 minutes, sent to APIs.
+- Refresh token: 7 days, sent **only** to Identity, which **checks it in its database every time**.
+
+At minute 15, the app quietly sends the refresh token and gets a new access token. An notices nothing. Logout or a
+password change revokes the refresh token, and access ends within 15 minutes.
+
+Better, but one hole is left: if the **refresh token** itself is stolen, the attacker can mint access tokens for 7 days,
+silently, in parallel with An.
+
+### Attempt 4: rotation
+
+Every time a refresh token is used, Identity issues a **new** refresh token and marks the old one **used**. If anyone
+ever presents a used one again, either the app retried or someone copied it. A strict server treats it as theft.
+
+What we want, and now have:
+
+1. Short exposure if an access token leaks (15 minutes).
+2. Users stay signed in for days.
+3. Sessions can be cancelled (logout, password change).
+4. A stolen refresh token works at most once, and the theft becomes visible.
+
+## The idea in plain words
+
+A **ticket book that only ever holds one ticket**:
+
+- Each time you hand in your ticket at the counter, you get a **day pass** (access token) and a **fresh ticket**
+  (new refresh token). Your old ticket is stamped "used".
+- If someone copied your old ticket and shows up with it, the counter sees the "used" stamp: someone is cheating. It can
+  cancel the whole book, so the thief and you must both re-register. You lose a little convenience; the thief loses
+  everything.
+
+| Ticket book | Refresh tokens |
+| :-- | :-- |
+| Day pass | Access token (15 min) |
+| The single ticket | Current refresh token |
+| "Used" stamp | Redeemed refresh token |
+| Whole book | **Token family**: every refresh token descended from one login |
+| Cancelling the book | Revoking the family (or the authorization) |
+| Book expires after 7 days whatever you do | **Absolute** lifetime (HiveSpace). If each use extended it, that would be **sliding** |
+
+## Step by step, with real messages
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
-    participant AS as Authorization server
-    participant X as Attacker (stole RT1)
+    participant C as Client (HiveSpace gateway)
+    participant AS as Identity (/connect/token)
+    participant API as Services
 
-    C->>AS: refresh_token=RT1
-    AS-->>C: AT2 + RT2 (RT1 now redeemed)
-    X->>AS: refresh_token=RT1
-    AS->>AS: RT1 already redeemed: reuse detected
-    AS-->>X: invalid_grant (and may revoke RT2 and the family)
-    C->>AS: refresh_token=RT2
-    AS-->>C: invalid_grant if the family was revoked: user signs in again
+    C->>API: request with AT1 (valid until 13:00)
+    Note over C: 12:59:10, AT1 has < 60 s left
+    C->>AS: grant_type=refresh_token & refresh_token=RT1
+    AS->>AS: RT1 valid and unused? mark RT1 redeemed
+    AS-->>C: AT2 (until 13:14) + RT2
+    C->>API: request with AT2
 ```
 
-Either the attacker or the user uses the token first. Whoever comes second triggers detection. In the worst case the
-attacker wins one short window, and the legitimate user's next refresh ends the whole session.
+### The refresh request
 
-## 5. Variants and when to use each
+```http
+POST /connect/token HTTP/1.1
+Host: identity (internal address)
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token
+&refresh_token=CfDJ8N_RT1...
+&client_id=hivespace-storefront
+&client_secret=****
+```
+
+| Parameter | Why it is there |
+| :-- | :-- |
+| `grant_type=refresh_token` | "I'm renewing, not logging in" |
+| `refresh_token` | The current refresh token |
+| `client_id`, `client_secret` | Client authentication (HiveSpace sends them in the form body; a `Authorization: Basic` header is the other standard way). Proves the request comes from the gateway, not from whoever found the refresh token |
+
+### The response
+
+```json
+{
+  "access_token": "eyJhbGciOiJFUzI1NiIs...AT2",
+  "refresh_token": "CfDJ8N_RT2...",
+  "id_token": "eyJhbGciOiJFUzI1NiIs...",
+  "token_type": "Bearer",
+  "expires_in": 900
+}
+```
+
+A **different** `refresh_token` comes back. The client must store it and throw RT1 away. RT1 is now redeemed.
+
+### Reuse detection
+
+```http
+POST /connect/token
+grant_type=refresh_token&refresh_token=CfDJ8N_RT1...      (RT1 again)
+```
+
+```json
+{ "error": "invalid_grant", "error_description": "The specified refresh token has already been redeemed." }
+```
+
+(The exact description text depends on the server.)
+
+## Worked example
+
+**A normal day**, An's storefront session (times UTC, access token 15 min, refresh 7 days, absolute):
+
+| Time | Event |
+| :-- | :-- |
+| Mon 09:00:00 | An signs in. Gateway gets AT1 (until 09:15), RT1. Session cookie expires Mon next week 09:00 |
+| 09:14:10 | A request arrives; AT1 has < 60 s left. Gateway refreshes with RT1 → AT2 (until 09:29), RT2. RT1 redeemed |
+| 09:20 | An closes the laptop |
+| 14:00 | An comes back. AT2 long expired; first request refreshes with RT2 → AT3, RT3 |
+| Next Mon 09:00 | The 7 days are up. Refresh is refused and the cookie expires. An signs in again (absolute lifetime) |
+
+**Theft with rotation:** an attacker copies RT5 at 10:00.
+
+| Who acts first | What happens |
+| :-- | :-- |
+| Attacker uses RT5 at 10:01 | Attacker gets AT + RT6. At 10:05 An's gateway uses RT5: already redeemed → reuse detected. The server can revoke the family; RT6 dies too. Attacker had at most one 15-min access token |
+| An's gateway uses RT5 first | RT5 is redeemed. When the attacker tries it: `invalid_grant`. Theft detected, attacker gets nothing |
+
+**The race condition**, two requests at once with zero reuse leeway:
+
+| Time | Request A (cart) | Request B (header) |
+| :-- | :-- | :-- |
+| 09:14:10.000 | AT1 almost expired, refresh with RT1 | AT1 almost expired, refresh with RT1 |
+| 09:14:10.050 | Identity: RT1 OK → AT2, RT2 | |
+| 09:14:10.060 | | Identity: RT1 already redeemed → `invalid_grant` |
+| Result | | Request B looks like theft. The user is **logged out** for no reason |
+
+HiveSpace's fix is **single-flight**: the gateway makes request B wait for request A's refresh and share its result, so
+RT1 is sent only once.
+
+## Common misconceptions
+
+| Myth | Reality |
+| :-- | :-- |
+| "Refresh tokens are just longer access tokens." | They go to a different place (only the authorization server), are checked in its database on every use, and can be revoked. Access tokens go to APIs and usually can't be. |
+| "Revoking the refresh token logs the user out immediately." | The current access token works until its `exp` (≤ 15 min in HiveSpace). Revocation stops the **next** refresh. |
+| "Rotation makes theft impossible." | It limits a stolen token to one use and makes the theft visible. The attacker may still win one short window. |
+| "Sliding sessions are always nicer." | With no cap, a stolen token can be kept alive forever. Sliding needs an absolute maximum anyway. |
+| "Refresh means calling refresh when the API returns 401." | That works, but HiveSpace refreshes **before** expiry (60 s early) on the server, so requests don't fail first. |
+
+## Try it yourself
+
+1. Read the server settings in [OpenIddictSetup.cs:94-99](../../../services/identity/src/Identity.Api/Oidc/OpenIddictSetup.cs):
+   find the 15-minute access lifetime, the 7-day refresh lifetime, `SetRefreshTokenReuseLeeway(TimeSpan.Zero)` and
+   `DisableSlidingRefreshTokenExpiration()`.
+2. Read the single-flight code in [SessionTokens.cs](../../../gateway/src/Gateway/Auth/SessionTokens.cs): find the
+   `ConcurrentDictionary` of `Lazy<Task<...>>`. Ask yourself why `Lazy` is needed (answer in Part 2).
+3. Set a breakpoint in `SessionTokens.cs` where the refresh request is sent. Sign in, wait ~14 minutes (or lower the
+   lifetime locally, without committing it), reload a page that makes several API calls, and watch only one refresh
+   happen.
+
+# Part 2 — Reference and interview
+
+## Variants and when to use each
 
 | Approach | Use when |
 | :-- | :-- |
@@ -70,7 +210,7 @@ attacker wins one short window, and the legitimate user's next refresh ends the 
 
 RFC 9700 says refresh tokens for **public** clients must be sender-constrained or use rotation.
 
-## 6. Security and pitfalls
+## Security and pitfalls
 
 | Pitfall | Effect | Defence |
 | :-- | :-- | :-- |
@@ -81,7 +221,7 @@ RFC 9700 says refresh tokens for **public** clients must be sender-constrained o
 | Sliding with no cap | A stolen token kept alive forever | Absolute maximum lifetime |
 | Revocation not reaching access tokens | Up to one access-token lifetime of extra access | Short access tokens; deny list for critical routes |
 
-## 7. Compared with neighbours
+## Compared with neighbours
 
 | | Access token | Refresh token | Session cookie |
 | :-- | :-- | :-- | :-- |
@@ -90,7 +230,7 @@ RFC 9700 says refresh tokens for **public** clients must be sender-constrained o
 | Checked by issuer on each use | No (stateless) | Yes | n/a |
 | Revocable | Not before `exp` | Yes | Delete it / server session |
 
-## 8. Applied in HiveSpace
+## Applied in HiveSpace
 
 **FEAT-001 — register and sign in.**
 
@@ -123,7 +263,7 @@ RFC 9700 says refresh tokens for **public** clients must be sender-constrained o
 - **Limits:** single-flight is per gateway process, so two replicas could still race; and an issued access token
   survives logout for up to 15 minutes.
 
-## 9. Interview questions
+## Interview questions
 
 1. **Why have both access tokens and refresh tokens? Why not one long-lived access token?**
    <details><summary>Answer</summary>
@@ -175,7 +315,7 @@ RFC 9700 says refresh tokens for **public** clients must be sender-constrained o
    in [FEAT-003's design](../../features/FEAT-003-change-password/technical-design.md).
    </details>
 
-## 10. References
+## References
 
 - [RFC 6749 §1.5 and §6 — Refresh tokens](https://www.rfc-editor.org/rfc/rfc6749) — the refresh grant.
 - [RFC 9700 — OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700) — rotation or sender-constraint for public clients.

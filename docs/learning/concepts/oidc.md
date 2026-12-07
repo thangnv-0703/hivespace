@@ -2,80 +2,259 @@
 
 > Related: [oauth2](oauth2.md) · [pkce](pkce.md) · [bff-pattern](bff-pattern.md) · [jwt](jwt.md) · [sso](sso.md)
 > Applied in: [FEAT-001](../features/FEAT-001-register-and-sign-in.md)
+> New to this? Read [OAuth 2.0](oauth2.md) Part 1 first, then this Part 1. Preparing for an interview? Jump to [Part 2](#part-2--reference-and-interview).
 
-## 1. In one sentence
+# Part 1 — Learn it from scratch
 
-OpenID Connect is an identity layer on top of OAuth 2.0: adding the `openid` scope makes the authorization server also
-return a signed **ID token** that tells the client *who* signed in, *when* and *how*.
+## In one sentence
 
-## 2. The problem it solves
+OpenID Connect is a small addition to OAuth 2.0 that turns it into a **login** system: besides the access token, the
+login server also gives the app an **ID token**, a signed note saying "this is user X, they signed in at this time,
+and this note is for you".
 
-OAuth 2.0 gives a client an access token for an API, but no standard way to learn the user's identity. Before OIDC,
-every provider invented its own "who am I" endpoint, and many apps did "login with OAuth" unsafely: they took any
-access token as proof of identity. An access token issued to **another** app could then be replayed to log in as the
-victim (the confused deputy problem).
+## Words you need first
 
-OIDC standardises:
-- the **ID token**: a JWT for the client, with `aud` = that client's id, so it cannot be reused elsewhere;
-- standard **claims** (`sub`, `email`, `name`, ...) and **scopes** (`profile`, `email`, ...);
-- a **UserInfo** endpoint;
-- **discovery** (`/.well-known/openid-configuration`) and **keys** (JWKS), so clients configure themselves;
-- **logout** and session specs.
-
-## 3. Mental model
-
-OAuth gives you a **hotel key card** (access token) that opens doors. OIDC also gives you a **stamped visitor badge**
-(ID token) addressed to you: "This is Thang, verified by Reception at 10:02 using a password, valid for this client
-only". Doors use the card; the client reads the badge.
-
-| Term | Meaning |
+| Word | What it means |
 | :-- | :-- |
-| OpenID Provider (OP) | The OAuth authorization server that also does OIDC (Identity) |
-| Relying Party (RP) | The OIDC client (the gateway BFF) |
-| ID token | JWT for the RP: `iss`, `sub`, `aud`, `exp`, `iat`, `nonce`, `auth_time`, `amr`, ... |
-| `sub` | Stable, unique user id **within the issuer**. Identify users by `iss` + `sub`, never by email |
-| `nonce` | Random value from the RP, echoed in the ID token, binds the token to this login (replay protection) |
-| `auth_time` / `max_age` | When the user last actively authenticated / how old that may be |
-| `amr` / `acr` | Authentication methods used (`pwd`, `otp`, `mfa`) / assurance level |
-| UserInfo | Endpoint returning claims for an access token |
-| Discovery | JSON metadata: endpoints, supported algorithms, `jwks_uri` |
+| **Authentication** | Proving **who you are**: "I am Lan" (password, passkey, fingerprint). This is what "log in" means. |
+| **Authorization** | Deciding **what you may do**: "Lan may read photos". OAuth 2.0 handles this, not login. |
+| **Identity provider (IdP)** | A service whose job is to log users in and tell other apps who they are: Google, Microsoft, or HiveSpace's Identity service. In OIDC it is called the **OpenID Provider (OP)**. |
+| **Relying party (RP)** | An app that relies on the IdP to know who the user is. In OIDC words, the OAuth "client". |
+| **Claim** | One fact about the user inside a token, written as a name and a value: `"email": "an@example.com"`. |
+| **JWT** | "JSON Web Token": a compact string of three parts, `header.payload.signature`, holding JSON claims and a signature. Explained fully in [jwt](jwt.md). |
+| **Digital signature** | A value computed from the data with the issuer's **private key**. Anyone with the matching **public key** can check the data was not changed and really came from the issuer. Nobody can create a valid signature without the private key. |
+| **Issuer (`iss`)** | The exact URL of the identity provider that made a token, for example `http://localhost:5080/`. |
+| **Audience (`aud`)** | Who a token is **for**. A token for app A must be refused by app B. |
+| **Session** | The server remembering "this browser is logged in as Lan", usually through a cookie. |
+| **Cookie** | A small piece of data a website asks the browser to store and send back on every request to that site. Used to keep you logged in. |
 
-## 4. How it works
+## The story: life without it
 
-The OIDC authorization code flow is the OAuth code flow with three additions: `scope=openid`, a `nonce`, and an
-`id_token` in the token response.
+OAuth 2.0 alone gives an app an access token to call an API. Many apps used it for login like this:
+
+1. **QuizApp** wants "Log in with PhotoCloud".
+2. It runs the OAuth flow, gets an access token, and calls PhotoCloud's `GET /me` API, which returns
+   `{"id": 42, "name": "Lan"}`.
+3. QuizApp concludes "the user is Lan (id 42)" and logs her in.
+
+The problem is called the **confused deputy**:
+
+1. Lan also uses **EvilGame**, which uses "Log in with PhotoCloud" too. EvilGame receives an access token for Lan's
+   account. That is normal.
+2. EvilGame's owner now sends **that same access token** to QuizApp's login endpoint (for apps that accept a token
+   from the client, which mobile apps often did).
+3. QuizApp calls `GET /me` with it, gets "Lan, id 42", and logs the attacker **in as Lan**.
+
+QuizApp never checked **who the token was issued to**. An access token says "the bearer may call the API". It does not
+say "this login happened for QuizApp just now".
+
+There was a second problem: every provider had its own `/me` API, with different field names. Each app needed custom
+code per provider.
+
+What we want instead:
+
+1. A token whose **only purpose is login**, addressed to **one app** (its `aud` is that app's id).
+2. Signed by the identity provider, so the app can check it without trusting the browser.
+3. Saying **when** and **how** the user signed in.
+4. Standard claim names (`sub`, `email`, `name`) and a standard way to find the provider's endpoints and keys.
+
+That is OpenID Connect.
+
+## The idea in plain words
+
+OAuth gives you a **hotel key card** (the access token): it opens doors, and doors don't care who you are.
+
+OIDC also gives the app a **signed visitor badge** (the ID token): "This is Lan. Checked by reception at 10:02 with a
+password. This badge is for QuizApp only; other places must refuse it. Valid until 10:17."
+
+| Picture | OIDC | In HiveSpace |
+| :-- | :-- | :-- |
+| Reception that checks passports | **OpenID Provider (OP)** | Identity service (OpenIddict) |
+| The app that reads the badge | **Relying party (RP)** | The gateway (BFF) |
+| The badge | **ID token** | JWT with `sub`, `email`, `name`, `role`... |
+| "For QuizApp only" | `aud` = the RP's `client_id` | `hivespace-storefront` or `hivespace-seller` |
+| Reception's stamp | Signature, checked with the OP's public keys | ES256 key published at `/.well-known/jwks` |
+| The key card | Access token (for APIs) | `aud` = `hivespace-api` |
+
+## Step by step, with real messages
+
+OIDC uses the same authorization code flow as OAuth (see [oauth2](oauth2.md)). It adds a discovery step, the
+`openid` scope, a `nonce`, and an `id_token` in the token response.
 
 ```mermaid
 sequenceDiagram
-    participant RP as Relying party (client)
-    actor U as Browser
-    participant OP as OpenID provider
+    participant RP as Relying party (gateway)
+    actor B as Browser
+    participant OP as OpenID provider (Identity)
 
-    RP->>OP: GET /.well-known/openid-configuration (once, cached)
-    OP-->>RP: issuer, authorization_endpoint, token_endpoint, jwks_uri, ...
-    RP-->>U: 302 /authorize?scope=openid email profile&nonce=N&state=S&code_challenge=...
-    U->>OP: authenticate
-    OP-->>U: 302 callback?code=C&state=S
-    U->>RP: callback
-    RP->>OP: POST /token (code, verifier, client auth)
-    OP-->>RP: id_token, access_token, refresh_token
-    RP->>RP: validate id_token: signature (JWKS), iss, aud = my client_id, exp, nonce = N
-    RP->>RP: create local session for iss + sub
+    RP->>OP: 0. GET /.well-known/openid-configuration (once, cached)
+    OP-->>RP: endpoints, issuer, jwks_uri
+    B->>RP: 1. GET /bff/login
+    RP-->>B: 2. 302 /connect/authorize?scope=openid ...&nonce=N&state=S
+    B->>OP: 3. log in
+    OP-->>B: 4. 302 /bff/callback?code=C&state=S
+    B->>RP: 5. callback
+    RP->>OP: 6. POST /connect/token (code, verifier, secret)
+    OP-->>RP: 7. id_token + access_token + refresh_token
+    RP->>RP: 8. validate id_token, create the session for sub
 ```
 
-ID token validation, in order: signature with a key from the JWKS (algorithm pinned); `iss` equals the discovered
-issuer exactly; `aud` contains this client id (and `azp` if several audiences); `exp` in the future; `nonce` equals the
-one sent; `auth_time` within `max_age` if it was requested.
+### Step 0: discovery (the app learns where everything is)
 
-**Logout** has several specs:
-- **RP-Initiated Logout:** the RP redirects to the OP's `end_session_endpoint` with `id_token_hint` and
-  `post_logout_redirect_uri`; the OP ends its session.
-- **Back-Channel Logout:** the OP POSTs a signed *logout token* to each RP's server, so all apps sign out (reliable,
-  no browser needed).
-- **Front-Channel Logout:** the OP loads each RP's logout URL in hidden iframes (fragile with third-party cookie
-  blocking).
+Instead of hard-coding URLs, the RP downloads one JSON file from a fixed path, `/.well-known/openid-configuration`.
+Shortened sample:
 
-## 5. Variants and when to use each
+```json
+{
+  "issuer": "http://localhost:5080/",
+  "authorization_endpoint": "http://localhost:5080/connect/authorize",
+  "token_endpoint": "http://localhost:5080/connect/token",
+  "end_session_endpoint": "http://localhost:5080/connect/logout",
+  "jwks_uri": "http://localhost:5080/.well-known/jwks",
+  "scopes_supported": ["openid", "email", "profile", "roles", "offline_access"],
+  "id_token_signing_alg_values_supported": ["ES256"]
+}
+```
+
+| Field | Why the RP needs it |
+| :-- | :-- |
+| `issuer` | The exact value every token's `iss` must equal |
+| `authorization_endpoint`, `token_endpoint` | Where to send the browser, and where to swap the code |
+| `jwks_uri` | Where to download the **public keys** to check signatures |
+| `end_session_endpoint` | Where to send the browser to log out of the OP |
+
+### Step 2: the authorize request asks for an identity
+
+```http
+HTTP/1.1 302 Found
+Location: http://localhost:5080/connect/authorize
+  ?client_id=hivespace-storefront
+  &redirect_uri=http%3A%2F%2Flocalhost%3A5080%2Fbff%2Fcallback
+  &response_type=code
+  &scope=openid%20email%20profile%20roles%20offline_access
+  &state=CfDJ8...
+  &nonce=638...
+  &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+  &code_challenge_method=S256
+```
+
+| Parameter | What it adds |
+| :-- | :-- |
+| `scope=openid` | **This is what makes it OIDC.** Without it you only get OAuth tokens and no ID token |
+| `email`, `profile`, `roles` | Ask for those claims in the tokens (`email`, `name`, `role`) |
+| `offline_access` | Ask for a refresh token |
+| `nonce` | A random value the RP remembers (HiveSpace: in a short-lived nonce cookie). The OP copies it into the ID token. The RP checks it matches, so an old or stolen ID token cannot be replayed into this login |
+| `state`, `code_challenge` | Same as OAuth: protects the redirect, and ties the code to this attempt ([pkce](pkce.md)) |
+
+### Steps 3–5: the user logs in at the OP, the code comes back
+
+Same as OAuth. The OP also remembers "Lan has a session" with its own cookie (HiveSpace: `hs.idp`). That is what makes
+single sign-on work: the next app that asks gets a code **without a password prompt**.
+
+### Steps 6–7: the token response now includes an ID token
+
+```json
+{
+  "access_token": "eyJhbGciOiJFUzI1NiIs...",
+  "id_token": "eyJhbGciOiJFUzI1NiIs...",
+  "refresh_token": "CfDJ8N...",
+  "token_type": "Bearer",
+  "expires_in": 900
+}
+```
+
+### Step 8: the RP validates the ID token
+
+Decoded (header and payload are just base64url-encoded JSON; see [jwt](jwt.md)), a HiveSpace-style ID token payload
+looks like this (fake values):
+
+```json
+{
+  "iss": "http://localhost:5080/",
+  "sub": "0b6f1c2e-5d4a-4f7e-9a51-3c2d8e7f1a90",
+  "aud": "hivespace-storefront",
+  "iat": 1796647500,
+  "exp": 1796648400,
+  "nonce": "638...",
+  "auth_time": 1796647490,
+  "email": "an@example.com",
+  "name": "An Nguyen"
+}
+```
+
+| Claim | Meaning | What the RP checks |
+| :-- | :-- | :-- |
+| `iss` | Who issued it | Equals the `issuer` from discovery, exactly |
+| `sub` | "Subject": the user's permanent id **at this issuer** | Used as the user's key. Never use email as the key |
+| `aud` | Who it is for | Contains **my** `client_id`. This single check stops the confused-deputy attack |
+| `iat`, `exp` | Issued at / expires at, in seconds since 1970-01-01 UTC (here 12:45 and 13:00 UTC on 2026-12-07) | `exp` is in the future |
+| `nonce` | Copy of the value from step 2 | Equals what I stored for this browser |
+| `auth_time` | When the user actually typed credentials | If I asked for `max_age`, not older than that |
+| `email`, `name` | Profile claims from the `email` and `profile` scopes | Display only |
+
+Validation order: **signature first** (with a key from `jwks_uri`, algorithm pinned to what you expect), then `iss`,
+`aud`, `exp`, `nonce`, `auth_time`. Only then create the session for `sub`.
+
+### Logging out
+
+Deleting the app's cookie is not enough: the OP still has its own session, and the next "Sign in" would log the user
+back in without a password. So the RP sends the browser to the OP's `end_session_endpoint`:
+
+```http
+HTTP/1.1 302 Found
+Location: http://localhost:5080/connect/logout
+  ?client_id=hivespace-storefront
+  &id_token_hint=eyJhbGciOiJFUzI1NiIs...
+  &post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A5080%2F
+```
+
+| Parameter | Why |
+| :-- | :-- |
+| `id_token_hint` | The ID token from login: tells the OP **which** session to end, and proves the request comes from an app it logged in |
+| `post_logout_redirect_uri` | Where to go afterwards. Must be pre-registered, so logout can't be used as an open redirect |
+
+Other logout specs exist: **back-channel logout** (the OP calls every app's server to say "user X logged out") and
+**front-channel logout** (the OP loads each app's logout page in hidden iframes).
+
+## Worked example
+
+Lan uses the storefront, then opens the seller centre:
+
+| Time (UTC) | What happens |
+| :-- | :-- |
+| 12:44:50 | Lan signs in on the storefront. Identity sets `hs.idp` (OP session) and records `auth_time` = 12:44:50 |
+| 12:45:00 | The gateway gets an ID token with `aud` = `hivespace-storefront`, `exp` = 13:00:00 |
+| 12:50 | Lan opens seller.localhost:5080. The seller gateway client starts its own OIDC flow |
+| 12:50 | Identity sees `hs.idp` is valid: it issues a code at once. **No password prompt** (SSO) |
+| 12:50 | The seller client gets its own ID token, `aud` = `hivespace-seller`, same `sub` |
+| 12:55 | Someone copies the storefront ID token and offers it to the seller client: rejected, wrong `aud` |
+
+## Common misconceptions
+
+| Myth | Reality |
+| :-- | :-- |
+| "OIDC replaces OAuth." | OIDC **is** OAuth 2.0 plus an ID token and a few extras. Same endpoints, same flow. |
+| "The ID token is for calling APIs." | It is for the **app** that requested it. APIs get the access token, whose `aud` is the API. |
+| "Email identifies the user." | Emails change and can be reused. `iss` + `sub` is the stable identity. |
+| "The ID token is encrypted, so it's secret." | It is signed, not encrypted. Anyone holding it can read it. Signing stops changes, not reading. |
+| "Logging out of the app logs out everywhere." | Only if you also end the OP session, and other apps only if you add back-channel logout. |
+| "I can skip checking `aud` because the signature is valid." | The signature only proves the OP made it. `aud` proves it was made **for you**. |
+
+## Try it yourself
+
+1. With the AppHost running, open http://localhost:5080/.well-known/openid-configuration. Find `issuer`,
+   `jwks_uri` and `end_session_endpoint`.
+2. Open http://localhost:5080/.well-known/jwks: the public key(s) that check token signatures. Note `kty: EC` and
+   `crv: P-256` (ES256).
+3. In DevTools → Network (Preserve log), sign in and find `/connect/authorize`. Confirm `scope` contains `openid` and
+   there is a `nonce`.
+4. Sign in on the storefront, then open http://seller.localhost:5080 and sign in there: no password is asked. That is
+   the shared `hs.idp` session.
+5. Click **Sign out** and find the request to `/connect/logout` with `id_token_hint`.
+
+# Part 2 — Reference and interview
+
+## Variants and when to use each
 
 | Flow | `response_type` | Use when |
 | :-- | :-- | :-- |
@@ -90,7 +269,7 @@ one sent; `auth_time` within `max_age` if it was requested.
 | `email` | `email`, `email_verified` |
 | `offline_access` | A refresh token that works when the user is not present |
 
-## 6. Security and pitfalls
+## Security and pitfalls
 
 | Pitfall | Why it is bad | Defence |
 | :-- | :-- | :-- |
@@ -102,7 +281,7 @@ one sent; `auth_time` within `max_age` if it was requested.
 | Trusting `iss` from the token to find keys | Attacker points to their own keys | Configure the issuer; fetch keys only from its discovery document |
 | Logout only at the app | The OP session silently signs the user back in | End the OP session too (RP-initiated logout) |
 
-## 7. Compared with neighbours
+## Compared with neighbours
 
 | | ID token | Access token |
 | :-- | :-- | :-- |
@@ -119,7 +298,7 @@ one sent; `auth_time` within `max_age` if it was requested.
 | Good for | Web, SPAs, mobile, APIs | Enterprise SSO into SaaS, legacy |
 | API access | Built in (OAuth access tokens) | Not designed for it |
 
-## 8. Applied in HiveSpace
+## Applied in HiveSpace
 
 **FEAT-001 — register and sign in.**
 
@@ -152,7 +331,7 @@ Where HiveSpace departs from the textbook:
 - **SSO across hosts** (ADR-0027): storefront and seller centre are two RPs, and both use the same `hs.idp` OP session,
   so the second sign-in needs no password.
 
-## 9. Interview questions
+## Interview questions
 
 1. **What does an ID token contain, and how must a client validate it?**
    <details><summary>Answer</summary>
@@ -211,7 +390,7 @@ Where HiveSpace departs from the textbook:
    re-authentication (FEAT-005).
    </details>
 
-## 10. References
+## References
 
 - [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html) — flows, ID token, claims, `nonce`, `max_age`.
 - [OpenID Connect Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html) — the `.well-known` metadata.
