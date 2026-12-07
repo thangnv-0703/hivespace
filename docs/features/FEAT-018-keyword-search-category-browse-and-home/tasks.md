@@ -80,7 +80,7 @@
   Done when:
   - unit tests for AC-018-2.7, 4.6 (client side) and 6.2 (URL round-trip, page not stored) pass;
   - the locale parity check passes.
-- [ ] T11 — Storefront screens (SCR-STF-001, SCR-STF-002). Build them from [ui-design.md](ui-design.md); visual reference in [mockups/](mockups/) (the spec wins on any difference):
+- [x] T11 — Storefront screens (SCR-STF-001, SCR-STF-002). Build them from [ui-design.md](ui-design.md); visual reference in [mockups/](mockups/) (the spec wins on any difference):
   - `HomePage` (banner, `CategoryGrid`, feed);
   - `SearchResultsPage` with `CategoryTree`, Filter panel, `PriceFilter`, sort, `ResultCard` and "Load more";
   - `CategoryStrip` replacing `CategoryBar`;

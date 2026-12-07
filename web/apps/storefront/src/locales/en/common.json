@@ -16,11 +16,6 @@
     },
     "close": "Close"
   },
-  "catalog": {
-    "categories": "Categories",
-    "empty": "No categories yet.",
-    "loadFailed": "Could not load categories."
-  },
   "errors": {
     "backHome": "Back to home",
     "notFound": {

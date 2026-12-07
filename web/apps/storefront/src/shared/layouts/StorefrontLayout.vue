@@ -2,13 +2,13 @@
 // Storefront shell (design.md §3, ux-foundations B1): sticky header = one 80 px row (logo, search, seller centre from lg,
 // language, theme, account, divider, cart) with the same 44 px controls as the seller centre. Below md it collapses to a
 // 56 px row; the header actions move into a panel.
-// Search and cart arrive with their slices (FEAT-018, FEAT-021); the account area is FEAT-001.
-import { BrandLogo, Input, LanguageSwitcher, ThemeToggle } from '@hivespace/ui'
+// The cart arrives with FEAT-021; search and the category strip are FEAT-018; the account area is FEAT-001.
+import { BrandLogo, LanguageSwitcher, ThemeToggle } from '@hivespace/ui'
 import { Menu, Search, ShoppingCart, X } from '@lucide/vue'
 import { ref } from 'vue'
 import { AccountMenu, UnverifiedBanner } from '@/features/auth'
-import { CategoryBar } from '@/features/catalog'
 import { ProfileToasts, useLanguagePreference } from '@/features/profile'
+import { CategoryStrip, HeaderSearch } from '@/features/search'
 import { useI18n } from 'vue-i18n'
 
 const i18n = useI18n()
@@ -30,10 +30,7 @@ const iconButton =
         <RouterLink to="/" class="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-focus-ring">
           <BrandLogo />
         </RouterLink>
-        <!-- STUB: search arrives with FEAT-018. -->
-        <div class="hidden flex-1 md:block">
-          <Input type="search" :placeholder="$t('common.searchPlaceholder')" :aria-label="$t('common.search')" />
-        </div>
+        <HeaderSearch class="hidden flex-1 md:block" />
         <div class="ml-auto flex items-center gap-1 md:ml-0">
           <!-- Header actions (md and up); below md they live in the menu panel. -->
           <div class="hidden items-center gap-2 md:flex">
@@ -71,7 +68,7 @@ const iconButton =
       </div>
 
       <div v-if="searchOpen" class="px-4 pb-3 md:hidden">
-        <Input type="search" :placeholder="$t('common.searchPlaceholder')" :aria-label="$t('common.search')" />
+        <HeaderSearch autofocus @submitted="searchOpen = false" />
       </div>
 
       <!-- Menu panel (below md): the top-bar items. -->
@@ -83,11 +80,11 @@ const iconButton =
         </div>
         <AccountMenu />
       </div>
-      <CategoryBar />
+      <CategoryStrip />
     </header>
     <ProfileToasts />
     <UnverifiedBanner />
-    <main class="mx-auto max-w-[var(--size-container)] px-4 py-6">
+    <main class="mx-auto max-w-[var(--size-container)] px-4 py-6 md:px-6 md:py-8">
       <slot />
     </main>
   </div>

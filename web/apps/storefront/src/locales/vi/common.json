@@ -16,11 +16,6 @@
     },
     "close": "Đóng"
   },
-  "catalog": {
-    "categories": "Danh mục",
-    "empty": "Chưa có danh mục nào.",
-    "loadFailed": "Không tải được danh mục."
-  },
   "errors": {
     "backHome": "Về trang chủ",
     "notFound": {

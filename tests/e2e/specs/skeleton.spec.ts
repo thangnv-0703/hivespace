@@ -13,11 +13,12 @@ const rootNames = tree.categories.filter((c) => c.externalParentCategoryId === n
 // through gateway → Catalog → Postgres; the language switch works; the seller centre loads on its own host (ADR-0027).
 
 test('storefront shows the root categories from the database, in vi and en', async ({ page, request }) => {
-  // The load runs beside the gateway's start-up, and the category bar fetches only once, so wait for the data first.
+  // The load runs beside the gateway's start-up, and the category strip fetches only once, so wait for the data first.
   await expect
     .poll(
       async () => {
-        const response = await request.get('/v1/categories')
+        // The home grid reads Search-AI's copy of the tree.
+        const response = await request.get('/v1/search/categories/top')
         return response.ok() ? ((await response.json()) as { items: unknown[] }).items.length : 0
       },
       {
@@ -32,7 +33,9 @@ test('storefront shows the root categories from the database, in vi and en', asy
   await page.goto('/')
 
   await expect(page.getByTestId('brand').getByRole('img', { name: 'HiveSpace' }).first()).toBeVisible()
-  await expect(page.getByTestId('category')).toHaveText(rootNames.map((name) => name.vi))
+  // The grid puts the categories with the most products first (BR-018-17), so only the set is fixed.
+  const tiles = async () => (await page.getByTestId('category-tile').allInnerTexts()).map((text) => text.trim()).sort()
+  await expect.poll(tiles).toEqual(rootNames.map((name) => name.vi).sort())
 
   // Below md the language switcher lives in the collapsed menu; the toggle's label depends on the locale, its target does not.
   const menuToggle = page.locator('button[aria-controls="storefront-menu"][aria-expanded="false"]')
@@ -40,7 +43,7 @@ test('storefront shows the root categories from the database, in vi and en', asy
   // The header renders one switcher per breakpoint; only one of them is visible.
   await page.getByTestId('language-switcher').filter({ visible: true }).click()
   await page.getByRole('menuitemradio', { name: 'English' }).click()
-  await expect(page.getByTestId('category')).toHaveText(rootNames.map((name) => name.en))
+  await expect.poll(tiles).toEqual(rootNames.map((name) => name.en).sort())
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 

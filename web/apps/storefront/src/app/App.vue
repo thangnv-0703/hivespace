@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { setLocale, type Locale } from '@hivespace/core'
+import { ModalHost } from '@hivespace/ui'
 import { useSessionStore } from '@/features/auth'
 import { profileSessionKey } from '@/features/profile'
 import StorefrontLayout from '@/shared/layouts/StorefrontLayout.vue'
@@ -32,4 +33,5 @@ onMounted(async () => {
   <StorefrontLayout v-else>
     <RouterView />
   </StorefrontLayout>
+  <ModalHost />
 </template>
