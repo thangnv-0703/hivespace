@@ -72,7 +72,7 @@
   Done when:
   - Py-int tests pass for AC-018-1.4, 2.1–2.6, 3.1, 3.2, 4.4, 4.5, 4.7, 4.8, 5.3, 8.4–8.6;
   - route tests cover every §3.1 error with its detail code, the default `currency` and the `PageMeta` shape (TAC-018-7), including the 503 on a database timeout.
-- [ ] T9 — Contract scenarios: `contracts/features/search-ai/search.feature` and `top-categories.feature` with `@operation` tags. Extend the `tests/contract` runner to start Search-AI with its database and to seed it through events (design §6).
+- [x] T9 — Contract scenarios: `contracts/features/search-ai/search.feature` and `top-categories.feature` with `@operation` tags. Extend the `tests/contract` runner to start Search-AI with its database and to seed it through events (design §6).
 
   Done when: `tests/contract` passes, with every "Contract" check in design §6 present.
 - [ ] T10 — Storefront logic and data (design §5.5; BR-018-9, BR-018-12): `features/search/api.ts`, `searchQuery.ts`, the routes `/search` and `/categories/:categoryId`, and vi/en strings.

@@ -15,6 +15,11 @@ Before({ tags: '@service:catalog' }, async function (this: ContractWorld) {
   this.service.inventory!.reset()
 })
 
+Before({ tags: '@service:search-ai' }, async function (this: ContractWorld) {
+  this.service = await getService('search-ai')
+  this.service.seed!([])
+})
+
 AfterAll(async () => {
   await stopAll()
 })

@@ -6,6 +6,7 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testconta
 import pg from 'pg'
 import { startFakeInventory, type FakeInventory } from './inventory-fake.ts'
 import { startFakeIssuer, type FakeIssuer } from './issuer.ts'
+import { startSearchAi, type SeedProduct } from './search-ai.ts'
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..')
 
@@ -21,6 +22,8 @@ export interface RunningService {
   issuer?: FakeIssuer
   /** The fake Inventory the service calls (only for catalog, FEAT-013 D-13). */
   inventory?: FakeInventory
+  /** Replaces the indexed products (only for search-ai, FEAT-018). */
+  seed?(products: SeedProduct[]): void
   stop(): Promise<void>
 }
 
@@ -87,7 +90,7 @@ const running = new Map<string, Promise<RunningService>>()
 export function getService(name: string): Promise<RunningService> {
   let started = running.get(name)
   if (!started) {
-    started = start(name)
+    started = name === 'search-ai' ? startSearchAi() : start(name)
     running.set(name, started)
   }
   return started
@@ -99,7 +102,7 @@ export async function stopAll(): Promise<void> {
   await Promise.all(all.map(async (s) => (await s).stop()))
 }
 
-async function freePort(): Promise<number> {
+export async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const server = net.createServer()
     server.once('error', reject)
