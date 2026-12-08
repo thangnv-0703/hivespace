@@ -6,7 +6,7 @@ from hivespace.catalog.v1 import catalog_pb2 as hivespace_dot_catalog_dot_v1_dot
 
 
 class CatalogServiceStub:
-    """CatalogService is called by Search-AI to build its read model (architecture §5.3, FEAT-018).
+    """CatalogService is called by Search-AI to read the category tree (architecture §5.3, FEAT-018).
     """
 
     def __init__(self, channel):
@@ -20,29 +20,15 @@ class CatalogServiceStub:
                 request_serializer=hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListCategoryTreeRequest.SerializeToString,
                 response_deserializer=hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListCategoryTreeResponse.FromString,
                 _registered_method=True)
-        self.ListProducts = channel.unary_unary(
-                '/hivespace.catalog.v1.CatalogService/ListProducts',
-                request_serializer=hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListProductsRequest.SerializeToString,
-                response_deserializer=hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListProductsResponse.FromString,
-                _registered_method=True)
 
 
 class CatalogServiceServicer:
-    """CatalogService is called by Search-AI to build its read model (architecture §5.3, FEAT-018).
+    """CatalogService is called by Search-AI to read the category tree (architecture §5.3, FEAT-018).
     """
 
     def ListCategoryTree(self, request, context):
         """ListCategoryTree streams every category, parents before children, siblings in file order. Anonymous, internal
         ingress only.
-        """
-        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
-
-    def ListProducts(self, request, context):
-        """ListProducts pages every product, Active and Inactive, ordered by product id, to rebuild read models. Anonymous,
-        internal ingress only. page_size 1..500 (0 means 500), otherwise INVALID_ARGUMENT with
-        ErrorInfo {reason "catalog.invalid_argument"}; a malformed after_product_id is INVALID_ARGUMENT too.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -56,11 +42,6 @@ def add_CatalogServiceServicer_to_server(servicer, server):
                     request_deserializer=hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListCategoryTreeRequest.FromString,
                     response_serializer=hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListCategoryTreeResponse.SerializeToString,
             ),
-            'ListProducts': grpc.unary_unary_rpc_method_handler(
-                    servicer.ListProducts,
-                    request_deserializer=hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListProductsRequest.FromString,
-                    response_serializer=hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListProductsResponse.SerializeToString,
-            ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
             'hivespace.catalog.v1.CatalogService', rpc_method_handlers)
@@ -70,7 +51,7 @@ def add_CatalogServiceServicer_to_server(servicer, server):
 
  # This class is part of an EXPERIMENTAL API.
 class CatalogService:
-    """CatalogService is called by Search-AI to build its read model (architecture §5.3, FEAT-018).
+    """CatalogService is called by Search-AI to read the category tree (architecture §5.3, FEAT-018).
     """
 
     @staticmethod
@@ -90,33 +71,6 @@ class CatalogService:
             '/hivespace.catalog.v1.CatalogService/ListCategoryTree',
             hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListCategoryTreeRequest.SerializeToString,
             hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListCategoryTreeResponse.FromString,
-            options,
-            channel_credentials,
-            insecure,
-            call_credentials,
-            compression,
-            wait_for_ready,
-            timeout,
-            metadata,
-            _registered_method=True)
-
-    @staticmethod
-    def ListProducts(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
-        return grpc.experimental.unary_unary(
-            request,
-            target,
-            '/hivespace.catalog.v1.CatalogService/ListProducts',
-            hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListProductsRequest.SerializeToString,
-            hivespace_dot_catalog_dot_v1_dot_catalog__pb2.ListProductsResponse.FromString,
             options,
             channel_credentials,
             insecure,

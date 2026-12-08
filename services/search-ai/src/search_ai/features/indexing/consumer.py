@@ -30,7 +30,7 @@ async def _apply(
     # The subscription gets every event on the topic; the rest only get their inbox row.
     match event_type:
         case "ProductChanged":
-            await products.apply(conn, ProductChanged.model_validate(data).snapshot())
+            await products.apply(conn, ProductChanged.model_validate(data))
         case "ShopRegistered":
             registered = ShopRegistered.model_validate(data)
             await shops.register(conn, registered.shop_id, registered.name)

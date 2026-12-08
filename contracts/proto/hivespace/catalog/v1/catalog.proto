@@ -2,21 +2,13 @@ syntax = "proto3";
 
 package hivespace.catalog.v1;
 
-import "google/protobuf/timestamp.proto";
-import "hivespace/common/v1/money.proto";
-
 option csharp_namespace = "HiveSpace.Contracts.Catalog.V1";
 
-// CatalogService is called by Search-AI to build its read model (architecture §5.3, FEAT-018).
+// CatalogService is called by Search-AI to read the category tree (architecture §5.3, FEAT-018).
 service CatalogService {
   // ListCategoryTree streams every category, parents before children, siblings in file order. Anonymous, internal
   // ingress only.
   rpc ListCategoryTree(ListCategoryTreeRequest) returns (stream ListCategoryTreeResponse);
-
-  // ListProducts pages every product, Active and Inactive, ordered by product id, to rebuild read models. Anonymous,
-  // internal ingress only. page_size 1..500 (0 means 500), otherwise INVALID_ARGUMENT with
-  // ErrorInfo {reason "catalog.invalid_argument"}; a malformed after_product_id is INVALID_ARGUMENT too.
-  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
 }
 
 message ListCategoryTreeRequest {}
@@ -29,39 +21,4 @@ message ListCategoryTreeResponse {
   string name_en = 4;
   int32 position = 5;
   optional string image_url = 6;
-}
-
-message ListProductsRequest {
-  string after_product_id = 1; // empty: from the start
-  int32 page_size = 2;
-}
-
-message ListProductsResponse {
-  repeated ProductSnapshot products = 1;
-  string next_after_product_id = 2; // empty: no more pages
-}
-
-// The same content and version as the product's latest ProductChanged, minus attributes and options.
-message ProductSnapshot {
-  string product_id = 1;
-  string shop_id = 2;
-  int32 category_id = 3;
-  string title = 4;
-  string description = 5;
-  string status = 6; // "active" | "inactive"
-  repeated VariantPrice variants = 7; // live variants only
-  int32 version = 8;
-  google.protobuf.Timestamp created_at = 9;
-  ShopRef shop = 10; // unset when Catalog has no snapshot of the shop
-}
-
-message VariantPrice {
-  string variant_id = 1;
-  hivespace.common.v1.Money price = 2;
-}
-
-message ShopRef {
-  string shop_id = 1;
-  string name = 2;
-  int32 version = 3; // Catalog's ShopSnapshot version: 1 from ShopRegistered, then ShopChanged's
 }

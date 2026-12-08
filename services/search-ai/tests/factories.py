@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from hivespace_common.eventbus import Envelope
-from search_ai.providers.catalog import CategoryNode, ProductPage
+from search_ai.providers.catalog import CategoryNode
 
 NOW = datetime(2026, 12, 7, 8, 0, tzinfo=UTC)
 
@@ -34,9 +34,6 @@ class FakeCatalog:
         if self.down:
             raise ConnectionRefusedError("catalog down")
         return list(self.tree)
-
-    async def list_products(self, after_product_id: str, page_size: int) -> ProductPage:
-        return ProductPage([], "")
 
 
 def envelope(event_type: str, data: dict[str, Any], event_id: str | None = None) -> Envelope:

@@ -2,8 +2,8 @@ import path from 'node:path'
 import * as grpc from '@grpc/grpc-js'
 import * as protoLoader from '@grpc/proto-loader'
 
-// A fake Catalog over contracts/proto for the Search-AI contract tests (FEAT-018): it serves a fixed category tree and no
-// products, so Search-AI's start-up sync loads the tree and the steps seed products through the event consumers.
+// A fake Catalog over contracts/proto for the Search-AI contract tests (FEAT-018): it serves a fixed category tree, which
+// Search-AI loads on start, and the steps seed products through the event consumers.
 //
 // 1 Thời trang > 11 Áo > 111 Áo khoác, 12 Quần; 2 Điện tử; 3 Sách.
 const tree = [
@@ -34,7 +34,6 @@ export async function startFakeCatalog(): Promise<FakeCatalog> {
       for (const node of tree) call.write(node)
       call.end()
     },
-    ListProducts: (_: unknown, callback: grpc.sendUnaryData<unknown>) => callback(null, { products: [], nextAfterProductId: '' }),
   })
   const port = await new Promise<number>((resolve, reject) => {
     server.bindAsync('127.0.0.1:0', grpc.ServerCredentials.createInsecure(), (error, bound) => (error ? reject(error) : resolve(bound)))

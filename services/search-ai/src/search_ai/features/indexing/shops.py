@@ -1,4 +1,4 @@
-"""The shop names result cards show, from Identity's events and the sync's shop references."""
+"""The shop names result cards show, from Identity's events."""
 
 from __future__ import annotations
 

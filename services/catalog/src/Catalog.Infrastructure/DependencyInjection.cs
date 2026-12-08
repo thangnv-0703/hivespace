@@ -38,7 +38,6 @@ public static class DependencyInjection
 
         builder.Services.AddScoped<ICategoryReadStore, CategoryReadStore>();
         builder.Services.AddScoped<ICategoryTreeReader, EfCategoryTreeReader>();
-        builder.Services.AddScoped<IProductSnapshotReader, EfProductSnapshotReader>();
         builder.Services.AddScoped<IEventOutbox, EfEventOutbox>();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<IInventoryClient, InventoryClient>();

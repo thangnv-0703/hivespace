@@ -9,8 +9,6 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from search_ai.providers.catalog import ProductSnapshot, VariantPrice
-
 
 class _Payload(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, frozen=True)
@@ -36,21 +34,6 @@ class ProductChanged(_Payload):
     variants: list[_Variant]
     version: int
     created_at: datetime
-
-    def snapshot(self) -> ProductSnapshot:
-        return ProductSnapshot(
-            product_id=self.product_id,
-            shop_id=self.shop_id,
-            category_id=self.category_id,
-            title=self.title,
-            description=self.description,
-            active=self.status == "active",
-            variants=tuple(
-                VariantPrice(v.variant_id, v.price.amount, v.price.currency) for v in self.variants
-            ),
-            version=self.version,
-            created_at=self.created_at,
-        )
 
 
 class ShopRegistered(_Payload):

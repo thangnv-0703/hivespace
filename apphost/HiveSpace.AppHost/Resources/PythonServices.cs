@@ -25,7 +25,7 @@ internal static class PythonServicesExtensions
             .WaitFor(infra.Messaging);
 
         // The product read model and keyword search (FEAT-018); natural-language search arrives with FEAT-019.
-        // It does not wait for Catalog: search keeps answering while Catalog is down, and the start-up sync retries (TAC-018-5).
+        // It does not wait for Catalog: search keeps answering while Catalog is down, and the category tree load retries (TAC-018-5).
         var searchDb = infra.Postgres.AddDatabase("searchdb");
         var catalogGrpc = catalog.GetEndpoint("grpc");
 #pragma warning disable ASPIRECERTIFICATES001 // the only switch for the dev certificate Aspire gives a uvicorn app

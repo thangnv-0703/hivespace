@@ -15,7 +15,7 @@ Search-AI stops being a stub. It keeps its own product read model in Postgres (A
 - a new Inventory event, `StockChanged`;
 - the category tree, which Search-AI reads from Catalog over a new gRPC call.
 
-On every start, Search-AI also replays every product and shop from a second new Catalog gRPC call, through the same version checks, so events the local broker lost or that predate the subscription are repaired (D-13).
+On every start, Search-AI also reloads the category tree. Products, shops and stock come from events only; if events are lost, reset the local databases and re-seed (D-13).
 
 Two public endpoints serve the storefront:
 
@@ -29,7 +29,7 @@ Answers to feature-spec §7:
 | Question | Answer |
 | :-- | :-- |
 | Relevance, and Vietnamese without diacritics | Postgres full text with the `simple` configuration over `unaccent(lower(text))`. The title has weight A and the description weight B. Ranked with `ts_rank_cd` (D-2). |
-| 60-second freshness, and the index behind or down | Events through the broker, applied within seconds. If the index is behind, results are stale until it catches up. Events lost by the broker are repaired by the start-up sync (D-13). If the search database is down, the endpoint returns `503 common.dependency_unavailable` and the page shows an error with Retry (D-9). |
+| 60-second freshness, and the index behind or down | Events through the broker, applied within seconds. If the index is behind, results are stale until it catches up. Events lost by the broker are repaired by a reset and re-seed (D-13). If the search database is down, the endpoint returns `503 common.dependency_unavailable` and the page shows an error with Retry (D-9). |
 | "Newest" | When the product was first listed: Catalog's `Product.CreatedAt`, now carried as `createdAt` on `ProductChanged` (D-4, user choice). |
 | NFR-PERF-002 | §5.1 query plan and TAC-018-1 (p95 ≤ 500 ms at 20 users, 10,000 products). |
 | "Sold out" without slowing the list | Inventory publishes `StockChanged` per variant; Search-AI keeps `available` per variant and computes the mark for the 20 rows of a page only (D-3, user choice). |
@@ -81,7 +81,7 @@ Answers to feature-spec §7:
 Change the contracts first:
 
 - `contracts/openapi/search-ai.yaml`;
-- `contracts/proto/hivespace/catalog/v1/catalog.proto` (new: `ListCategoryTree` and `ListProducts`);
+- `contracts/proto/hivespace/catalog/v1/catalog.proto` (new: `ListCategoryTree`);
 - `contracts/events/StockChanged/v1.schema.json` (new);
 - `contracts/events/ProductChanged/v1.schema.json`;
 - `contracts/errors/*`.
@@ -158,16 +158,12 @@ Public. No side effects. `200`:
 - `imageUrl` is the same value Catalog returns. `null` means the placeholder (FEAT-014 D-10).
 - `503 common.dependency_unavailable` covers both a failed database and a tree that has not been loaded yet.
 
-### 3.3 gRPC `hivespace.catalog.v1.CatalogService` (new): `ListCategoryTree` and `ListProducts`
+### 3.3 gRPC `hivespace.catalog.v1.CatalogService` (new): `ListCategoryTree`
 
 ```proto
 service CatalogService {
   // Streams every category, parents before children, siblings in file order. Anonymous, internal ingress only.
   rpc ListCategoryTree(ListCategoryTreeRequest) returns (stream CategoryNode);
-  // Pages every product, Active and Inactive, ordered by product id, to rebuild read models (D-13).
-  // Anonymous, internal ingress only. page_size 1..500 (0 means 500), otherwise INVALID_ARGUMENT with
-  // ErrorInfo {reason "catalog.invalid_argument"}; a malformed after_product_id is INVALID_ARGUMENT too.
-  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
 }
 message ListCategoryTreeRequest {}
 message CategoryNode {
@@ -178,42 +174,11 @@ message CategoryNode {
   int32 position = 5;
   optional string image_url = 6;
 }
-message ListProductsRequest {
-  string after_product_id = 1; // empty: from the start
-  int32 page_size = 2;
-}
-message ListProductsResponse {
-  repeated ProductSnapshot products = 1;
-  string next_after_product_id = 2; // empty: no more pages
-}
-message ProductSnapshot {
-  // The same content and version as the product's latest ProductChanged (§3.4), minus attributes and options.
-  string product_id = 1;
-  string shop_id = 2;
-  int32 category_id = 3;
-  string title = 4;
-  string description = 5;
-  string status = 6;                       // "active" | "inactive"
-  repeated VariantPrice variants = 7;      // live variants only
-  int32 version = 8;
-  google.protobuf.Timestamp created_at = 9;
-  ShopRef shop = 10;                       // unset when Catalog has no snapshot of the shop
-}
-message VariantPrice {
-  string variant_id = 1;
-  hivespace.common.v1.Money price = 2;
-}
-message ShopRef {
-  string shop_id = 1;
-  string name = 2;
-  int32 version = 3;                       // Catalog's ShopSnapshot.Version: 1 from ShopRegistered, then ShopChanged's
-}
 ```
 
 - The server streams so that about 6,100 nodes (≈ 1 MB) never meet the 4 MB message limit.
 - Python stubs are regenerated into `libs/python/hivespace_contracts`; the C# server code comes from `Grpc.Tools` in `Catalog.Api`.
 - `ListCategoryTree` errors: `UNAVAILABLE` or `INTERNAL` only; there is no input to validate.
-- `ListProducts` reads one page in one `AsNoTracking` query with its live variants and the left-joined shop snapshot. It carries nothing that a buyer cannot see through REST, apart from the inactive status.
 
 ### 3.4 Event `ProductChanged/v1`, changed
 
@@ -350,14 +315,14 @@ No schema change. `CreatedAt` is already stored.
 | :-- | :-- |
 | `settings.py` | `DATABASE_URL`, `MESSAGING` connection, `EVENTS_TOPIC`, `EVENTS_SUBSCRIPTION`, the Catalog gRPC address, and the query timeout (2 s). |
 | `db/` | Engine and session (`create_engine`, `migrate` as in Notification), plus the repositories used by the features. |
-| `main.py` | Lifespan: migrate; start the subscription; start the start-up sync (`features/indexing/sync.py`) in the background. `/health`, `/ready`. Maps `hivespace_common.errors` exceptions to the shared Error body with localized messages. |
+| `main.py` | Lifespan: migrate; start the subscription; start the category tree load (`features/indexing/sync.py`) in the background. `/health`, `/ready`. Maps `hivespace_common.errors` exceptions to the shared Error body with localized messages. |
 | `features/indexing/consumer.py` | Dispatches by `eventType`. Each event is one transaction: `inbox.record` plus its effect. A duplicate does nothing (NFR-REL-005). |
-| `features/indexing/sync.py` | The start-up sync (D-13), one background task per start: (1) load the tree as `category_tree.py` does, every start rather than only when empty; (2) page `ListProducts` 500 at a time from the empty cursor; each page is one transaction that applies every `shop` through `shops.py` and every product through `products.py`, with the same version checks as the events. It retries a failed call with backoff (1 s doubling to 60 s) and resumes from the last committed cursor; once the last page is applied it logs the counts and ends. Events keep being consumed while it runs; the version checks make the order irrelevant. |
-| `features/indexing/products.py` | `ProductChanged`, and each `ProductSnapshot` from the sync. Drop it if `version` ≤ `product_versions.version`. Otherwise upsert `product_versions`, then for `active`: upsert `products` (prices, min, max, `created_at`, `category_path` from `categories.path`, or `'{}'` if the category is unknown) and replace `product_variants`. For `inactive`: delete from `products` and `product_variants`. |
-| `features/indexing/shops.py` | `ShopRegistered` inserts the shop at version 1 if absent. `ShopChanged` and a sync `ShopRef` upsert it when their version is higher. |
+| `features/indexing/sync.py` | One background task per start: loads the tree as `category_tree.py` does, every start rather than only when empty. It retries a failed call with backoff (1 s doubling to 60 s). Events keep being consumed while it runs. |
+| `features/indexing/products.py` | `ProductChanged`. Drop it if `version` ≤ `product_versions.version`. Otherwise upsert `product_versions`, then for `active`: upsert `products` (prices, min, max, `created_at`, `category_path` from `categories.path`, or `'{}'` if the category is unknown) and replace `product_variants`. For `inactive`: delete from `products` and `product_variants`. |
+| `features/indexing/shops.py` | `ShopRegistered` inserts the shop at version 1 if absent. `ShopChanged` upserts it when its version is higher. |
 | `features/indexing/stock.py` | `StockChanged` upserts `variant_stock` when its version is higher. |
 | `features/indexing/category_tree.py` | On `CategoryTreeChanged`, and from the start-up loader: stream the tree, compute each `path`, and in one transaction replace `categories`, then run `UPDATE products SET category_path = c.path FROM categories c WHERE c.id = products.category_id`. A failed pull raises, so the message is retried by the broker (its inbox row is not committed). |
-| `providers/catalog/` | `CategoryTreeSource` and `ProductSnapshotSource` protocols plus the gRPC implementation (10 s deadline per call; the tree stream is consumed fully before any write). The only module that imports `grpc` and the Catalog stubs (import-linter). |
+| `providers/catalog/` | The `CategoryTreeSource` protocol plus the gRPC implementation (10 s deadline per call; the tree stream is consumed fully before any write). The only module that imports `grpc` and the Catalog stubs (import-linter). |
 | `features/keyword_search/router.py` | The two routes, parameter validation, response models (Pydantic). |
 | `features/keyword_search/queries.py` | Builds the SQL below. |
 
@@ -404,9 +369,7 @@ LIMIT 20 OFFSET (:page - 1) * 20
 | `ProductEventStager` / `ProductChangedData` | Add `CreatedAt` (`product.CreatedAt`). Integration tests validate the payload against the updated schema. |
 | `Catalog.Application/Abstractions/Persistence/ICategoryTreeReader.cs` | New port: every category with id, parent, names, position and image, parents first, then by position. |
 | `Catalog.Infrastructure/Persistence/EfCategoryTreeReader.cs` | One `AsNoTracking` query, ordered by depth (recursive CTE) and position. |
-| `Catalog.Application/Abstractions/Persistence/IProductSnapshotReader.cs` | New port (one per file, `PortLayoutTests`): `ListAsync(Guid? after, int size)` returns products ordered by id with live variants, `CreatedAt`, `Version` and the shop snapshot's name and version. |
-| `Catalog.Infrastructure/Persistence/EfProductSnapshotReader.cs` | One `AsNoTracking` query per page, keyed on `Id > after`. |
-| `Catalog.Api/Grpc/CatalogGrpcService.cs` | Implements `ListCategoryTree` by writing each node to the stream, and `ListProducts` with the page-size check (`google.rpc.ErrorInfo` on `INVALID_ARGUMENT`). Anonymous. |
+| `Catalog.Api/Grpc/CatalogGrpcService.cs` | Implements `ListCategoryTree` by writing each node to the stream. Anonymous. |
 | `Program.cs` | `AddGrpc()`, `MapGrpcService<CatalogGrpcService>()`, and a second Kestrel endpoint `grpc` with HTTP/2 only (h2c), from configuration. |
 
 ### 5.3 Inventory (Go)
@@ -519,8 +482,8 @@ Technical criteria:
 - **TAC-018-5 (NFR-REL-008).** Given a category image URL that fails to load, the tile shows the placeholder and the page keeps working. Given Catalog's gRPC is down when Search-AI starts, Search-AI still starts, keyword search works, and the tree loads once Catalog is back.
 - **TAC-018-6 (ADR-0019, dev-standards §6.1).** Given the Catalog gRPC endpoint, it is reachable on internal ingress only; the gateway has no route to it.
 - **TAC-018-7 (dev-standards §5 Money, §6).** Given `currency=USD`, a negative or non-integer price, `page=0`, an unknown `sort` or a `q` of 201 characters, then 400 `common.validation_failed` with one `details` entry per field, with the matching `search.*` code. Given no `currency`, VND is assumed. The response `page` validates against the shared `PageMeta`.
-- **TAC-018-8 (D-13, FR-CAT-018).** Given products and shops in Catalog whose events Search-AI never received, and one product whose newer `inactive` event Search-AI already applied, when Search-AI starts, then after the sync every Active product is searchable with its shop name, `createdAt` and category path, Inactive ones are not, and the already-applied newer version is unchanged. Given Catalog is down at start, the sync retries and completes once Catalog is back, while search keeps answering from the current model.
-- **TAC-018-9 (dev-standards §6.1).** Given `ListProducts` with `page_size` 501 or a malformed `after_product_id`, then `INVALID_ARGUMENT` with ErrorInfo reason `catalog.invalid_argument`. Given 1,203 products and page size 500, paging returns each exactly once, then an empty `next_after_product_id`.
+- **TAC-018-8** (removed 2026-12-08, D-13 reversed).
+- **TAC-018-9** (removed 2026-12-08, D-13 reversed).
 
 ## 7. Decisions
 
@@ -555,7 +518,6 @@ Technical criteria:
   - Rejected: slugs, which have no source.
   - Consequence: a slug can be added later without breaking links.
 - **D-8 Stock has no backfill; reset local databases and re-seed once.**
-  - Narrowed by D-13 (user choice, 2026-12-07): products and shops are repaired by the start-up sync; only stock is not.
   - Driver: `StockChanged` is new, so stock rows created before this feature never had an event. Inventory has no list call, and its `GetAvailability` carries no version to compare.
   - Rejected: a stock list RPC in Inventory, which is another new call for a gap that a one-time reset closes.
   - Consequence: one reset and re-seed after this feature lands (§8). Afterwards a lost `StockChanged` can leave one "Sold out" mark wrong until that variant's next stock change, because a variant with no stock row counts as available.
@@ -572,29 +534,29 @@ Technical criteria:
 - **D-11 The tree is loaded on start when empty, and on every `CategoryTreeChanged`.**
   - Driver: a subscription created after the first load misses that event (FEAT-014 §8).
   - Rejected: polling.
-  - Consequence: a product indexed before the tree has `category_path '{}'`. It shows in keyword search and the home feed but not in browse until the tree arrives. The tree load fixes every row. Since D-13 the tree is also reloaded on every start, as the sync's first step.
+  - Consequence: a product indexed before the tree has `category_path '{}'`. It shows in keyword search and the home feed but not in browse until the tree arrives. The tree load fixes every row. The tree is also reloaded on every start, so a lost `CategoryTreeChanged` is repaired.
 
 - **D-12 The price bounds carry a `currency`, and validation errors name a code per field.**
   - Driver: dev-standards §5 (Money is never a bare number; every rejection has a stable code per field), the `PageMeta` and `details` conventions of `listMyProducts`.
   - Rejected: bare VND integers, and a `details` entry with a field but no code.
   - Consequence: `currency` defaults to `VND`, and only the configured currency is accepted, so a second currency is configuration plus a stored-currency filter, not a contract change. Six `search.*` detail codes are added (§3.7).
 
-- **D-13 Start-up sync of products and shops from Catalog.**
-  - User choice, 2026-12-07.
-  - Driver: the Service Bus emulator is not persistent, so an event relayed but not consumed when the stack stops is lost; data created before the `search-ai` subscription existed never reaches Search-AI (FEAT-012 D-10, FEAT-039 §8); FR-CAT-018.
-  - Rejected: (a) reset and re-seed after every loss, which needs someone to notice; (b) re-publish commands in Catalog and Identity, which flood the broker and need a run in two services.
-  - Consequence: a second Catalog gRPC method, `ListProducts`, carrying the shop name and version from Catalog's shop snapshot, so Identity needs nothing. About 20 calls for 10,000 products, in the background on every start; search answers from the current model meanwhile. The version checks make the sync and the events safe in any order (TAC-018-8). Stock stays with D-8.
+- **D-13 No start-up sync of products and shops.**
+  - User choice, 2026-12-08, reversing the 2026-12-07 choice of a `ListProducts` replay on every start.
+  - Driver: this is a side project in development, so re-seeding is cheap. The replay repaired products and shops but not stock, and every product field search needs had to be kept in both the event and the gRPC message.
+  - Rejected: the replay, which was built and then removed.
+  - Consequence: lost events (the Service Bus emulator is not persistent) or data older than the `search-ai` subscription are repaired by resetting all local databases and re-seeding. `CatalogService` has only `ListCategoryTree`.
 
 ## 8. Escalations & open items
 
 - **Architecture amendment, applied with this design** (small: no new domain entity; one event and one call). The user chose D-3 on 2026-12-07.
-  - §5.3 gains `Search-AI → Catalog | Category tree (on start and on CategoryTreeChanged) and products with shop names (start-up sync, D-13) | Keep the last tree and model; retry`.
+  - §5.3 gains `Search-AI → Catalog | Category tree (on start and on CategoryTreeChanged) | Keep the last tree and model; retry`.
   - §5.4 gains `StockChanged | Inventory | Search-AI | Available per variant with a monotonic version; "Sold out" on result cards`.
   - §5.4's `ProductChanged` note gains `createdAt`, and `CategoryTreeChanged`'s note says browse uses it too.
 - **Obligation for reservation features** (FEAT-017 and the checkout and order features): every change to `reserved` must stage `StockChanged` in the same transaction, or result cards drift from the product page.
 - **Consider: exact Vietnamese words rank first.** Folding makes "áo" (jacket) and "ao" (pond) the same word. A second, unfolded tsvector used only in the score (for example `ts_rank_cd(document, q) + 0.5 * ts_rank_cd(document_exact, q_exact)`) would rank exact matches higher without changing what matches. Leave it for FEAT-019's evaluation set (D-2) unless a reviewer finds the order poor.
-- **Action for you:** after this feature lands, reset the local databases and re-run the catalog seed once (D-8), so every stock row has a `StockChanged`. Products and shops do not need it (D-13).
-- **Initial deployment:** products and shops are covered by the start-up sync (D-13). Stock still needs the `search-ai` subscription to exist before the seed sets stock, or a stock backfill (D-8).
+- **Action for you:** after this feature lands, reset the local databases and re-run the catalog seed once (D-8), so every product, shop and stock row reaches Search-AI (D-8, D-13).
+- **Initial deployment:** the `search-ai` subscription must exist before the seed runs, or Search-AI needs a backfill (D-8, D-13).
 - **Plan correction (implementation-planning):** the FEAT-018 row should list FR-SRCH-012, FR-CAT-021 and FR-LOC-007, and the Inventory event (feature-spec §6).
 - **Repo structure:** `hivespace_common.errors` is added here; `hivespace_common.outbox` is still missing (§2).
 - **FEAT-014 note:** "category filters should use the effective attributes" does not apply, because attribute filters are out of scope (feature-spec §4).

@@ -15,13 +15,11 @@
 - [x] T2 — Catalog (design §3.3, §3.4, §5.2):
   - `createdAt` in `ProductChangedData`;
   - `ICategoryTreeReader` and `EfCategoryTreeReader`;
-  - `IProductSnapshotReader` and `EfProductSnapshotReader`;
-  - `CatalogGrpcService` (`ListCategoryTree`, `ListProducts`) on an h2c `grpc` endpoint.
+  - `CatalogGrpcService` (`ListCategoryTree`) on an h2c `grpc` endpoint.
 
   Done when:
   - integration tests show the outbox `ProductChanged` validates against the new schema with `createdAt` = `CreatedAt` (TAC-018-2);
   - a gRPC test over `valid-v1` streams every category, parents first, siblings by position, with names and images;
-  - gRPC tests for `ListProducts`: 1,203 products at 500 per page, each exactly once with live variants, `createdAt`, version and shop name and version; `INVALID_ARGUMENT` for page size 501 and a malformed cursor (TAC-018-9);
   - architecture tests pass.
 - [x] T3 — Inventory event (design §3.5, §4.2, §5.3; FR-CAT-018, BR-018-10):
   - migration `0004_stock_version`;
@@ -58,15 +56,14 @@
   - the migration applies up and down on Testcontainers Postgres;
   - `search_fold('Áo Khoác Đồng')` = `ao khoac dong`;
   - mypy, ruff and import-linter pass.
-- [x] T7 — Search-AI indexing (design §5.1; FR-CAT-018, BR-018-2, BR-018-15, D-13): the `products`, `shops`, `stock` and `category_tree` consumers, plus `providers/catalog` and the start-up sync (`sync.py`: tree, then `ListProducts` pages).
+- [x] T7 — Search-AI indexing (design §5.1; FR-CAT-018, BR-018-2, BR-018-15): the `products`, `shops`, `stock` and `category_tree` consumers, plus `providers/catalog` and the start-up tree load (`sync.py`).
 
   Done when: Py-int tests pass for:
   - AC-018-2.4 and AC-018-8.7;
   - TAC-018-3 (duplicates and stale versions, including stale active after inactive);
   - the tree pull rewriting `category_path`;
   - a product indexed before the tree;
-  - start-up with Catalog down, then recovered (TAC-018-5);
-  - the sync filling an empty model from a fake `CatalogService`, skipping a version already applied, and resuming after a failed page (TAC-018-8).
+  - start-up with Catalog down, then recovered (TAC-018-5).
 - [x] T8 — Search-AI queries and routes (design §3.1, §3.2, §5.1; FR-SRCH-001..009, FR-SRCH-012, BR-018-4..10, BR-018-17).
 
   Done when:
@@ -101,7 +98,6 @@
   Done when: the scenarios pass on desktop and at 360 px against the local stack.
 - [x] T13 — Verify.
   - Reset local databases and re-seed once (D-8, for stock).
-  - Restart the stack with Search-AI's database emptied and confirm the sync restores every Active product (TAC-018-8).
   - Run every suite in AGENTS.md "Commands".
   - Measure TAC-018-1 with 10,000 Active products: generate them with `tools/datagen` if the seed has fewer, use 20 concurrent users for 60 s through the gateway, and record p50, p95 and p99 here.
 
@@ -109,7 +105,7 @@
 
   Results (2026-12-07, local):
   - TAC-018-1: 10,000 Active products, 20 concurrent users, 60 s through the gateway: 12,931 requests, 0 failures, **p50 93 ms, p95 156 ms, p99 187 ms** (limit p95 500 ms). The extra 9,152 products came from `tools/datagen` and were loaded into a temporary Search-AI database through the indexing code, so no local catalogue data was added.
-  - TAC-018-8: Search-AI started on an empty database and the sync restored all 848 Active products, identical to the previous index in id, shop, category path, title, creation time and version. The original database was restored afterwards.
+  - TAC-018-8 and TAC-018-9: removed 2026-12-08, D-13 reversed (the `ListProducts` replay).
   - TAC-018-6: the gateway answers 404 to the Catalog gRPC path.
   - Suites: .NET 1,021 passed, 1 skipped (the full-size seed measurement, off by default; includes `tests/system`); Go 96 passed, lint clean; search-ai 47 and notification 98 passed with ruff, mypy and import-linter; web lint, typecheck, test, build; contract 276 of 276; E2E 31 of 31; i18n parity.
   - D-8 reset: done afterwards on the developer's confirmation (`hivespace-postgres` deleted, sample catalogue re-seeded): 40 Active products indexed, and all 103 variants have a stock row in Search-AI.

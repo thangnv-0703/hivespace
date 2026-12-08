@@ -53,7 +53,7 @@ export async function startSearchAi(): Promise<RunningService> {
     execFileSync(python, [path.join('tests', 'seed.py')], { cwd: serviceDir, env, input: JSON.stringify(products), stdio: ['pipe', 'inherit', 'inherit'] })
   }
 
-  // Ready once the start-up sync has loaded the tree.
+  // Ready once the start-up load has the tree.
   const deadline = Date.now() + 120_000
   while (Date.now() < deadline && child.exitCode === null) {
     try {

@@ -9,8 +9,6 @@ package catalogv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
-	v1 "hivespace.dev/libs/go/gen/hivespace/common/v1"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -144,344 +142,11 @@ func (x *ListCategoryTreeResponse) GetImageUrl() string {
 	return ""
 }
 
-type ListProductsRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	AfterProductId string                 `protobuf:"bytes,1,opt,name=after_product_id,json=afterProductId,proto3" json:"after_product_id,omitempty"` // empty: from the start
-	PageSize       int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *ListProductsRequest) Reset() {
-	*x = ListProductsRequest{}
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListProductsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListProductsRequest) ProtoMessage() {}
-
-func (x *ListProductsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListProductsRequest.ProtoReflect.Descriptor instead.
-func (*ListProductsRequest) Descriptor() ([]byte, []int) {
-	return file_hivespace_catalog_v1_catalog_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *ListProductsRequest) GetAfterProductId() string {
-	if x != nil {
-		return x.AfterProductId
-	}
-	return ""
-}
-
-func (x *ListProductsRequest) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-type ListProductsResponse struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	Products           []*ProductSnapshot     `protobuf:"bytes,1,rep,name=products,proto3" json:"products,omitempty"`
-	NextAfterProductId string                 `protobuf:"bytes,2,opt,name=next_after_product_id,json=nextAfterProductId,proto3" json:"next_after_product_id,omitempty"` // empty: no more pages
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *ListProductsResponse) Reset() {
-	*x = ListProductsResponse{}
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListProductsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListProductsResponse) ProtoMessage() {}
-
-func (x *ListProductsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListProductsResponse.ProtoReflect.Descriptor instead.
-func (*ListProductsResponse) Descriptor() ([]byte, []int) {
-	return file_hivespace_catalog_v1_catalog_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *ListProductsResponse) GetProducts() []*ProductSnapshot {
-	if x != nil {
-		return x.Products
-	}
-	return nil
-}
-
-func (x *ListProductsResponse) GetNextAfterProductId() string {
-	if x != nil {
-		return x.NextAfterProductId
-	}
-	return ""
-}
-
-// The same content and version as the product's latest ProductChanged, minus attributes and options.
-type ProductSnapshot struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
-	ShopId        string                 `protobuf:"bytes,2,opt,name=shop_id,json=shopId,proto3" json:"shop_id,omitempty"`
-	CategoryId    int32                  `protobuf:"varint,3,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
-	Title         string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
-	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
-	Status        string                 `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`     // "active" | "inactive"
-	Variants      []*VariantPrice        `protobuf:"bytes,7,rep,name=variants,proto3" json:"variants,omitempty"` // live variants only
-	Version       int32                  `protobuf:"varint,8,opt,name=version,proto3" json:"version,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	Shop          *ShopRef               `protobuf:"bytes,10,opt,name=shop,proto3" json:"shop,omitempty"` // unset when Catalog has no snapshot of the shop
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ProductSnapshot) Reset() {
-	*x = ProductSnapshot{}
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ProductSnapshot) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ProductSnapshot) ProtoMessage() {}
-
-func (x *ProductSnapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ProductSnapshot.ProtoReflect.Descriptor instead.
-func (*ProductSnapshot) Descriptor() ([]byte, []int) {
-	return file_hivespace_catalog_v1_catalog_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *ProductSnapshot) GetProductId() string {
-	if x != nil {
-		return x.ProductId
-	}
-	return ""
-}
-
-func (x *ProductSnapshot) GetShopId() string {
-	if x != nil {
-		return x.ShopId
-	}
-	return ""
-}
-
-func (x *ProductSnapshot) GetCategoryId() int32 {
-	if x != nil {
-		return x.CategoryId
-	}
-	return 0
-}
-
-func (x *ProductSnapshot) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *ProductSnapshot) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
-func (x *ProductSnapshot) GetStatus() string {
-	if x != nil {
-		return x.Status
-	}
-	return ""
-}
-
-func (x *ProductSnapshot) GetVariants() []*VariantPrice {
-	if x != nil {
-		return x.Variants
-	}
-	return nil
-}
-
-func (x *ProductSnapshot) GetVersion() int32 {
-	if x != nil {
-		return x.Version
-	}
-	return 0
-}
-
-func (x *ProductSnapshot) GetCreatedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.CreatedAt
-	}
-	return nil
-}
-
-func (x *ProductSnapshot) GetShop() *ShopRef {
-	if x != nil {
-		return x.Shop
-	}
-	return nil
-}
-
-type VariantPrice struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	VariantId     string                 `protobuf:"bytes,1,opt,name=variant_id,json=variantId,proto3" json:"variant_id,omitempty"`
-	Price         *v1.Money              `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *VariantPrice) Reset() {
-	*x = VariantPrice{}
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *VariantPrice) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*VariantPrice) ProtoMessage() {}
-
-func (x *VariantPrice) ProtoReflect() protoreflect.Message {
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use VariantPrice.ProtoReflect.Descriptor instead.
-func (*VariantPrice) Descriptor() ([]byte, []int) {
-	return file_hivespace_catalog_v1_catalog_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *VariantPrice) GetVariantId() string {
-	if x != nil {
-		return x.VariantId
-	}
-	return ""
-}
-
-func (x *VariantPrice) GetPrice() *v1.Money {
-	if x != nil {
-		return x.Price
-	}
-	return nil
-}
-
-type ShopRef struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ShopId        string                 `protobuf:"bytes,1,opt,name=shop_id,json=shopId,proto3" json:"shop_id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Version       int32                  `protobuf:"varint,3,opt,name=version,proto3" json:"version,omitempty"` // Catalog's ShopSnapshot version: 1 from ShopRegistered, then ShopChanged's
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ShopRef) Reset() {
-	*x = ShopRef{}
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ShopRef) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ShopRef) ProtoMessage() {}
-
-func (x *ShopRef) ProtoReflect() protoreflect.Message {
-	mi := &file_hivespace_catalog_v1_catalog_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ShopRef.ProtoReflect.Descriptor instead.
-func (*ShopRef) Descriptor() ([]byte, []int) {
-	return file_hivespace_catalog_v1_catalog_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *ShopRef) GetShopId() string {
-	if x != nil {
-		return x.ShopId
-	}
-	return ""
-}
-
-func (x *ShopRef) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *ShopRef) GetVersion() int32 {
-	if x != nil {
-		return x.Version
-	}
-	return 0
-}
-
 var File_hivespace_catalog_v1_catalog_proto protoreflect.FileDescriptor
 
 const file_hivespace_catalog_v1_catalog_proto_rawDesc = "" +
 	"\n" +
-	"\"hivespace/catalog/v1/catalog.proto\x12\x14hivespace.catalog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1fhivespace/common/v1/money.proto\"\x19\n" +
+	"\"hivespace/catalog/v1/catalog.proto\x12\x14hivespace.catalog.v1\"\x19\n" +
 	"\x17ListCategoryTreeRequest\"\xd8\x01\n" +
 	"\x18ListCategoryTreeResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12 \n" +
@@ -493,39 +158,9 @@ const file_hivespace_catalog_v1_catalog_proto_rawDesc = "" +
 	"\n" +
 	"_parent_idB\f\n" +
 	"\n" +
-	"_image_url\"\\\n" +
-	"\x13ListProductsRequest\x12(\n" +
-	"\x10after_product_id\x18\x01 \x01(\tR\x0eafterProductId\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\"\x8c\x01\n" +
-	"\x14ListProductsResponse\x12A\n" +
-	"\bproducts\x18\x01 \x03(\v2%.hivespace.catalog.v1.ProductSnapshotR\bproducts\x121\n" +
-	"\x15next_after_product_id\x18\x02 \x01(\tR\x12nextAfterProductId\"\x82\x03\n" +
-	"\x0fProductSnapshot\x12\x1d\n" +
-	"\n" +
-	"product_id\x18\x01 \x01(\tR\tproductId\x12\x17\n" +
-	"\ashop_id\x18\x02 \x01(\tR\x06shopId\x12\x1f\n" +
-	"\vcategory_id\x18\x03 \x01(\x05R\n" +
-	"categoryId\x12\x14\n" +
-	"\x05title\x18\x04 \x01(\tR\x05title\x12 \n" +
-	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x16\n" +
-	"\x06status\x18\x06 \x01(\tR\x06status\x12>\n" +
-	"\bvariants\x18\a \x03(\v2\".hivespace.catalog.v1.VariantPriceR\bvariants\x12\x18\n" +
-	"\aversion\x18\b \x01(\x05R\aversion\x129\n" +
-	"\n" +
-	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x121\n" +
-	"\x04shop\x18\n" +
-	" \x01(\v2\x1d.hivespace.catalog.v1.ShopRefR\x04shop\"_\n" +
-	"\fVariantPrice\x12\x1d\n" +
-	"\n" +
-	"variant_id\x18\x01 \x01(\tR\tvariantId\x120\n" +
-	"\x05price\x18\x02 \x01(\v2\x1a.hivespace.common.v1.MoneyR\x05price\"P\n" +
-	"\aShopRef\x12\x17\n" +
-	"\ashop_id\x18\x01 \x01(\tR\x06shopId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
-	"\aversion\x18\x03 \x01(\x05R\aversion2\xec\x01\n" +
+	"_image_url2\x85\x01\n" +
 	"\x0eCatalogService\x12s\n" +
-	"\x10ListCategoryTree\x12-.hivespace.catalog.v1.ListCategoryTreeRequest\x1a..hivespace.catalog.v1.ListCategoryTreeResponse0\x01\x12e\n" +
-	"\fListProducts\x12).hivespace.catalog.v1.ListProductsRequest\x1a*.hivespace.catalog.v1.ListProductsResponseB\xd4\x01\n" +
+	"\x10ListCategoryTree\x12-.hivespace.catalog.v1.ListCategoryTreeRequest\x1a..hivespace.catalog.v1.ListCategoryTreeResponse0\x01B\xd4\x01\n" +
 	"\x18com.hivespace.catalog.v1B\fCatalogProtoP\x01Z8hivespace.dev/libs/go/gen/hivespace/catalog/v1;catalogv1\xa2\x02\x03HCX\xaa\x02\x14Hivespace.Catalog.V1\xca\x02\x14Hivespace\\Catalog\\V1\xe2\x02 Hivespace\\Catalog\\V1\\GPBMetadata\xea\x02\x16Hivespace::Catalog::V1b\x06proto3"
 
 var (
@@ -540,33 +175,19 @@ func file_hivespace_catalog_v1_catalog_proto_rawDescGZIP() []byte {
 	return file_hivespace_catalog_v1_catalog_proto_rawDescData
 }
 
-var file_hivespace_catalog_v1_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_hivespace_catalog_v1_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_hivespace_catalog_v1_catalog_proto_goTypes = []any{
 	(*ListCategoryTreeRequest)(nil),  // 0: hivespace.catalog.v1.ListCategoryTreeRequest
 	(*ListCategoryTreeResponse)(nil), // 1: hivespace.catalog.v1.ListCategoryTreeResponse
-	(*ListProductsRequest)(nil),      // 2: hivespace.catalog.v1.ListProductsRequest
-	(*ListProductsResponse)(nil),     // 3: hivespace.catalog.v1.ListProductsResponse
-	(*ProductSnapshot)(nil),          // 4: hivespace.catalog.v1.ProductSnapshot
-	(*VariantPrice)(nil),             // 5: hivespace.catalog.v1.VariantPrice
-	(*ShopRef)(nil),                  // 6: hivespace.catalog.v1.ShopRef
-	(*timestamppb.Timestamp)(nil),    // 7: google.protobuf.Timestamp
-	(*v1.Money)(nil),                 // 8: hivespace.common.v1.Money
 }
 var file_hivespace_catalog_v1_catalog_proto_depIdxs = []int32{
-	4, // 0: hivespace.catalog.v1.ListProductsResponse.products:type_name -> hivespace.catalog.v1.ProductSnapshot
-	5, // 1: hivespace.catalog.v1.ProductSnapshot.variants:type_name -> hivespace.catalog.v1.VariantPrice
-	7, // 2: hivespace.catalog.v1.ProductSnapshot.created_at:type_name -> google.protobuf.Timestamp
-	6, // 3: hivespace.catalog.v1.ProductSnapshot.shop:type_name -> hivespace.catalog.v1.ShopRef
-	8, // 4: hivespace.catalog.v1.VariantPrice.price:type_name -> hivespace.common.v1.Money
-	0, // 5: hivespace.catalog.v1.CatalogService.ListCategoryTree:input_type -> hivespace.catalog.v1.ListCategoryTreeRequest
-	2, // 6: hivespace.catalog.v1.CatalogService.ListProducts:input_type -> hivespace.catalog.v1.ListProductsRequest
-	1, // 7: hivespace.catalog.v1.CatalogService.ListCategoryTree:output_type -> hivespace.catalog.v1.ListCategoryTreeResponse
-	3, // 8: hivespace.catalog.v1.CatalogService.ListProducts:output_type -> hivespace.catalog.v1.ListProductsResponse
-	7, // [7:9] is the sub-list for method output_type
-	5, // [5:7] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	0, // 0: hivespace.catalog.v1.CatalogService.ListCategoryTree:input_type -> hivespace.catalog.v1.ListCategoryTreeRequest
+	1, // 1: hivespace.catalog.v1.CatalogService.ListCategoryTree:output_type -> hivespace.catalog.v1.ListCategoryTreeResponse
+	1, // [1:2] is the sub-list for method output_type
+	0, // [0:1] is the sub-list for method input_type
+	0, // [0:0] is the sub-list for extension type_name
+	0, // [0:0] is the sub-list for extension extendee
+	0, // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_hivespace_catalog_v1_catalog_proto_init() }
@@ -581,7 +202,7 @@ func file_hivespace_catalog_v1_catalog_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_hivespace_catalog_v1_catalog_proto_rawDesc), len(file_hivespace_catalog_v1_catalog_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

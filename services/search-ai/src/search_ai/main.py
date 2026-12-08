@@ -1,4 +1,4 @@
-"""FastAPI app factory: routes, migration, event subscription, start-up sync and the error body."""
+"""FastAPI app factory: routes, migration, event subscription, category tree load and the error body."""
 
 from __future__ import annotations
 

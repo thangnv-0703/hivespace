@@ -1,6 +1,6 @@
 # search-ai (Python, lean)
 
-Generated from `templates/python-service`. Its responsibilities are in [architecture §5.2](../../docs/architecture.md); It keeps a product read model in its own Postgres database, built from events and a start-up sync with Catalog, and serves `GET /v1/search` and `GET /v1/search/categories/top` (FEAT-018).
+Generated from `templates/python-service`. Its responsibilities are in [architecture §5.2](../../docs/architecture.md); It keeps a product read model in its own Postgres database, built from events, with the category tree read from Catalog, and serves `GET /v1/search` and `GET /v1/search/categories/top` (FEAT-018).
 
 System-wide setup, the local stack and conventions are in the [root README](../../README.md). Config names: [`.env.example`](.env.example).
 

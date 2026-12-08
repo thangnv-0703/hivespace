@@ -108,7 +108,6 @@ public sealed class RoutingTests : IClassFixture<GatewayTestHost>
     [Theory]
     [InlineData("/v1/search")]
     [InlineData("/v1/search/nl")]
-    [InlineData("/hivespace.catalog.v1.CatalogService/ListProducts")]
     [InlineData("/hivespace.catalog.v1.CatalogService/ListCategoryTree")]
     public async Task Tac_018_6_a_post_to_search_or_the_catalog_grpc_service_is_not_forwarded(string path)
     {
