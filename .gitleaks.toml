@@ -34,3 +34,13 @@ id = "generic-api-key"
     condition = "AND"
     paths = ['''(^|/)data/catalog-seed/sample/products\.jsonl$''']
     regexes = ['''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''']
+
+# Learning notes show sample OAuth/OIDC responses with JWTs cut short by a literal "..." (for example
+# "eyJhbGciOiJFUzI1NiIs..."). A real JWT never contains "...", so only these truncated placeholders are allowed,
+# and only under docs/learning/; a complete token there is still reported.
+    [[rules.allowlists]]
+    description = "Truncated sample JWTs in learning notes"
+    condition = "AND"
+    paths = ['''(^|/)docs/learning/''']
+    regexTarget = "match"
+    regexes = ['''eyJ[\w-]*\.{0,1}[\w-]*\.\.\.''']

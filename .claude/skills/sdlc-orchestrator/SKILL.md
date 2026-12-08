@@ -57,6 +57,10 @@ clarify-feature is interactive by design: the loop runs it, but it pauses
 there until the user answers its questions and signs off the spec
 (`Status: Agreed`); the orchestrator never signs off on the user's behalf.
 
+When a feature reaches verified, offer `/learn FEAT-NNN` (interview-ready
+learning notes) in one line. It is optional and never part of the stage
+computation; do not run it unasked or wait for it.
+
 Run scopes, chosen by the user's ask: **one stage** ("run the next step"),
 **one feature cycle** (the default for "run the next feature" — carry the
 current front feature from its present stage to verified), or
