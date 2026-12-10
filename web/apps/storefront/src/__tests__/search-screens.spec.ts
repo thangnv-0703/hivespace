@@ -248,6 +248,21 @@ describe('results (SCR-STF-002)', () => {
     expect(searches().slice(-1)[0]!.searchParams.get('categoryId')).toBe('111')
   })
 
+  it('AC-018-3.6: a category at a deeper level of the left list opens it too, keeping price and sort', async () => {
+    // Acceptance correction: the criterion says "at any level"; the case above presses only the first level.
+    search = () => json(200, results([item(1)], { category: jackets }))
+    const { page, router } = await openResults('/categories/11?maxPrice=300000&sort=price_asc')
+    const tree = page.find('[data-testid="category-tree"]')
+
+    await tree.find('button[aria-label="Mở Áo khoác"]').trigger('click')
+    await flushPromises()
+    await tree.findAll('a').find((a) => a.text() === 'Áo khoác gió')!.trigger('click')
+    await flushPromises()
+
+    expect(goes(router)).toBe('/categories/1111?maxPrice=300000&sort=price_asc')
+    expect(searches().slice(-1)[0]!.searchParams.get('categoryId')).toBe('1111')
+  })
+
   it('AC-018-3.7: on a phone the price filter is in the "Filters" panel', async () => {
     search = () => json(200, results([item(1)], { category: jackets }))
     const { page, router } = await openResults('/categories/11')
