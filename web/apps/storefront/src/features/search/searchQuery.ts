@@ -40,9 +40,14 @@ function amount(value: QueryValue): number | undefined {
   return Number.isSafeInteger(number) ? number : undefined
 }
 
+/** Category ids are int32, as in the API and the proto. */
+const MAX_CATEGORY_ID = 2 ** 31 - 1
+
 /** The id in `/categories/:categoryId`, or `null` when it cannot be a category's. */
 export function parseCategoryId(param: unknown): number | null {
-  return typeof param === 'string' && /^\d{1,9}$/.test(param) ? Number(param) : null
+  if (typeof param !== 'string' || !/^\d{1,10}$/.test(param)) return null
+  const id = Number(param)
+  return id <= MAX_CATEGORY_ID ? id : null
 }
 
 /** Reads what a link says, dropping anything a user could not have typed into the page. */

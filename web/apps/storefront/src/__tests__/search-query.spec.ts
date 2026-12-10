@@ -73,6 +73,13 @@ describe('state in the URL (AC-018-6.2, BR-018-12)', () => {
     expect(parseCategoryId('abc')).toBeNull()
   })
 
+  it('accepts every category id the API accepts (int32), and nothing larger', () => {
+    expect(parseCategoryId('2147483647')).toBe(2147483647)
+    expect(parseCategoryId('1000000000')).toBe(1000000000)
+    expect(parseCategoryId('2147483648')).toBeNull()
+    expect(parseCategoryId('99999999999')).toBeNull()
+  })
+
   it('keeps price and sort when moving between categories (AC-018-3.6)', () => {
     expect(categoryLocation(12, { categoryId: 1, minPrice: 5, sort: 'price_asc' })).toEqual({
       name: 'category',
