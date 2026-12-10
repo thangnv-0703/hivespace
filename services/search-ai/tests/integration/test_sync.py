@@ -80,7 +80,7 @@ async def test_tac_018_5_the_sync_waits_for_catalog_while_the_model_keeps_servin
 async def test_tac_018_5_the_service_starts_and_searches_while_catalog_is_down(
     engine: AsyncEngine, database_url: str
 ) -> None:
-    # Acceptance correction: TAC-018-5 through the app itself (its lifespan and its routes), not the loader alone.
+    # Acceptance correction: TAC-018-5 through the app itself (lifespan and routes), not the loader alone.
     port = free_port()
     app = create_app(Settings(DATABASE_URL=database_url, CATALOG_GRPC=f"127.0.0.1:{port}"))
     transport = httpx.ASGITransport(app=app)
