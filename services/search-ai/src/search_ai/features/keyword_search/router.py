@@ -106,6 +106,8 @@ def make_router(engine: AsyncEngine, *, currency: str, timeout_seconds: float) -
         """One transaction whose statements are cut off after the query timeout (D-9)."""
         try:
             async with engine.begin() as conn:
+                # One snapshot for the count and the page, so an indexing commit between them cannot make them disagree.
+                await conn.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
                 # Local to this transaction: indexing shares the engine and must not be cut off.
                 await conn.execute(
                     text("SELECT set_config('statement_timeout', :ms, true)"),
