@@ -178,7 +178,7 @@ const grid = computed(() =>
         @update:model-value="applyPrice({})"
       />
 
-      <div :class="['mt-6', withAside ? 'lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8' : '']">
+      <div :class="['mt-6', withAside ? 'lg:grid lg:grid-cols-[var(--size-panel-stf)_minmax(0,1fr)] lg:items-start lg:gap-8' : '']">
         <aside v-if="withAside" class="hidden lg:block lg:sticky lg:top-[calc(var(--size-header-stf)+60px)] lg:max-h-[calc(100vh-var(--size-header-stf)-76px)] lg:overflow-y-auto">
           <Card flush>
             <div class="space-y-6 p-4">

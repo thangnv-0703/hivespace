@@ -87,6 +87,7 @@
   --size-header-sel: 72px;
   --size-sidebar-sel: 260px;
   --size-sidebar-sel-collapsed: 90px;
+  --size-panel-stf: 260px;
   --shadow-xs: 0px 1px 2px 0px #1018280d;
   --shadow-sm: 0px 1px 3px 0px #1018281a, 0px 1px 2px 0px #1018280f;
   --shadow-md: 0px 4px 8px -2px #1018281a, 0px 2px 4px -2px #1018280f;

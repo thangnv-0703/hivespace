@@ -189,6 +189,7 @@ This block lives in `web/packages/ui/src/theme.css`. Both apps import it right a
   --size-header-sel: 72px;
   --size-sidebar-sel: 260px;
   --size-sidebar-sel-collapsed: 90px;
+  --size-panel-stf: 260px;
   --shadow-xs: 0px 1px 2px 0px #1018280d;
   --shadow-sm: 0px 1px 3px 0px #1018281a, 0px 1px 2px 0px #1018280f;
   --shadow-md: 0px 4px 8px -2px #1018281a, 0px 2px 4px -2px #1018280f;
@@ -530,7 +531,7 @@ Every list, table and async region defines all four states:
   - Recent queries appear in a dropdown on focus.
   - Rate-limit state (FR-NLS-009): an inline warning plus a "Use keyword search" link.
 - **InterpretedQueryBar (FR-NLS-004):** a row of removable chips showing what the AI understood (category, price ≤ 300.000 ₫, attributes), labelled "Đã hiểu: …". Removing a chip re-runs the search. Chips use `bg-brand-50 text-brand-700` (dark: `bg-brand-950 text-brand-300`) at radius full and 32 px tall.
-- **FilterPanel:** a left column of 260 px at `lg` and above (a `Card`, `p-4`, sticky under the header, scrolling inside to the viewport bottom); below `lg` a bottom sheet (Modal, titled "Bộ lọc" / "Filters") behind a "Bộ lọc (n)" / "Filters (n)" button. Sections, each headed `text-md font-semibold`, 24 px apart: category (a CategoryTree of the current category's sub-categories, on category browse only; a category with no sub-categories has no panel at all), price range (two money inputs and an Apply button), attributes, rating. Sort is a Select in the result header. Beside the panel the product grid has 3 columns at `lg`, 4 at `xl`, 5 at `2xl`.
+- **FilterPanel:** a left column of 260 px (`--size-panel-stf`) at `lg` and above (a `Card`, `p-4`, sticky under the header, scrolling inside to the viewport bottom); below `lg` a bottom sheet (Modal, titled "Bộ lọc" / "Filters") behind a "Bộ lọc (n)" / "Filters (n)" button. Sections, each headed `text-md font-semibold`, 24 px apart: category (a CategoryTree of the current category's sub-categories, on category browse only; a category with no sub-categories has no panel at all), price range (two money inputs and an Apply button), attributes, rating. Sort is a Select in the result header. Beside the panel the product grid has 3 columns at `lg`, 4 at `xl`, 5 at `2xl`.
 - **CategoryTree:** the current category's direct sub-categories as disclosure navigation (nested `ul`s, not `role="tree"`), each expandable to deeper levels, in category-file order, no counts. The rest of the tree is not shown.
   - Row: 44 px tall. A non-leaf starts with a 44 px `ghost` icon button (`chevron-right`, rotated 90° when open, `aria-expanded`, `aria-controls` its child list, `aria-label` "Mở {name}" / "Expand {name}"); a leaf gets a 44 px spacer. Then the name as a link (`text-sm text-text-secondary`, wraps). Children indent 16 px per level.
   - Every row starts closed. The current category is not a row (it is the page title).
