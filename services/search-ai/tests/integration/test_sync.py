@@ -8,14 +8,17 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 import grpc
+import httpx
 import pytest
-from factories import TREE, envelope, product, rows
+from factories import TREE, FakeCatalog, envelope, product, rows
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from hivespace.catalog.v1 import catalog_pb2, catalog_pb2_grpc
 from search_ai.features.indexing import sync
 from search_ai.features.indexing.consumer import make_handler
+from search_ai.main import create_app
 from search_ai.providers.catalog.grpc_source import GrpcCatalogSource
+from search_ai.settings import Settings
 
 pytestmark = pytest.mark.integration
 
@@ -72,3 +75,36 @@ async def test_tac_018_5_the_sync_waits_for_catalog_while_the_model_keeps_servin
     assert await rows(engine, "SELECT DISTINCT category_path FROM products") == [([1, 11, 111],)]
     await source.close()
     await server.stop(None)
+
+
+async def test_tac_018_5_the_service_starts_and_searches_while_catalog_is_down(
+    engine: AsyncEngine, database_url: str
+) -> None:
+    # Acceptance correction: TAC-018-5 through the app itself (its lifespan and its routes), not the loader alone.
+    port = free_port()
+    app = create_app(Settings(DATABASE_URL=database_url, CATALOG_GRPC=f"127.0.0.1:{port}"))
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        # Starting must not wait for Catalog.
+        lifespan = app.router.lifespan_context(app)
+        await asyncio.wait_for(lifespan.__aenter__(), timeout=10)
+        try:
+            await make_handler(engine, FakeCatalog())(envelope("ProductChanged", product("Từ sự kiện")))
+            found = await client.get("/v1/search", params={"q": "tu su kien"})
+            assert found.status_code == 200
+            assert [i["title"] for i in found.json()["items"]] == ["Từ sự kiện"]
+            assert (await client.get("/v1/search/categories/top")).status_code == 503
+
+            server, _ = await serve(FakeCatalogService(), port)
+            try:
+                for _ in range(60):
+                    response = await client.get("/v1/search/categories/top")
+                    if response.status_code == 200:
+                        break
+                    await asyncio.sleep(0.5)
+                assert response.status_code == 200
+                assert [c["id"] for c in response.json()["items"]] == [1, 2, 3]
+            finally:
+                await server.stop(None)
+        finally:
+            await lifespan.__aexit__(None, None, None)
