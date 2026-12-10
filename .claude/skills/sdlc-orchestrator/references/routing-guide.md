@@ -14,13 +14,20 @@ off the artifacts:
 | feature-spec.md with `Status: Agreed`, no technical-design.md | **clarified** (next: detailed-design) |
 | technical-design.md (+ tasks.md), no ui-design.md | **designed** |
 | ui-design.md present, tasks.md has unchecked boxes | **ui-designed** |
-| tasks.md fully checked, no accepted acceptance-report.md | **developer-done** |
+| tasks.md fully checked, code-review.md missing or not `Status: Closed`, no accepted acceptance-report.md | **developer-done** (next: review-feature) |
+| code-review.md `Status: Closed`, no accepted acceptance-report.md | **reviewed** (next: acceptance-verification) |
 | acceptance-report.md, latest verdict Accepted | **verified** |
+
+A feature accepted before the review stage existed has no code-review.md and
+is still **verified**; the review stage is never back-filled.
 
 Special reads: a feature-spec.md still `Draft` → clarify-feature is waiting
 on the user's answers or sign-off; it is a **pause**, never driven past
 (only the user signs off); a tasks.md with a WIP failure note → **blocked** (a stop
-state, not a stage); a report whose latest verdict is Rework or Design
+state, not a stage); a code-review.md left Open with a pending Escalate or a
+WIP note → **blocked** the same way; a Closed code-review.md with code
+commits (outside `docs/`) after its last round's head SHA (rework) → back to
+**developer-done** for a delta review; a report whose latest verdict is Rework or Design
 defect → routes per the verdict (below); features whose screens list is
 empty skip ui-design (the stage table collapses accordingly — detailed-
 design's plan entry is the authority on whether screens exist).
@@ -53,7 +60,8 @@ trust disk: read the artifacts the stage produced, not a summary of them.
 
 - **Stage completed normally** → next stage (or next feature).
 - **Rework verdict** → re-invoke feature-implementation with the report as
-  the work order, then re-invoke acceptance-verification. **Bound the
+  the work order, then review-feature (delta mode over the rework commits),
+  then re-invoke acceptance-verification. **Bound the
   rounds**: after 2 rework cycles on one feature, pause and surface — the
   auditor and the builder disagreeing repeatedly is a design-quality signal,
   not a grind-through situation.

@@ -26,8 +26,8 @@ warnings**, or **N errors** — never softened.
   Plan-ref⨝Test-ref rule with partial markers) → open DEFs. This is the
   row-level truth the RTM's cells alone don't shout.
 - **Per-feature stage table**: the same artifact-derived stages the
-  orchestrator computes (planned / designed / ui-designed / developer-done /
-  verified / blocked) — independently derived; a disagreement with what the
+  orchestrator computes (planned / clarified / designed / ui-designed /
+  developer-done / reviewed / verified / blocked) — independently derived; a disagreement with what the
   orchestrator announces is itself a finding.
 - **Counts**: features verified/total, Must FRs fully verified/total,
   screens designed/inventory, open escalations (from features' §8s and
