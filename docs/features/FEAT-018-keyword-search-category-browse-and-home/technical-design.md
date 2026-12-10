@@ -163,10 +163,11 @@ Public. No side effects. `200`:
 ```proto
 service CatalogService {
   // Streams every category, parents before children, siblings in file order. Anonymous, internal ingress only.
-  rpc ListCategoryTree(ListCategoryTreeRequest) returns (stream CategoryNode);
+  rpc ListCategoryTree(ListCategoryTreeRequest) returns (stream ListCategoryTreeResponse);
 }
 message ListCategoryTreeRequest {}
-message CategoryNode {
+// One category of the tree. Named for buf lint's RPC_RESPONSE_STANDARD_NAME rule.
+message ListCategoryTreeResponse {
   int32 id = 1;
   optional int32 parent_id = 2; // unset for a top-level category
   string name_vi = 3;
@@ -406,7 +407,7 @@ New feature folder `web/apps/storefront/src/features/search/`. Only its `api.ts`
 | `api.ts` | `searchProducts(params)`, `fetchTopCategories()`. Maps `search.price_range_invalid` to its own outcome. |
 | `searchQuery.ts` (pure, unit-tested) | URL ⇄ state: `q`, `minPrice`, `maxPrice`, `sort` in the query string; `categoryId` from the path. Drops `sort=relevance` without `q`, drops blank `q`, rejects min > max before any request (BR-018-9, BR-018-12). |
 | `SearchResultsPage.vue` | Routes `/search` and `/categories/:categoryId`. Breadcrumb (`Home › Search for "…"`, or the category path); in browse mode the left panel holds `CategoryTree` and `PriceFilter` (desktop), or the sub-categories stay on the page and the "Filter" panel holds `PriceFilter` (phone); a leaf category (`children: []`) has neither panel (BR-018-18); sort menu (relevance only with `q`); results grid; total; "Load more"; empty, error and loading states. |
-| `CategoryTree.vue` | Lists the current category's direct sub-categories from the response `category.children`. A child with `isLeaf: false` expands in place; deeper levels load lazily through Catalog `listCategories?parentId`, through `features/catalog`'s `index.ts` (AC-018-3.5). |
+| `CategoryTree.vue` | Lists the current category's direct sub-categories from the response `category.children`. A child with `isLeaf: false` expands in place; deeper levels load lazily through Catalog `listCategories?parentId`, called from `features/search/api.ts`, because Sheriff forbids feature-to-feature imports (`'feature:*': []`) (AC-018-3.5). |
 | `ResultCard.vue` | Placeholder image, title, price or range through `formatMoney`, "No reviews yet", shop name, "Sold out" badge; links to `/products/{id}`. |
 | `CategoryStrip.vue` | Replaces the skeleton `CategoryBar` in `StorefrontLayout`. One line, no scrollbar: renders every item, measures with a `ResizeObserver`, and hides the ones that overflow (AC-018-8.1, 8.2). Data from `fetchTopCategories`. |
 | `features/home/HomePage.vue` | Banner (vi/en strings, call to action scrolls to `#categories`); `CategoryGrid` (tiles with `imageUrl` or the placeholder, which is also used when an image fails to load); newest feed (`searchProducts({sort:'newest'})`) with "Load more". |
