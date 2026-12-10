@@ -253,6 +253,22 @@ async def test_ac_018_8_4_to_8_6_top_categories_by_active_products(
     }
 
 
+async def test_ac_018_8_7_create_deactivate_and_reactivate_reorder_the_top_categories(
+    client: httpx.AsyncClient, send: Send
+) -> None:
+    # Through the route, not a copy of its query (acceptance correction).
+    await send("CategoryTreeChanged", {})
+    assert await top(client) == [1, 2, 3]
+    book = product("Sách nấu ăn", category_id=3)
+
+    await send("ProductChanged", book)
+    assert await top(client) == [3, 1, 2]
+    await send("ProductChanged", {**book, "status": "inactive", "version": 2})
+    assert await top(client) == [1, 2, 3]
+    await send("ProductChanged", {**book, "status": "active", "version": 3})
+    assert await top(client) == [3, 1, 2]
+
+
 @pytest.mark.parametrize(
     ("params", "field", "code"),
     [

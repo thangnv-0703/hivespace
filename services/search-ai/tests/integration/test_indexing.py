@@ -21,12 +21,6 @@ TREE_CHANGED = {"changedAt": "2026-12-07T08:00:00Z"}
 TITLES = "SELECT title FROM products ORDER BY title"
 MATCH = "SELECT title FROM products WHERE document @@ websearch_to_tsquery('simple', search_fold(:q))"
 PATHS = "SELECT title, category_path FROM products ORDER BY title"
-TOP = """
-SELECT c.id, count(p.product_id)
-FROM categories c LEFT JOIN products p ON p.category_path[1] = c.id
-WHERE c.parent_id IS NULL
-GROUP BY c.id ORDER BY count(p.product_id) DESC, c.position
-"""
 
 
 @pytest.fixture
@@ -50,20 +44,6 @@ async def test_ac_018_2_4_a_deactivated_product_leaves_the_model(engine: AsyncEn
 
     assert await rows(engine, MATCH, q="ao khoac") == []
     assert await rows(engine, "SELECT count(*) FROM product_variants") == [(0,)]
-
-
-async def test_ac_018_8_7_create_deactivate_and_reactivate_reorder_the_top_categories(
-    engine: AsyncEngine, handle: Handle
-) -> None:
-    assert await rows(engine, TOP) == [(1, 0), (2, 0), (3, 0)]
-    book = product("Sách nấu ăn", category_id=3)
-
-    await handle(envelope("ProductChanged", book))
-    assert await rows(engine, TOP) == [(3, 1), (1, 0), (2, 0)]
-    await handle(envelope("ProductChanged", {**book, "status": "inactive", "version": 2}))
-    assert await rows(engine, TOP) == [(1, 0), (2, 0), (3, 0)]
-    await handle(envelope("ProductChanged", {**book, "status": "active", "version": 3}))
-    assert await rows(engine, TOP) == [(3, 1), (1, 0), (2, 0)]
 
 
 async def test_tac_018_3_a_duplicate_delivery_changes_nothing(engine: AsyncEngine, handle: Handle) -> None:
