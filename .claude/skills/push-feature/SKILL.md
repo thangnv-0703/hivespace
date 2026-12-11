@@ -1,6 +1,6 @@
 ---
 name: push-feature
-description: Commit all pending changes for one feature (FEAT-NNN) or one fix/refactor/chore on its branch and push it to origin, then offer to open or update the pull request to main using the matching PR template. Use when the user asks to commit or push a change ("push FEAT-002", "commit everything for the profile feature", "ship feature 3 to remote", "push this bug fix", "open a PR for this refactor") or runs /push-feature [FEAT-NNN] [commit message].
+description: Commit all pending changes for one feature (FEAT-NNN) or one fix/refactor/chore on its branch and push it to origin, then offer to open or update the pull request to main using the matching PR template. For feat/ branches it asks whether the feature is ready for implementation and labels the draft PR pipeline:ready or pipeline:draft for the scheduled cloud run (/auto-pipeline). Use when the user asks to commit or push a change ("push FEAT-002", "commit everything for the profile feature", "ship feature 3 to remote", "push this bug fix", "open a PR for this refactor") or runs /push-feature [FEAT-NNN] [commit message].
 ---
 
 # Push a feature's changes
@@ -55,8 +55,20 @@ Ask once: commit everything listed (minus the flagged files), or exclude some. S
 
 ## 7. Pull request (ask each time)
 
-Check for an open PR: `gh pr list --head <branch> --state open --json number,url,title`.
-Ask: **open PR** (or **update PR** when one exists) or **not now**. On yes:
+Check for an open PR: `gh pr list --head <branch> --state open --json number,url,title,isDraft,labels`.
+
+**`feat/` branches: pipeline status.** The scheduled cloud run (`/auto-pipeline`) picks up draft PRs labelled `pipeline:ready` and runs implementation, review and acceptance on them. The labels are `pipeline:draft`, `pipeline:ready`, `pipeline:running`, `pipeline:blocked` and `pipeline:done`; a PR carries at most one.
+- If the PR is labelled `pipeline:running`, a cloud run owns the branch. Say so (the push above may race with it), change no label, and go to step 8.
+- If it is labelled `pipeline:done`, leave the label and offer only to update the PR body.
+- Otherwise ask: **Ready for implementation**, **Still draft**, or **No PR now**.
+  - **Ready** needs all of these committed on the branch: `docs/features/FEAT-NNN-<slug>/feature-spec.md` with `Status: Agreed`, plus `technical-design.md`, `tasks.md` and `ui-design.md` in the same folder. Check with `git show HEAD:<path>`. If any is missing, name it and offer only **Still draft** or **No PR now**.
+  - **Ready** or **Still draft** with no PR yet: open it as a **draft** with the rules below and add `--draft --label pipeline:ready` (or `pipeline:draft`) to `gh pr create`.
+  - **Ready** or **Still draft** with a PR: update its body with the rules below and swap the label in one call: `gh pr edit <n> --add-label pipeline:<ready|draft> --remove-label <the current pipeline:* label>`. Moving `pipeline:blocked` to `pipeline:ready` is how the user re-queues a feature after fixing what stopped it.
+  - Never set `pipeline:running`, `pipeline:blocked` or `pipeline:done`; only the cloud run sets those.
+
+**Other branches** (fix, refactor, chore…): ask **open PR** (or **update PR** when one exists) or **not now**.
+
+Rules for opening or updating the PR:
 - **Base:** `main`, or the parent branch when stacked in step 3.
 - **Title** (dev-standards §4.2, CI checks it): `feat(<scope>): <feature name in lower case> [<FR IDs from the plan row>]`. Scope is the main service or folder touched (`identity`, `storefront`, `docs`…). For a docs-only change use `docs(<feature folder>)`. For fix/refactor/chore use that type, `<type>(<scope>): <summary>`, with `[IDs]` when a requirement is involved.
 - **Template:** pick from the branch prefix: `feat/` → `.github/PULL_REQUEST_TEMPLATE/feature.md`; `fix/` → `fix.md`; `refactor/`, `chore/`, `docs/`, `ci/`, `perf/`, `test/` → `chore.md`. Unknown prefix: `.github/pull_request_template.md`.
