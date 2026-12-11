@@ -4,7 +4,8 @@ Skills here load in every Claude Code session on this repo, local or cloud, and 
 
 ## Own skills
 - `start-feature`: sync `main` from origin, delete other local branches, optionally create the next feature branch.
-- `push-feature`: commit and push a feature's changes, then offer a PR.
+- `push-feature`: commit and push a feature's changes, then offer a PR. On `feat/` branches it asks whether the feature is ready for implementation and labels the draft PR `pipeline:ready` or `pipeline:draft`.
+- `auto-pipeline`: the scheduled cloud run's driver (prompt `/auto-pipeline`). Claims one `pipeline:ready` feature, runs `feature-implementation`, `review-feature` and `acceptance-verification` on it, each in its own subagent, routing with `sdlc-orchestrator`'s rules. Labels the PR `pipeline:done` or `pipeline:blocked` and notifies. Guarded by `scripts/guard-auto-pipeline.sh`.
 - `sync-notion`: push `docs/` to Notion.
 - `html-flow-diagram`: interactive HTML flow diagrams (used by `detailed-design`).
 - `clarify-feature`: first step per feature. Business-only Q&A with the user (both ways), writes `docs/features/FEAT-NNN-<slug>/feature-spec.md` (user stories, business rules, business acceptance criteria), amends the SRS when an answer changes a requirement, and ends with the user's sign-off (`Status: Agreed`). `/detailed-design` does not start without it.
