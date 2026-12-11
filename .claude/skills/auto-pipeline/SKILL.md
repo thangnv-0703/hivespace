@@ -13,9 +13,16 @@ The status of a feature lives in labels on its draft PR (set by `/push-feature`,
 
 ## 1. Preflight
 
-- `gh auth status` must succeed. If it fails, nothing else can work: notify (step 6, notification only) and stop.
-- The SessionStart output of `scripts/cloud-setup.sh` must say `docker: available`. If not, run `docker info`; if Docker is still missing, notify and stop without claiming: the stages' done-when checks need Docker (AGENTS.md, Cloud sessions).
-- `.git/auto-pipeline-claim` must not exist. If it does, this run has already claimed a feature; continue with that one from step 4 instead of claiming another.
+Run this first, before anything else:
+
+```bash
+bash scripts/auto-pipeline-preflight.sh
+```
+
+- **Exit code non-zero:** stop at once. Do not claim and do not continue on your own judgment. Notify with the script's `FAIL` lines (step 6, notification only) and end the run. The script checks GitHub API access with push permission and Docker.
+- **It prints a claim:** this run already claimed a feature. Continue with that one from step 4 instead of claiming another.
+- Do not use `gh auth status` to judge GitHub access. In cloud sessions it reports the stand-in `GH_TOKEN` as invalid even though API calls work through the proxy. The script tests the API itself.
+- Report preflight as passed only when the script exited 0, and quote its output.
 
 ## 2. Select
 
