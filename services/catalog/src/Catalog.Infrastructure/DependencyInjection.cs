@@ -37,6 +37,7 @@ public static class DependencyInjection
                 builder.Configuration["Inventory:GrpcAddress"] ?? "http://_grpc.inventory"));
 
         builder.Services.AddScoped<ICategoryReadStore, CategoryReadStore>();
+        builder.Services.AddScoped<ICategoryTreeReader, EfCategoryTreeReader>();
         builder.Services.AddScoped<IEventOutbox, EfEventOutbox>();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<IInventoryClient, InventoryClient>();

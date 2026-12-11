@@ -1,5 +1,6 @@
 using Catalog.Api;
 using Catalog.Api.Endpoints;
+using Catalog.Api.Grpc;
 using Catalog.Application.Features.Products;
 using Catalog.Infrastructure;
 using Catalog.Infrastructure.Persistence;
@@ -26,6 +27,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddCatalogInfrastructure();
 builder.AddCatalogAuthentication();
+builder.Services.AddGrpc();
 // Web host only: the operator commands above never show a product page.
 builder.Services.AddScoped<GetPublicProductHandler>();
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IConfiguration>().GetValue<int?>("Platform:ReturnWindowDays") is { } days and > 0
@@ -54,6 +56,7 @@ app.UseAuthorization();
 app.MapCategoryEndpoints();
 app.MapProductEndpoints();
 app.MapSellerProductEndpoints();
+app.MapGrpcService<CatalogGrpcService>();
 
 await app.RunAsync();
 return 0;

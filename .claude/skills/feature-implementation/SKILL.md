@@ -145,14 +145,16 @@ technical-design §6 demonstrably passes (the acceptance-level tests exist and
 run green), the feature's suite is green, boundary/lint rules pass, the E2E
 task (when owed) passed, no WIP markers remain. Read
 `references/verification.md` and run its checklist. This is **developer-done**
-— the independent audit is acceptance verification's job, next in the loop.
+— the code review (review-feature) and then the independent audit
+(acceptance verification) come next in the loop.
 
 ### Phase 5 — Deliver
 
 Summarize: tasks completed (with the commit trail), tests added, escalations
 filed or recorded debt, and the live-computed progress line ("FEAT-004
 implemented — 4 of 14 features developer-done"; computed, never stored).
-Handoff: **acceptance verification** independently audits this feature next.
+Handoff: **review-feature** reviews this feature's code and fixes what it
+rightly finds; then **acceptance verification** independently audits it.
 
 ## Scope boundaries
 

@@ -256,16 +256,17 @@ graph LR
 - **Description:** A user finds products by category, keyword, filters and sort order.
 - **Preconditions:** None.
 - **Postconditions (success):** A paged list of matching active products is shown.
-- **Traces to:** FR-SRCH-001, FR-SRCH-002, FR-SRCH-003, FR-SRCH-004, FR-SRCH-005, FR-SRCH-006, FR-SRCH-007, FR-SRCH-008, FR-SRCH-009, FR-SRCH-010, FR-SRCH-011, FR-LOC-007, FR-CAT-021
+- **Traces to:** FR-SRCH-001, FR-SRCH-002, FR-SRCH-003, FR-SRCH-004, FR-SRCH-005, FR-SRCH-006, FR-SRCH-007, FR-SRCH-008, FR-SRCH-009, FR-SRCH-010, FR-SRCH-011, FR-SRCH-012, FR-LOC-007, FR-CAT-021
 
 **Main success scenario**
 1. User enters a keyword or opens a category.
 2. System returns matching products in pages of 20 with the total count.
-3. User applies category and price filters and chooses a sort order.
+3. User applies a price filter and chooses a sort order; when browsing, the user may pick another category from the tree or sub-category list.
 4. System returns the refined, ordered results.
 
 **Alternate flows**
 - 1a. Query has no diacritics: system still matches diacritic text.
+- 1b. User opens the home page: system lists active products newest first, in pages of 20 (FR-SRCH-012).
 
 **Exception flows**
 - 2a. No results: system says so and suggests broadening (FR-SRCH-009).

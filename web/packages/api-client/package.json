@@ -9,6 +9,8 @@
     "./catalog/client": "./src/catalog/client.gen.ts",
     "./identity": "./src/identity/index.ts",
     "./identity/client": "./src/identity/client.gen.ts",
+    "./search": "./src/search/index.ts",
+    "./search/client": "./src/search/client.gen.ts",
     "./gateway": "./src/gateway/index.ts",
     "./gateway/client": "./src/gateway/client.gen.ts"
   },

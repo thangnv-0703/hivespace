@@ -1,4 +1,4 @@
-// Command inventory runs the Inventory service: HTTP health endpoints, the gRPC API and the event consumer.
+// Command inventory runs the Inventory service: HTTP health endpoints, the gRPC API, the event consumer and the outbox relay.
 package main
 
 import (
@@ -93,6 +93,13 @@ func run() error {
 	}()
 
 	if cfg.MessagingConn != "" {
+		publisher, err := eventbus.NewPublisher(cfg.MessagingConn, cfg.EventsTopic)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = publisher.Close(context.Background()) }()
+		go app.RunOutboxRelay(ctx, postgres.Store{Pool: pool}, publisher)
+
 		sub := eventbus.Subscription{ConnectionString: cfg.MessagingConn, Topic: cfg.EventsTopic, Name: cfg.EventsSubscription}
 		go func() {
 			if err := sub.Run(ctx, events.Handler(svc)); err != nil {

@@ -2,8 +2,8 @@
 
 Phase 4's contract — run when tasks.md's final verification task executes.
 Everything here is demonstrated by running, never asserted. This gate makes
-the feature **developer-done**; acceptance verification independently audits
-it afterward — this skill never grades its own homework alone, which is
+the feature **developer-done**; review-feature then reviews its code and
+acceptance verification independently audits it afterward — this skill never grades its own homework alone, which is
 exactly why the honest execution of this checklist matters: manufactured
 green here fails louder there.
 

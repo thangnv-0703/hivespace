@@ -1,11 +1,12 @@
 import { ProductPage } from '@/features/catalog'
 import { CodeEntryPage, CodeRequestPage, RegisterPage, SignInPage, VerifyEmailPage } from '@/features/auth'
-import { HomePage } from '@/features/home'
 import { ChangePasswordPage, ProfilePage } from '@/features/profile'
+import { SearchResultsPage } from '@/features/search'
 import NotFoundPage from '@/shared/pages/NotFoundPage.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { createAuthGuard } from './guards'
+import HomeRoute from './HomeRoute.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -19,7 +20,9 @@ declare module 'vue-router' {
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', name: 'home', component: HomePage },
+    { path: '/', name: 'home', component: HomeRoute },
+    { path: '/search', name: 'search', component: SearchResultsPage },
+    { path: '/categories/:categoryId', name: 'category', component: SearchResultsPage },
     { path: '/products/:productId', name: 'product', component: ProductPage },
     { path: '/signin', name: 'signin', component: SignInPage, meta: { fullscreen: true } },
     { path: '/signin/code', name: 'signin-code', component: CodeRequestPage, meta: { fullscreen: true } },

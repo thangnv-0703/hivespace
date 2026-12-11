@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trạng thái tìm kiếm và trang chủ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#3641f5}a:hover{color:#2a31d8}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; box-sizing: border-box; padding: 40px; background: #f9fafb; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #667085">No results (browse, price filter set)</p>
+    <div style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg>
+      <h2 style="margin: 8px 0 0; font-size: 16px; font-weight: 500">Không tìm thấy sản phẩm phù hợp</h2>
+      <p style="margin: 0; max-width: 420px; font-size: 14px; color: #667085">Danh mục này chưa có sản phẩm phù hợp. Thử bỏ bộ lọc giá hoặc xem danh mục khác.</p>
+      <button type="button" style="margin-top: 12px; height: 44px; padding: 0 16px; background: #ffffff; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 500; color: #344054">Xóa bộ lọc giá</button>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #667085">Results failed to load (503 or network)</p>
+    <div role="alert" style="background: #fef3f2; border-radius: 8px; padding: 16px; display: flex; gap: 12px; align-items: flex-start">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="1.5" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+        <p style="margin: 0; font-size: 14px; color: #b42318">Không tải được kết quả. Vui lòng thử lại.</p>
+        <button type="button" style="height: 44px; padding: 0 16px; background: #ffffff; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 500; color: #344054">Thử lại</button>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #667085">Breadcrumb, header and the left column stay; the same Alert sits under the cards when "Load more" fails.</p>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #667085">Category not found (404)</p>
+    <div style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/><path d="m9.5 10.5 5 5M14.5 10.5l-5 5"/></svg>
+      <h1 style="margin: 8px 0 0; font-size: 20px; font-weight: 600">Không tìm thấy danh mục</h1>
+      <p style="margin: 0; font-size: 14px; color: #667085">Danh mục này không tồn tại hoặc đã bị gỡ.</p>
+      <a href="#" style="margin-top: 12px; height: 44px; padding: 0 16px; display: inline-flex; align-items: center; background: #465fff; border-radius: 8px; font-size: 14px; font-weight: 500; color: #ffffff; text-decoration: none; box-sizing: border-box">Về trang chủ</a>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #667085">Home feed: no products yet</p>
+    <div style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>
+      <h2 style="margin: 8px 0 0; font-size: 16px; font-weight: 500">Chưa có sản phẩm nào</h2>
+      <p style="margin: 0; font-size: 14px; color: #667085">Các shop sẽ sớm đăng bán. Bạn quay lại sau nhé.</p>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #667085">Banner and category grid still show above it.</p>
+  </section>
+
+  <section style="grid-column: span 2; display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #667085">Loading (browse, first load)</p>
+    <div style="background: #f9fafb; border: 1px dashed #e4e7ec; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <span style="width: 200px; height: 16px; border-radius: 4px; background: #f2f4f7"></span>
+      <span style="width: 280px; height: 32px; border-radius: 6px; background: #f2f4f7"></span>
+      <span style="width: 80px; height: 14px; border-radius: 4px; background: #f2f4f7"></span>
+      <div style="display: flex; gap: 32px; align-items: flex-start">
+        <div style="width: 260px; flex: none; background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><span style="height: 16px; border-radius: 4px; background: #f2f4f7; width: {{r}}"></span></sc-for>
+        </div>
+        <div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+            <div style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+              <span style="aspect-ratio: 1 / 1; background: #f2f4f7"></span>
+              <span style="padding: 12px; display: flex; flex-direction: column; gap: 8px"><span style="height: 14px; border-radius: 4px; background: #f2f4f7"></span><span style="width: 60%; height: 14px; border-radius: 4px; background: #f2f4f7"></span><span style="width: 40%; height: 18px; border-radius: 4px; background: #f2f4f7"></span></span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { rows: ['70%', '85%', '60%', '75%', '50%', '80%', '65%', '70%'], cards: [1, 2, 3, 4] };
+  }
+}
+</script>
+</body>
+</html>

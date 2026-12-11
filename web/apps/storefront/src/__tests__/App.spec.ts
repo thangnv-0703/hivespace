@@ -31,7 +31,7 @@ describe('storefront shell', () => {
     const wrapper = mount(App, { global: { plugins: [router, i18n, createPinia()] } })
     await flushPromises()
 
-    expect(wrapper.get('[data-testid=category]').text()).toBe('Thời trang')
+    expect(wrapper.get('[data-testid=category-strip] a').text()).toBe('Thời trang')
   })
 
   it('shows the English name when the language is English (FR-LOC-007)', async () => {
@@ -48,7 +48,7 @@ describe('storefront shell', () => {
     const wrapper = mount(App, { global: { plugins: [router, i18n, createPinia()] } })
     await flushPromises()
 
-    expect(wrapper.get('[data-testid=category]').text()).toBe('Fashion')
+    expect(wrapper.get('[data-testid=category-strip] a').text()).toBe('Fashion')
   })
 
   it('shows an error with a retry when the API fails', async () => {

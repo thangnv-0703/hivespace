@@ -2,7 +2,8 @@
 name: acceptance-verification
 description: >-
   The independent auditor that closes the per-feature loop. Runs after
-  feature-implementation declares a feature developer-done, and answers
+  feature-implementation declares a feature developer-done and review-feature
+  has closed its code review (stage reviewed), and answers
   without the implementer's investment: does this feature actually satisfy
   its requirements? Audits the acceptance tests against the criteria
   (coverage per criterion, assertions that assert what the criterion says —
@@ -35,6 +36,8 @@ implementation's delivery summary, or any session's claims of green.** Those
 are the artifacts under audit, not evidence. Running in a fresh session is
 strongly recommended (and is how an orchestrator should invoke it), but the
 skill is not refused in-session — the derivation rule does the real work.
+The same holds for review-feature's `code-review.md`: it is not evidence of
+correctness, and a finding it Rejected does not bind this audit.
 
 ## Inputs
 
@@ -65,10 +68,12 @@ Defaults; user paths win; source-gated citation throughout.
 ### Phase 1 — Locate the feature
 
 The user names one (the only off-sequence path), or **compute the default:
-walk the plan's build sequence; the first feature that is developer-done
-(tasks.md fully checked) but has no accepted acceptance report is it.**
-Announce the resolution; never a menu. Not developer-done → say so and stop
-(implementation finishes first); already accepted → ask what's wanted
+walk the plan's build sequence; the first feature that is reviewed
+(tasks.md fully checked and `code-review.md` at `Status: Closed`) but has no
+accepted acceptance report is it.** Announce the resolution; never a menu.
+Not developer-done → say so and stop (implementation finishes first);
+developer-done but not reviewed → say so and stop (`/review-feature` runs
+first); already accepted → ask what's wanted
 (re-verification after changes is legitimate — say so).
 
 ### Phase 2 — Re-derive the standard

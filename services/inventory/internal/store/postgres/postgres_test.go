@@ -229,8 +229,8 @@ func TestTac0138StockChangesMigrationAppliesDownAndUp(t *testing.T) {
 	if tables, column := schema(); tables != 2 || !column {
 		t.Fatalf("after up: %d tables, retired_at %v", tables, column)
 	}
-	// 0003 is the newest migration: one step down removes exactly what it added.
-	if err := m.Steps(-1); err != nil {
+	// Down to just before 0003: it removes exactly what 0003 added.
+	if err := m.Migrate(2); err != nil {
 		t.Fatal(err)
 	}
 	if tables, column := schema(); tables != 0 || column {

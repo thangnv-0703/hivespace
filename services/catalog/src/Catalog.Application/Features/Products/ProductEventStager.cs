@@ -16,7 +16,8 @@ public sealed record ProductChangedData(
     IReadOnlyList<ProductChangedOption> Options,
     IReadOnlyList<ProductChangedVariant> Variants,
     int Version,
-    DateTimeOffset ChangedAt);
+    DateTimeOffset ChangedAt,
+    DateTimeOffset CreatedAt);
 
 public sealed record ProductChangedAttribute(int AttributeId, IReadOnlyList<int> ValueIds, IReadOnlyList<string> Texts);
 
@@ -53,7 +54,8 @@ public sealed class ProductEventStager(IEventOutbox outbox)
             ProductMapping.Options(product),
             [.. product.LiveVariants.Select(v => new ProductChangedVariant(v.Id, v.OptionValues, ProductMapping.Money(v.Price)))],
             product.Version,
-            now));
+            now,
+            product.CreatedAt));
     }
 
     /// <summary><paramref name="added"/> are the variants this save added, with their initial stock.</summary>

@@ -47,6 +47,16 @@ public sealed class GatewayTestHost : IAsyncLifetime
 
     public WebApplicationFactory<Program> Gateway => _gateway!;
 
+    /// <summary>The cluster addresses of the shipped <c>appsettings.json</c>, without the test's replacements.</summary>
+    public IReadOnlyList<string> ShippedClusterAddresses()
+    {
+        var file = Path.Combine(Gateway.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath, "appsettings.json");
+        using var settings = JsonDocument.Parse(File.ReadAllText(file));
+        return [.. settings.RootElement.GetProperty("ReverseProxy").GetProperty("Clusters").EnumerateObject()
+            .SelectMany(c => c.Value.GetProperty("Destinations").EnumerateObject())
+            .Select(d => d.Value.GetProperty("Address").GetString()!)];
+    }
+
     public async ValueTask InitializeAsync()
     {
         _identity = await StartAsync(app =>
@@ -128,6 +138,8 @@ public sealed class GatewayTestHost : IAsyncLifetime
 
             // The catalog cluster's requests arrive under /catalog-cluster, so a test can tell which cluster a route reached.
             b.UseSetting("ReverseProxy:Clusters:catalog:Destinations:d1:Address", downstreamUrl.TrimEnd('/') + "/catalog-cluster/");
+
+            b.UseSetting("ReverseProxy:Clusters:search-ai:Destinations:d1:Address", downstreamUrl.TrimEnd('/') + "/search-ai-cluster/");
 
             b.ConfigureServices(s => s.AddSingleton<IStartupFilter, TestSessionFilter>());
         });

@@ -115,3 +115,10 @@ codes:
   catalog.page_invalid: { http: 400 }
   catalog.product_filter_invalid: { http: 400 }
   catalog.search_too_long: { http: 400 }
+  search.price_range_invalid: { http: 400 }
+  search.category_with_query: { http: 400 }
+  search.sort_invalid: { http: 400 }
+  search.price_invalid: { http: 400 }
+  search.currency_invalid: { http: 400 }
+  search.page_invalid: { http: 400 }
+  search.query_too_long: { http: 400 }

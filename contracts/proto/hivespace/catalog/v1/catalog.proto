@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package hivespace.catalog.v1;
+
+option csharp_namespace = "HiveSpace.Contracts.Catalog.V1";
+
+// CatalogService is called by Search-AI to read the category tree (architecture §5.3, FEAT-018).
+service CatalogService {
+  // ListCategoryTree streams every category, parents before children, siblings in file order. Anonymous, internal
+  // ingress only.
+  rpc ListCategoryTree(ListCategoryTreeRequest) returns (stream ListCategoryTreeResponse);
+}
+
+message ListCategoryTreeRequest {}
+
+// One category of the tree.
+message ListCategoryTreeResponse {
+  int32 id = 1;
+  optional int32 parent_id = 2; // unset for a top-level category
+  string name_vi = 3;
+  string name_en = 4;
+  int32 position = 5;
+  optional string image_url = 6;
+}

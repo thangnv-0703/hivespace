@@ -9,6 +9,7 @@ import (
 	"github.com/golang-migrate/migrate/v4"
 	pgxmigrate "github.com/golang-migrate/migrate/v4/database/pgx/v5"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 
@@ -99,13 +100,24 @@ func (s Store) CreateStock(ctx context.Context, eventID, consumer string, stock 
 	if err != nil {
 		return false, err
 	}
-	if tag.RowsAffected() == 1 && stock.OnHand != 0 {
-		first := domain.Update{VariantID: stock.VariantID, OnHand: stock.OnHand, Reserved: stock.Reserved, Delta: stock.OnHand}
-		if err := insertMovement(ctx, tx, first.Movement("variant-created:"+eventID)); err != nil {
+	if tag.RowsAffected() == 1 {
+		if err := recordNewStock(ctx, tx, eventID, stock); err != nil {
 			return false, err
 		}
 	}
 	return true, tx.Commit(ctx)
+}
+
+// recordNewStock writes what a new row brings with it: its first movement (D-11) and its StockChanged.
+func recordNewStock(ctx context.Context, tx pgx.Tx, eventID string, stock domain.Stock) error {
+	if stock.OnHand != 0 {
+		first := domain.Update{VariantID: stock.VariantID, OnHand: stock.OnHand, Reserved: stock.Reserved, Delta: stock.OnHand}
+		if err := insertMovement(ctx, tx, first.Movement("variant-created:"+eventID)); err != nil {
+			return err
+		}
+	}
+	stock.Version = 1 // the column default
+	return stageStockChanged(ctx, tx, []domain.Stock{stock})
 }
 
 // GetStock reads one variant's stock; false when the variant has none (for tests now, FEAT-015 later).

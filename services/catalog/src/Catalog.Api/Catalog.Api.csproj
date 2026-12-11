@@ -5,6 +5,11 @@
     <ProjectReference Include="..\..\..\..\libs\dotnet\HiveSpace.BuildingBlocks.Errors\HiveSpace.BuildingBlocks.Errors.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- CatalogService, the internal feed Search-AI reads (FEAT-018 D-10). -->
+    <PackageReference Include="Grpc.AspNetCore" />
+    <Protobuf Include="$(ContractsProtoRoot)/hivespace/catalog/v1/catalog.proto" ProtoRoot="$(ContractsProtoRoot)" GrpcServices="Both" Link="Protos/catalog.proto" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Validates Identity's access token by JWKS (FEAT-012 D-4, ADR-0019). -->
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
   </ItemGroup>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Duyệt danh mục Áo khoác</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:'Outfit','Noto Sans','Segoe UI',system-ui,sans-serif;color:#101828}
+a{color:#3641f5}a:hover{color:#2a31d8}
+button,input,select{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1300px; background: #f9fafb">
+  <header style="background: #ffffff; border-bottom: 1px solid #e4e7ec">
+    <div style="max-width: 1440px; margin: 0 auto; padding: 0 24px; height: 80px; display: flex; align-items: center; gap: 24px; box-sizing: border-box">
+      <a href="#" style="text-decoration: none; color: #101828; font: 700 24px 'Outfit',sans-serif">HiveSpace</a>
+      <form role="search" style="flex: 1; max-width: 640px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 0 0 14px; border: 1px solid #667085; border-radius: 8px; background: #fff; box-sizing: border-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" aria-label="Tìm kiếm" placeholder="Tìm sản phẩm" style="flex: 1; min-width: 0; border: 0; outline: 0; font-size: 14px; background: transparent">
+        <button type="submit" aria-label="Tìm kiếm" style="width: 44px; height: 42px; border: 0; background: transparent; color: #344054; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+        <a href="#" style="font-size: 14px; color: #344054; text-decoration: none; padding: 0 8px">Kênh người bán</a>
+        <button type="button" style="height: 44px; padding: 0 12px; border: 1px solid #e4e7ec; border-radius: 8px; background: #fff; font-size: 14px; color: #344054">VI</button>
+        <a href="#" style="height: 44px; display: flex; align-items: center; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 500; color: #344054; text-decoration: none; box-sizing: border-box">Đăng nhập</a>
+      </div>
+    </div>
+    <nav aria-label="Danh mục" style="border-top: 1px solid #e4e7ec">
+      <div style="max-width: 1440px; margin: 0 auto; padding: 0 12px; height: 44px; display: flex; overflow: hidden; box-sizing: border-box">
+        <sc-for list="{{strip}}" as="c" hint-placeholder-count="10">
+          <a href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 12px; white-space: nowrap; font-size: 14px; color: #344054; text-decoration: none">{{c}}</a>
+        </sc-for>
+      </div>
+    </nav>
+  </header>
+
+  <main style="max-width: 1440px; margin: 0 auto; padding: 32px 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <nav aria-label="Breadcrumb">
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: #667085">
+        <li><a href="#" style="color: #667085">Trang chủ</a></li>
+        <li aria-hidden="true">›</li>
+        <li><a href="#" style="color: #667085">Thời trang nam</a></li>
+        <li aria-hidden="true">›</li>
+        <li aria-current="page" style="color: #101828">Áo khoác</li>
+      </ol>
+    </nav>
+
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <div>
+        <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 600">Áo khoác</h1>
+        <p aria-live="polite" style="margin: 4px 0 0; font-size: 14px; color: #667085">57 sản phẩm</p>
+      </div>
+      <label style="display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; color: #344054">Sắp xếp
+        <select style="height: 44px; min-width: 200px; padding: 0 14px; border: 1px solid #667085; border-radius: 8px; background: #fff; font-size: 14px; color: #101828">
+          <option>Mới nhất</option><option>Giá thấp đến cao</option><option>Giá cao đến thấp</option>
+        </select>
+      </label>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <span style="display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 4px 0 12px; border-radius: 9999px; background: #ecf3ff; color: #2a31d8; font-size: 14px">Giá: 100.000 ₫ – 400.000 ₫
+        <button type="button" aria-label="Bỏ lọc giá" style="width: 28px; height: 28px; border: 0; background: transparent; color: #2a31d8; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </span>
+    </div>
+
+    <div style="display: flex; gap: 32px; align-items: flex-start">
+      <aside style="width: 260px; flex: none; background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+        <section>
+          <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Danh mục con</h2>
+          <ul style="margin: 0; padding: 0; list-style: none">
+            <sc-for list="{{tree}}" as="n" hint-placeholder-count="12">
+              <li style="display: flex; align-items: center; min-height: 44px; padding-left: {{n.indent}}">
+                <sc-if value="{{n.leaf}}" hint-placeholder-val="{{false}}"><span style="width: 44px; flex: none"></span></sc-if>
+                <sc-if value="{{n.branch}}" hint-placeholder-val="{{true}}">
+                  <button type="button" aria-label="Mở {{n.name}}" aria-expanded="{{n.open}}" style="width: 44px; height: 44px; flex: none; border: 0; background: transparent; color: #667085; border-radius: 8px; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="transform: {{n.rot}}"><path d="m9 18 6-6-6-6"/></svg></button>
+                </sc-if>
+                <a href="#" style="flex: 1; padding: 8px; border-radius: 8px; font-size: 14px; line-height: 20px; text-decoration: none; color: {{n.color}}; background: {{n.bg}}; font-weight: {{n.weight}}">{{n.name}}</a>
+              </li>
+            </sc-for>
+          </ul>
+        </section>
+        <section>
+          <h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 600">Khoảng giá</h2>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <label style="flex: 1; display: flex; align-items: center; height: 44px; padding: 0 10px; border: 1px solid #667085; border-radius: 8px; background: #fff; box-sizing: border-box; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Từ</span><input value="100.000" placeholder="Từ" style="width: 100%; border: 0; outline: 0; font-size: 14px; background: transparent"><span style="color: #667085; font-size: 14px">₫</span></label>
+            <span aria-hidden="true" style="color: #667085">–</span>
+            <label style="flex: 1; display: flex; align-items: center; height: 44px; padding: 0 10px; border: 1px solid #667085; border-radius: 8px; background: #fff; box-sizing: border-box; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Đến</span><input value="400.000" placeholder="Đến" style="width: 100%; border: 0; outline: 0; font-size: 14px; background: transparent"><span style="color: #667085; font-size: 14px">₫</span></label>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 12px">
+            <button type="button" style="flex: 1; height: 44px; background: #ffffff; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 500; color: #344054">Áp dụng</button>
+            <button type="button" style="height: 44px; padding: 0 16px; background: transparent; border: 0; border-radius: 8px; font-size: 14px; font-weight: 500; color: #344054">Xóa</button>
+          </div>
+        </section>
+      </aside>
+
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{products}}" as="p" hint-placeholder-count="8">
+            <a href="#" style="background: #ffffff; border: 1px solid #e4e7ec; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: #101828">
+              <span style="position: relative; aspect-ratio: 1 / 1; background: #f2f4f7; display: flex; align-items: center; justify-content: center; color: #667085">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="opacity: {{p.op}}"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+                <sc-if value="{{p.soldOut}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 8px; left: 8px; height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 4px; background: #ffffff; border: 1px solid #e4e7ec; font-size: 12px; font-weight: 500; color: #344054">Hết hàng</span></sc-if>
+              </span>
+              <span style="padding: 12px; display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; line-height: 20px; height: 40px; overflow: hidden">{{p.title}}</span>
+                <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: #d92d20">{{p.price}}</span>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #667085"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Chưa có đánh giá</span>
+                <span style="font-size: 12px; color: #667085; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.shop}}</span>
+              </span>
+            </a>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 16px">
+          <p style="margin: 0; font-size: 14px; color: #667085">Đang hiển thị 20 / 57 sản phẩm</p>
+          <button type="button" style="height: 44px; padding: 0 16px; background: #ffffff; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 500; color: #344054">Xem thêm</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const strip = ['Điện thoại - Máy tính bảng','Thời trang nữ','Thời trang nam','Nhà cửa - Đời sống','Làm đẹp - Sức khỏe','Điện gia dụng','Thể thao - Dã ngoại','Đồ chơi - Mẹ & bé','Laptop - Máy vi tính','Giày - Dép nữ'];
+    const rows = [
+      ['Áo khoác gió', 0, 'open'], ['Áo khoác gió nam', 1, 'leaf'], ['Áo khoác gió nữ', 1, 'leaf'],
+      ['Áo khoác dù', 0, 'closed'], ['Áo khoác da', 0, 'leaf'], ['Áo khoác jean', 0, 'leaf'],
+      ['Áo khoác bomber', 0, 'leaf'], ['Áo khoác nỉ', 0, 'closed']
+    ];
+    const tree = rows.map(([name, level, kind]) => ({
+      name, indent: (level * 16) + 'px',
+      leaf: kind === 'leaf', branch: kind !== 'leaf',
+      open: kind === 'open' ? 'true' : 'false',
+      rot: kind === 'open' ? 'rotate(90deg)' : 'none',
+      color: '#344054', bg: 'transparent', weight: 400
+    }));
+    const products = [
+      ['Áo khoác gió nam chống nước 2 lớp', '150.000 ₫ – 350.000 ₫', 'Shop Gió Bắc', false],
+      ['Áo khoác dù nam có mũ', '249.000 ₫', 'Nam Style', false],
+      ['Áo khoác da nam lót lông', '390.000 ₫', 'Leather VN', true],
+      ['Áo khoác jean nam wash nhẹ', '320.000 ₫ – 360.000 ₫', 'Denim Saigon', false],
+      ['Áo khoác bomber nam basic', '279.000 ₫', 'Nam Style', false],
+      ['Áo khoác gió thể thao siêu nhẹ', '199.000 ₫', 'Thể Thao Xanh', false],
+      ['Áo khoác nỉ nam có khóa', '230.000 ₫ – 260.000 ₫', 'Ấm Áp Shop', false],
+      ['Áo khoác dạ nam dáng dài', '399.000 ₫', 'Gentleman', false]
+    ].map(([title, price, shop, soldOut]) => ({ title, price, shop, soldOut, op: soldOut ? 0.6 : 1 }));
+    return { strip, tree, products };
+  }
+}
+</script>
+</body>
+</html>

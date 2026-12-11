@@ -56,6 +56,21 @@ internal static class DotnetServicesExtensions
             .WithEnvironment("Identity__Google__Authority", authority);
     }
 
+    /// <summary>
+    /// A second endpoint named grpc, HTTP/2 only without TLS (h2c), for internal callers (FEAT-018 D-10, ADR-0019). Naming any
+    /// Kestrel endpoint replaces ASPNETCORE_URLS, so the HTTP one is named too.
+    /// </summary>
+    private static void WithGrpcEndpoint(this IResourceBuilder<ProjectResource> service)
+    {
+        service.WithHttpEndpoint(name: "grpc");
+        var http = service.GetEndpoint("http");
+        var grpc = service.GetEndpoint("grpc");
+        service
+            .WithEnvironment("Kestrel__Endpoints__Http__Url", ReferenceExpression.Create($"http://localhost:{http.Property(EndpointProperty.TargetPort)}"))
+            .WithEnvironment("Kestrel__Endpoints__Grpc__Url", ReferenceExpression.Create($"http://localhost:{grpc.Property(EndpointProperty.TargetPort)}"))
+            .WithEnvironment("Kestrel__Endpoints__Grpc__Protocols", "Http2");
+    }
+
     /// <summary>.NET services (ADR-0001, ADR-0020). Each gets its own database; none reads another's (ADR-0018).</summary>
     public static DotnetResources AddDotnetServices(this IDistributedApplicationBuilder builder, InfrastructureResources infra, GoResources go)
     {
@@ -69,6 +84,7 @@ internal static class DotnetServicesExtensions
             .WithEnvironment("Platform__ReturnWindowDays", ReturnWindowDays.ToString(System.Globalization.CultureInfo.InvariantCulture))
             .WaitFor(catalogDb)
             .WaitFor(infra.Messaging);
+        catalog.WithGrpcEndpoint();
 
         // The operator's category load (FEAT-014, D-3): started by hand from the dashboard, report in its console log.
         // It waits for a healthy catalog so migrations ran, takes no messaging reference (the running catalog relays the event)

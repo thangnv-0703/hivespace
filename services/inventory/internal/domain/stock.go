@@ -19,6 +19,8 @@ type Stock struct {
 	OnHand    int64
 	Reserved  int64
 	Retired   bool
+	// Version grows with every write to the row; 0 for stock that is not stored yet.
+	Version int64
 }
 
 // NewStock is a variant's first stock: what the seller entered, nothing reserved yet (BR-012-10).

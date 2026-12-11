@@ -8,6 +8,8 @@
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisLevel>latest</AnalysisLevel>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Lets Directory.Packages.props raise a transitive package to a patched version (security pins). -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <!-- Protos live in contracts/; .NET stubs are generated at compile time (repo-structure §2). -->
     <ContractsProtoRoot>$(MSBuildThisFileDirectory)contracts/proto</ContractsProtoRoot>
   </PropertyGroup>

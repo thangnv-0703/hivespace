@@ -1,6 +1,6 @@
 # search-ai (Python, lean)
 
-Generated from `templates/python-service`. Its responsibilities are in [architecture §5.2](../../docs/architecture.md); its first feature slice is in [the implementation plan](../../docs/implementation-plan.md). Until then it serves the outer shell only: `/health`, `/ready` and the sample `GET /v1/search-ai/ping`.
+Generated from `templates/python-service`. Its responsibilities are in [architecture §5.2](../../docs/architecture.md); It keeps a product read model in its own Postgres database, built from events, with the category tree read from Catalog, and serves `GET /v1/search` and `GET /v1/search/categories/top` (FEAT-018).
 
 System-wide setup, the local stack and conventions are in the [root README](../../README.md). Config names: [`.env.example`](.env.example).
 

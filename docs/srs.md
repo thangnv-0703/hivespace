@@ -1,6 +1,6 @@
 # Software Requirements Specification: HiveSpace (MVP)
 
-> Version: 0.25 · Status: Draft (pending user confirmation of "Inferred" items) · Last updated: 2026-12-06
+> Version: 0.26 · Status: Draft (pending user confirmation of "Inferred" items) · Last updated: 2026-12-07
 > Requirement syntax: EARS   *(governs §3.1 statements and all amendments)*
 
 ## Revision History
@@ -10,6 +10,7 @@
 | 0.9 | 2026-11-14 | Requirements engineering (Claude) | Initial draft derived from `docs/product/prd.md` v1 and `docs/product/brainstorm-notes.md`. Not yet finalized. |
 | 0.10 | 2026-11-15 | Requirements engineering (Claude) | Change request CR-1 (all Must, user-requested, beyond the PRD): Google sign-in, change password, user profile, image upload (avatar, shop, product), email through Resend, extensible money model (VND only), vi/en localization. New areas FR-PROF, FR-MEDIA, FR-LOC, FR-CUR; new FR-AUTH-020..027, FR-NOTIF-014..015; new NFR-PERF-007, NFR-SEC-013..015, NFR-MNT-008..010, NFR-L10N-004, NFR-COST-004; EIR-SW-006..007, EIR-COM-005; use cases UC-025..028. FR-CAT-011 promoted to Must and reworded; OQ-10, OQ-11, OQ-25 resolved. |
 | 0.17 | 2026-11-25 | Clarify-feature (Claude), FEAT-012 | Modified FR-CAT-005: a value outside the product limits is also invalid; the limits are listed in its notes (user decision in the FEAT-012 feature spec). UC-005 4a updated. No requirement added or removed. |
+| 0.26 | 2026-12-07 | Clarify-feature (Claude), FEAT-018 | Added FR-SRCH-012 (the home page lists active products newest first, in pages of 20). UC-007 gains alt 1b (user opens the home page) and its traces are updated. Modified FR-SRCH-004: category is picked on the browse page from the tree or sub-category list, one at a time; keyword search has no category filter. UC-007 step 3 updated. |
 | 0.25 | 2026-12-06 | Feature-implementation (Claude), FEAT-039 T8 | Modified FR-CAT-016 notes: the loadable sample in the repository holds at least 40 products (was 200), to fit the owner's export. The requirement statement (at least 200 products from the full dataset) is unchanged. |
 | 0.24 | 2026-12-04 | Clarify-feature (Claude), FEAT-015 | OQ-12 resolved: the return window is 7 days, one platform-wide configurable value (FR-CAT-015 notes). UC-009 gains exc 1a (product inactive or unknown) and exc 2b (availability cannot be checked). No requirement added, changed or removed. |
 | 0.23 | 2026-12-01 | Clarify-feature (Claude), FEAT-039 | Added FR-CAT-024 (a seed entry that breaks a rule is skipped and reported). Modified FR-CAT-016 and FR-CAT-017 notes (category load included; prepared dataset and sample; re-run only adds what is missing) and NFR-REL-007 (the 10 minutes does not count seed product loading). OQ-1 resolved: crawled Tiki products. UC-020 updated. |
@@ -242,7 +243,7 @@ Priority key: **Must** = explicit PRD P0; **Should** = implied by P0, marked `In
 | FR-SRCH-001 | When a user submits a keyword query, the system shall return active products whose title or description matches the keywords. | Must | Active | P0-4 | |
 | FR-SRCH-002 | When a user submits a query written without Vietnamese diacritics, the system shall also match products whose text matches the query with diacritics. | Should | Active | Inferred | "ao khoac" matches "áo khoác". |
 | FR-SRCH-003 | When a user browses a category, the system shall list the active products in that category and its descendants. | Must | Active | P0-4, US-2 | |
-| FR-SRCH-004 | When a user applies a category filter to a result set, the system shall restrict the results to that category. | Must | Active | P0-4 | |
+| FR-SRCH-004 | When a user picks a category from the category tree or the sub-category list, the system shall show that category's results, one category at a time. | Must | Active | P0-4 | Keyword search has no category filter (FEAT-018 spec, user decision 2026-12-07). |
 | FR-SRCH-005 | When a user applies a minimum price, a maximum price, or both, the system shall restrict results to products with a variant priced in that range. | Must | Active | P0-4 | |
 | FR-SRCH-006 | When a user selects a sort order (relevance for keyword queries, price ascending, price descending, newest), the system shall order the results accordingly. | Must | Active | P0-4 | |
 | FR-SRCH-007 | When a user applies several filters and a sort order together, the system shall apply all of them to the result set. | Must | Active | P0-4 | |
@@ -250,6 +251,7 @@ Priority key: **Must** = explicit PRD P0; **Should** = implied by P0, marked `In
 | FR-SRCH-009 | If a search returns no products, then the system shall say so and suggest broadening the query or filters. | Should | Active | Inferred | |
 | FR-SRCH-010 | The system shall show on each result the image, title, price (or price range), rating summary and shop name. | Should | Active | Inferred, US-2 | |
 | FR-SRCH-011 | The system shall allow browsing, keyword search and natural-language search without authentication. | Should | Active | Inferred | |
+| FR-SRCH-012 | When a user opens the home page, the system shall list the active products newest first, in pages of 20. | Should | Active | FEAT-018 spec (user decision 2026-12-07) | Shown under the category bar and hero banner on SCR-STF-001. |
 
 #### 3.1.7 Natural-language Vietnamese search (hero AI feature)
 

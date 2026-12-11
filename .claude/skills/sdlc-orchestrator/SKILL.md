@@ -5,7 +5,8 @@ description: >-
   events — deliberately thin: zero design or build logic; it computes
   position, invokes the right stage skill, and routes outcomes. Loop driving:
   walks the plan's build sequence, determines each feature's stage from
-  artifacts (clarified / designed / ui-designed / developer-done / verified), invokes the
+  artifacts (clarified / designed / ui-designed / developer-done / reviewed /
+  verified), invokes the
   next stage, and continues — one feature cycle by default, run-until-blocked
   on request. Routes verdicts and blocks: rework back to implementation,
   design defects to the amendment path, blocked tasks and escalations
@@ -32,8 +33,8 @@ Three principles govern it:
    from the artifacts — the plan's sequence joined to each feature's folder
    state (Agreed feature-spec.md → clarified; technical-design.md → designed;
    ui-design.md → ui-designed;
-   tasks.md fully checked → developer-done; accepted acceptance-report.md →
-   verified). No orchestrator state file, no stored pointers; a brand-new
+   tasks.md fully checked → developer-done; Closed code-review.md →
+   reviewed; accepted acceptance-report.md → verified). No orchestrator state file, no stored pointers; a brand-new
    session computes the same position the last one saw.
 2. **Skills stay sovereign.** The orchestrator invokes stages and reads their
    outcomes; it never reaches into a stage's job — never edits tasks.md,
@@ -51,7 +52,11 @@ Three principles govern it:
 The per-feature cycle, driven in plan-sequence order:
 
 **clarify-feature → detailed-design → ui-design → feature-implementation →
-acceptance-verification** → next feature.
+review-feature → acceptance-verification** → next feature.
+
+review-feature reviews the developer-done feature's code, triages each
+finding (Fix / Reject / Escalate) and fixes the real ones; its Closed
+`code-review.md` makes the feature **reviewed**, which acceptance requires.
 
 clarify-feature is interactive by design: the loop runs it, but it pauses
 there until the user answers its questions and signs off the spec
@@ -71,10 +76,14 @@ feature-implementation").
 
 Stop conditions and their routing — read `references/routing-guide.md`:
 - **Rework verdict** → re-invoke feature-implementation with the report's
-  findings; then re-verify. (Mechanical — loop continues through it, with a
+  findings, then review-feature (delta mode, the rework commits); then
+  re-verify. (Mechanical — loop continues through it, with a
   bounded number of rework rounds before surfacing.)
 - **Design-defect verdict / filed escalation** → pause; surface toward the
   owning amendment path (these are interactive by design).
+- **Review escalation or blocked review fix** (`code-review.md` left Open
+  with an Escalate pending or a WIP note) → pause; surface the finding row
+  and its owner (detailed-design's amendment path, or the user).
 - **Blocked task (WIP after exhausted attempts)** → pause; surface the
   failure note; on repeated blocking, relay the meta-signal (the feature
   likely needs redesign).

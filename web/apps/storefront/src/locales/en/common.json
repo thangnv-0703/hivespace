@@ -9,21 +9,12 @@
     "menu": "Open menu",
     "closeMenu": "Close menu",
     "search": "Search",
-    "searchPlaceholder": "Search products, shops...",
+    "searchPlaceholder": "Search products",
     "account": {
       "profile": "Profile",
       "changePassword": "Change password"
     },
     "close": "Close"
-  },
-  "home": {
-    "title": "Welcome to HiveSpace",
-    "subtitle": "Shop from many stores in one checkout."
-  },
-  "catalog": {
-    "categories": "Categories",
-    "empty": "No categories yet.",
-    "loadFailed": "Could not load categories."
   },
   "errors": {
     "backHome": "Back to home",

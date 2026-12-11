@@ -1,0 +1,54 @@
+{
+  "search": {
+    "submit": "Search",
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "keywordCrumb": "Search for \"{q}\"",
+    "keywordTitle": "Results for \"{q}\"",
+    "allProducts": "All products",
+    "category": "Category",
+    "total": "{total} products",
+    "sortBy": "Sort by",
+    "sort": {
+      "relevance": "Most relevant",
+      "newest": "Newest",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low"
+    },
+    "subcategories": "Subcategories",
+    "expand": "Expand {name}",
+    "childrenFailed": "Couldn't load.",
+    "priceRange": "Price range",
+    "priceFrom": "From",
+    "priceTo": "To",
+    "apply": "Apply",
+    "clear": "Clear",
+    "priceInvalid": "The minimum price must not be above the maximum price.",
+    "chip": {
+      "range": "Price: {min} – {max}",
+      "from": "Price: from {min}",
+      "upTo": "Price: up to {max}"
+    },
+    "filters": "Filters",
+    "filtersCount": "Filters ({count})",
+    "clearFilters": "Clear filters",
+    "removeFilter": "Remove filter {label}",
+    "shown": "Showing {shown} of {total} products",
+    "loadMore": "Load more",
+    "failed": "Couldn't load results. Please try again.",
+    "noResults": {
+      "title": "No matching products",
+      "keyword": "Try shorter or different keywords, or remove some filters.",
+      "browse": "Nothing matches in this category yet. Try removing the price filter or another category.",
+      "clearPrice": "Clear price filter"
+    },
+    "notFound": {
+      "title": "Category not found",
+      "message": "This category doesn't exist or has been removed."
+    },
+    "card": {
+      "noReviews": "No reviews yet",
+      "soldOut": "Sold out"
+    }
+  }
+}

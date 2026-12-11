@@ -330,6 +330,121 @@
         "note": "visual reference; ui-design.md is authoritative"
       }
     },
+    "SCR-STF-001": {
+      "name": "Home",
+      "surface": "STF",
+      "feature": "FEAT-018",
+      "strategy": "code-native",
+      "source": {
+        "tool": null,
+        "locator": "docs/features/FEAT-018-keyword-search-category-browse-and-home/ui-design.md#scr-stf-001--home"
+      },
+      "reference": "references/hivespace.web/apps/buyer/src/pages/Home/HomePage.vue",
+      "states": {
+        "covered": [
+          "default",
+          "loading (grid and feed skeletons, per region)",
+          "empty catalogue",
+          "error (per region, and Load more failed)"
+        ],
+        "gaps": [
+          "product images on cards (FEAT-036)",
+          "ratings on cards (FEAT-033)"
+        ],
+        "supplements": []
+      },
+      "contract_bindings": [
+        "GET /v1/search/categories/top",
+        "GET /v1/search"
+      ],
+      "conformance": {
+        "result": "corrected",
+        "corrections": [
+          "reference FlashSale, coupons and carousel dropped (BR-018-13)",
+          "raw reference colours -> role tokens",
+          "header search placeholder: shops and the natural-language example -> \"Tìm sản phẩm\" / \"Search products\""
+        ],
+        "escalations": [
+          "E-1 ProductCard: full price range, \"Sold out\" badge, image and review placeholders, shop name in the meta row: approved by the user and applied to design.md on 2026-12-07",
+          "E-3 HeroBanner, CategoryTile, CategoryBar and Breadcrumb on STF are not specified in design.md: approved by the user and applied to design.md on 2026-12-07"
+        ],
+        "notes": [
+          "Shell: HeaderSearch and CategoryStrip are specified in the same ui-design.md (section \"Storefront shell\") and show on every STF route",
+          "O-1 toward ux-foundations (non-blocking): the inventory's category bar is now the shell strip"
+        ]
+      },
+      "status": "designed",
+      "designed_at": "2026-12-07",
+      "mockups": {
+        "files": [
+          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/Main.dc.html",
+          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/States.dc.html"
+        ],
+        "canvas": "https://claude.ai/artifact/LxdHaPEow8myWFSQb5b4Bp",
+        "note": "visual reference; ui-design.md is authoritative"
+      }
+    },
+    "SCR-STF-002": {
+      "name": "Search and category results",
+      "surface": "STF",
+      "feature": "FEAT-018",
+      "strategy": "code-native",
+      "source": {
+        "tool": null,
+        "locator": "docs/features/FEAT-018-keyword-search-category-browse-and-home/ui-design.md#scr-stf-002--search-and-category-results"
+      },
+      "reference": null,
+      "states": {
+        "covered": [
+          "default (keyword, browse, all products)",
+          "leaf category (no left panel, no price filter)",
+          "loading (first load, refetch, load more)",
+          "no results",
+          "price range invalid",
+          "category not found",
+          "error (results, load more, sub-category children)"
+        ],
+        "gaps": [
+          "rate-limited (FEAT-019)",
+          "natural-language results and interpreted-constraint chips (FEAT-019)",
+          "product images and ratings on cards (FEAT-036, FEAT-033)"
+        ],
+        "supplements": []
+      },
+      "contract_bindings": [
+        "GET /v1/search",
+        "GET /v1/search/categories/top",
+        "GET /v1/categories"
+      ],
+      "conformance": {
+        "result": "corrected",
+        "corrections": [
+          "FilterPanel reduced to category tree (browse only) and price range; attributes and rating out of scope"
+        ],
+        "escalations": [
+          "E-1 ProductCard: full price range, \"Sold out\" badge, image and review placeholders, shop name in the meta row: approved by the user and applied to design.md on 2026-12-07",
+          "E-2 FilterPanel category section as a CategoryTree of the current category's sub-categories (disclosure navigation; narrowed from the whole tree by feature-spec Q18) and the product grid's columns beside the panel: approved by the user and applied to design.md on 2026-12-07",
+          "E-3 Breadcrumb extended to STF: approved by the user and applied to design.md on 2026-12-07"
+        ],
+        "notes": [
+          "O-1 toward ux-foundations (non-blocking): add category not found and price range invalid to the inventory states",
+          "ProductCard, CategoryTree and Breadcrumb not yet in web/packages/ui; built there in T11",
+          "2026-12-07 feature-spec Q18: left list shows only the current category's sub-categories, expandable; chips below lg only; a leaf has no left panel and no price filter; search response children gain isLeaf (technical-design §3.1)"
+        ]
+      },
+      "status": "designed",
+      "designed_at": "2026-12-07",
+      "mockups": {
+        "files": [
+          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/Browse.dc.html",
+          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/Keyword.dc.html",
+          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/States.dc.html",
+          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/Mobile.dc.html"
+        ],
+        "canvas": "https://claude.ai/artifact/LxdHaPEow8myWFSQb5b4Bp",
+        "note": "visual reference; ui-design.md is authoritative"
+      }
+    },
     "SCR-STF-003": {
       "name": "Product detail",
       "surface": "STF",

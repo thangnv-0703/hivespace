@@ -3,7 +3,7 @@
   "$id": "https://hivespace.dev/events/ProductChanged/v1.schema.json",
   "title": "ProductChanged v1 (producer: catalog). A full snapshot of a product after it was created, edited or changed status (FEAT-012, FEAT-013). Lists live variants only. Correlation id is the product id. Consumers drop a version not higher than the one they hold. Carries no stock (Inventory owns it).",
   "type": "object",
-  "required": ["productId", "shopId", "categoryId", "title", "description", "status", "attributes", "options", "variants", "version", "changedAt"],
+  "required": ["productId", "shopId", "categoryId", "title", "description", "status", "attributes", "options", "variants", "version", "changedAt", "createdAt"],
   "properties": {
     "productId": { "type": "string", "format": "uuid" },
     "shopId": { "type": "string", "format": "uuid" },
@@ -62,7 +62,8 @@
       }
     },
     "version": { "type": "integer", "minimum": 1 },
-    "changedAt": { "type": "string", "format": "date-time" }
+    "changedAt": { "type": "string", "format": "date-time" },
+    "createdAt": { "type": "string", "format": "date-time", "description": "When the product was first listed; never changes (FEAT-018 D-4)." }
   },
   "additionalProperties": false
 }

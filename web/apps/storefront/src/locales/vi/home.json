@@ -1,0 +1,13 @@
+{
+  "home": {
+    "title": "Mua sắm dễ dàng trên HiveSpace",
+    "subtitle": "Hàng nghìn sản phẩm từ các shop Việt. Tìm theo từ khóa hoặc theo danh mục.",
+    "browseCategories": "Xem danh mục",
+    "categories": "Danh mục",
+    "categoriesFailed": "Không tải được danh mục.",
+    "newArrivals": "Sản phẩm mới",
+    "productsFailed": "Không tải được sản phẩm.",
+    "emptyTitle": "Chưa có sản phẩm nào",
+    "emptyMessage": "Các shop sẽ sớm đăng bán. Bạn quay lại sau nhé."
+  }
+}
