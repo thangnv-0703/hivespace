@@ -1,5 +1,41 @@
 # Acceptance Report: FEAT-018 — Keyword search, category browse and home
 
+> Current verdict: **Accepted** (re-verification 2026-12-11, below). The first verdict, Rework, is kept after it.
+
+## Re-verification — 2026-12-11: Accepted
+
+> Repo state audited: dc49d04 · Standard: unchanged from the first run (feature-spec.md and technical-design.md §6 have not changed since 0f4bb13)
+
+**Verdict summary.** Accepted. dc49d04 fixes the one Rework finding (ruff E501 at `router.py:109`). It splits the comment over two lines, and the diff since 3fd8ee6 touches no other line. I re-ran the gate that was red, plus the rest of Search-AI's checks, and all of them passed. Every criterion's audit and result from the first run still stands. The RTM Test ref is now written.
+
+**What changed.** `git diff 3fd8ee6..dc49d04`: one file, `services/search-ai/src/search_ai/features/keyword_search/router.py`, where one comment line became two. No code, test, contract or config changed.
+
+**Execution** (`services/search-ai`, cold, `-p no:cacheprovider`):
+
+| Check | Command | Result |
+| :-- | :-- | :-- |
+| Lint (the CI gate that was red) | `uv run ruff check src tests` | All checks passed |
+| Format | `uv run ruff format --check src tests` | 30 files already formatted |
+| Types | `uv run mypy` | no issues in 23 source files |
+| Import boundaries | `uv run lint-imports` | 2 contracts kept |
+| Tests | `uv run pytest` | 46 passed, including the three corrected tests |
+
+**Not re-run, and why.** The .NET, Go, web, contract, system and E2E suites have none of their inputs changed by dc49d04. A comment can't change any behaviour they observe, so their results from the first run (below) still apply to this state.
+
+**Findings.** Rework: none, since finding 1 is fixed. Design defect: none. The minor findings from the first run are unchanged and remain open. None of them blocks acceptance.
+
+**RTM.** I appended `features/FEAT-018-keyword-search-category-browse-and-home/acceptance-report.md` to the Test ref column:
+- **Full:** FR-SRCH-001, 002, 003, 004, 005, 006, 007, 008, 009, 012, and FR-CAT-018.
+- **With `(partial)`:**
+  - FR-SRCH-010: images come with FEAT-036, ratings with FEAT-033.
+  - FR-SRCH-011: natural-language search comes with FEAT-019.
+  - FR-CAT-021: joins FEAT-014's own partial.
+  - FR-LOC-007: category names only. Its Plan ref still lacks FEAT-018 (design §8's plan correction). That is not mine to write, since this skill writes only the Test ref column.
+
+---
+
+## First verification — 2026-12-11: Rework
+
 > Verdict: Rework · Date: 2026-12-11
 > Standard: feature-spec.md (Agreed 2026-12-07, amended Q18) and technical-design.md §6 @ 0f4bb13 · Sources: srs.md (0.26), use-cases.md (UC-007), rtm.md
 > Repo state audited: 0f4bb13, plus test corrections ff077fe, 6750888, 4accb05, 70c5efa
