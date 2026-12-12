@@ -288,6 +288,8 @@ These run from the repo with documented commands (NFR-MNT-005).
 | :-- | :-- | :-- |
 | No secrets in the repo; secret scan fails CI | NFR-SEC-007 | gitleaks (pre-commit and CI) |
 | Known high-severity dependency vulnerabilities fail CI | NFR-SEC-012 | `dotnet list package --vulnerable`, `govulncheck`, `pip-audit`, `pnpm audit` |
+| Dependencies are updated weekly, one pull request per stack; a major update gets its own | NFR-SEC-012 | Dependabot (`.github/dependabot.yml`) |
+| New code is scanned for security bugs | – | CodeQL default setup (a repository setting, so there is no workflow file) |
 | Passwords hashed with argon2id or bcrypt only | NFR-SEC-002 | Single `PasswordHasher` abstraction; unit test; *Review* |
 | TLS 1.2+ on the deployed demo | NFR-SEC-001 | IaC config; post-deploy check |
 | Rate limits as specified | NFR-SEC-005 | Gateway config + Gherkin scenario for the rate-limit response |
