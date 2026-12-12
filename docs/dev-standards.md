@@ -323,6 +323,7 @@ CI runs on every push and pull request and keeps `main` green (NFR-MNT-001).
 | `contracts` | Spectral, oasdiff, `buf lint` and `buf breaking`, generated-client and stub freshness, event-schema validation, operation-to-feature coverage |
 | `i18n` | vi/en key parity (NFR-L10N-004) |
 | `security` | gitleaks, dependency audit (§10) |
+| `system` | On pull requests that touch the backend: start the AppHost and run `tests/system`, in parallel with the .NET job |
 | `smoke` | Start the AppHost headless; check every `/health` (§3) |
 | `templates` | On a change under `templates/`: generate a sample per stack and shape, build and test it (§8.0) |
 | `deploy` (manual or on tag) | `azd` provision and deploy to Azure Container Apps; post-deploy health check |
