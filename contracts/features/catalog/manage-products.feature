@@ -94,6 +94,7 @@ Feature: List, read and edit my products
   Scenario: A page that is not a number is refused
     When the seller lists their products with "page=abc"
     Then the response status is 400
+    And the error code is "common.validation_failed"
     And the details include "catalog.page_invalid" at "page"
 
   @operation:listMyProducts @FR-CAT-010

@@ -1,11 +1,14 @@
-name: go
+name: go-service
+
+# One Go module. ci.yml calls it once per affected module (ADR-0029).
 
 on:
-  push:
-    branches: [main]
-    paths: ["services/inventory/**", "services/cart/**", "libs/go/**", "go.work", ".golangci.yml", ".github/workflows/go.yml"]
-  pull_request:
-    paths: ["services/inventory/**", "services/cart/**", "libs/go/**", "go.work", ".golangci.yml", ".github/workflows/go.yml"]
+  workflow_call:
+    inputs:
+      module:
+        description: inventory, cart or libs
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -13,17 +16,16 @@ permissions:
 jobs:
   lint-test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        module: [libs/go, services/inventory, services/cart]
+    env:
+      MODULE_DIR: ${{ inputs.module == 'libs' && 'libs/go' || format('services/{0}', inputs.module) }}
     defaults:
       run:
-        working-directory: ${{ matrix.module }}
+        working-directory: ${{ inputs.module == 'libs' && 'libs/go' || format('services/{0}', inputs.module) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: ${{ matrix.module }}/go.mod
+          go-version-file: ${{ env.MODULE_DIR }}/go.mod
       - name: gofmt
         run: test -z "$(gofmt -l .)"
       - name: golangci-lint (depguard boundaries)

@@ -90,33 +90,6 @@ public sealed class ShopFlowTests(PostgresFixture postgres) : IClassFixture<Post
         await AssertNothingSavedAsync(userId);
     }
 
-    [Theory]
-    [InlineData(null, "identity.shop_name_required")]
-    [InlineData("  ", "identity.shop_name_required")]
-    [InlineData("a", "identity.shop_name_too_short")]
-    [InlineData("Shop\u0007Name", "identity.shop_name_invalid")]
-    public async Task Ac3_each_name_rule_has_its_own_code_and_saves_nothing(string? name, string code)
-    {
-        var (userId, rig) = await VerifiedBuyerAsync();
-        await using var _ = rig;
-
-        var result = await rig.RegisterShop.HandleAsync(new RegisterShopCommand(userId, name, "individual", []), Ct);
-
-        Assert.Equal(code, Assert.Single(result.Failure!.Violations!).Code);
-        await AssertNothingSavedAsync(userId);
-    }
-
-    [Fact]
-    public async Task Ac3_a_61_character_name_is_too_long()
-    {
-        var (userId, rig) = await VerifiedBuyerAsync();
-        await using var _ = rig;
-
-        var result = await rig.RegisterShop.HandleAsync(Form(userId, new string('a', 61)), Ct);
-
-        Assert.Equal("identity.shop_name_too_long", Assert.Single(result.Failure!.Violations!).Code);
-    }
-
     [Fact]
     public async Task Ac4_an_unverified_email_gets_email_not_verified_and_no_shop()
     {

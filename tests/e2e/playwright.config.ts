@@ -22,8 +22,10 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL, trace: 'retain-on-failure' },
+  forbidOnly: !!process.env.CI,
+  // CI uploads the HTML report: a screenshot per test for the reviewer, and the trace of a failed one (ADR-0029).
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: { baseURL, trace: 'retain-on-failure', screenshot: process.env.CI ? 'on' : 'off' },
   projects: [
     { name: 'desktop', use: desktop },
     { name: 'mobile-360', use: mobile },

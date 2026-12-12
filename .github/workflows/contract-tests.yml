@@ -1,15 +1,14 @@
 name: contract-tests
 
-# Gherkin API contract tests for every service (cucumber-js, ADR-0025).
-# Each service is built and started by the runner against a Testcontainers Postgres; ubuntu runners have Docker.
+# Gherkin API contract tests of one service (cucumber-js, ADR-0025). ci.yml calls it once per affected service.
+# The service is built and started by the runner against a Testcontainers Postgres; ubuntu runners have Docker.
 on:
-  push:
-    branches: [main]
-    paths: ["tests/contract/**", "contracts/**", "services/catalog/**", "services/identity/**", "services/search-ai/**", "libs/dotnet/**", "libs/python/**",
-            "apphost/HiveSpace.ServiceDefaults/**", "*.props", "global.json", ".github/workflows/contract-tests.yml"]
-  pull_request:
-    paths: ["tests/contract/**", "contracts/**", "services/catalog/**", "services/identity/**", "services/search-ai/**", "libs/dotnet/**", "libs/python/**",
-            "apphost/HiveSpace.ServiceDefaults/**", "*.props", "global.json", ".github/workflows/contract-tests.yml"]
+  workflow_call:
+    inputs:
+      service:
+        description: the @service tag to run (identity, catalog or search-ai)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -39,4 +38,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
       - name: Contract tests
-        run: pnpm test
+        # Cucumber passes when a tag selects nothing, so that case fails here.
+        # `shell: bash` turns on pipefail; without it the pipe to tee would hide a failed test.
+        shell: bash
+        run: |
+          pnpm run test --tags "@service:${{ inputs.service }}" | tee result.txt
+          if grep -q '^0 scenarios' result.txt; then echo "::error::no scenario is tagged @service:${{ inputs.service }}"; exit 1; fi

@@ -226,17 +226,6 @@ public sealed class SellerProductApiTests(PostgresFixture postgres) : IClassFixt
         Assert.Equal("active", detail.GetProperty("status").GetString());
     }
 
-    [Theory]
-    [InlineData("/v1/seller/products?page=abc", HttpStatusCode.BadRequest, "common.validation_failed")]
-    [InlineData("/v1/seller/products/not-an-id", HttpStatusCode.NotFound, "common.not_found")]
-    [InlineData("/v1/seller/products/01930000-0000-7000-8000-000000000009", HttpStatusCode.NotFound, "common.not_found")]
-    public async Task A_bad_query_or_id_uses_the_error_envelope(string path, HttpStatusCode expected, string code)
-    {
-        var (status, body) = await SendAsync(HttpMethod.Get, path);
-
-        Assert.Equal((expected, code), (status, body.GetProperty("code").GetString()));
-    }
-
     [Fact]
     public async Task Tac_013_12_the_keys_of_an_edit_stay_unknown_when_creating()
     {

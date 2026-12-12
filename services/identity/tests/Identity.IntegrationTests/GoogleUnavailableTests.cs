@@ -12,7 +12,7 @@ namespace Identity.IntegrationTests;
 /// FEAT-004 T5, AC-8: Google down at start (discovery), at the token call (503) and refusing connections. Each test has its own app,
 /// because the provider metadata is cached per app. Password sign-in keeps working (FR-AUTH-023).
 /// </summary>
-public sealed class GoogleUnavailableTests : IAsyncLifetime
+public sealed class GoogleUnavailableTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string ReturnUrl = "/connect/authorize?client_id=hivespace-storefront";
     private static readonly string Unavailable = $"/signin?error=identity.external_login_unavailable&returnUrl={Uri.EscapeDataString(ReturnUrl)}";
@@ -24,7 +24,7 @@ public sealed class GoogleUnavailableTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _idp = await FakeIdpServer.StartAsync(IdentityApiFactory.GoogleClientId, IdentityApiFactory.GoogleClientSecret, IdentityApiFactory.GoogleCallback);
-        _factory = new IdentityApiFactory(_idp.Authority);
+        _factory = new IdentityApiFactory(postgres, _idp.Authority);
         await _factory.StartAsync();
     }
 
@@ -106,7 +106,7 @@ public sealed class GoogleUnavailableTests : IAsyncLifetime
     [Fact]
     public async Task Without_a_client_id_start_answers_unavailable()
     {
-        await using var factory = new IdentityApiFactory();
+        await using var factory = new IdentityApiFactory(postgres);
         await factory.StartAsync();
         using var browser = new GoogleBrowser(factory, _idp);
 

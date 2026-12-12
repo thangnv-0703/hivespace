@@ -8,12 +8,14 @@ import { signIn, tampered, wrongAudience } from './profile.steps.ts'
 
 const accountNumber = '0071001234567'
 const validAddress = { contactName: 'Nguyễn Văn An', phone: '0912345678', province: 'Hà Nội', district: 'Ba Đình', ward: 'Phúc Xá', street: '12 Lê Lợi' }
+const validProfile = { name: 'Tiệm Bánh An 2', description: 'Bánh mì nóng' }
 const validPayout = { bankName: 'Vietcombank', accountNumber, accountHolder: 'NGUYEN VAN AN' }
 const routes = {
   updateMyShopProfile: '/v1/shops/me/profile',
   setMyShopPickupAddress: '/v1/shops/me/pickup-address',
   setMyShopPayout: '/v1/shops/me/payout',
 } as const
+const bodies = { updateMyShopProfile: validProfile, setMyShopPickupAddress: validAddress, setMyShopPayout: validPayout }
 
 /** `\n` typed in a feature file is a literal backslash-n; the API sees a real newline. */
 const text = (value: string) => value.replace(/\\n/g, '\n')
@@ -98,18 +100,18 @@ When('the user saves a payout with every field invalid', async function (this: C
   await this.put(routes.setMyShopPayout, { bankName: 'b'.repeat(81), accountNumber: '12ab', accountHolder: '' })
 })
 
-When('the user saves the payout with a spoofed X-User-Id of the other user and a body shopId', async function (this: ContractWorld) {
-  // The shop id in the body is an unknown key, so the save is refused; the spoofed header alone must not move the write either.
-  await this.send('PUT', routes.setMyShopPayout, { ...validPayout, shopId: this.otherUserId }, undefined, undefined, this.otherUserId)
-  assert.equal(this.response!.status, 400)
-  await this.send('PUT', routes.setMyShopPayout, validPayout, undefined, undefined, this.otherUserId)
+When('the user calls {word} with a body shopId', async function (this: ContractWorld, operation: keyof typeof routes) {
+  await this.put(routes[operation], { ...bodies[operation], shopId: this.otherUserId })
+})
+
+When('the user calls {word} with a spoofed X-User-Id of the other user', async function (this: ContractWorld, operation: keyof typeof routes) {
+  await this.send('PUT', routes[operation], bodies[operation], undefined, undefined, this.otherUserId)
 })
 
 // ---- When: forbidden and unauthenticated ----
 
 When('the buyer calls {word}', async function (this: ContractWorld, operation: keyof typeof routes) {
-  const body = operation === 'updateMyShopProfile' ? { name: 'Tiệm Bánh An', description: null } : operation === 'setMyShopPickupAddress' ? validAddress : validPayout
-  await this.put(routes[operation], body)
+  await this.put(routes[operation], bodies[operation])
 })
 
 When(/^a caller saves shop settings with (no token|a tampered token|a wrong-audience token)$/, async function (this: ContractWorld, credential: string) {
@@ -162,9 +164,22 @@ Then('the stored account number is encrypted and does not contain {string}', asy
   assert.equal(result.rows[0].l, number.slice(-4))
 })
 
-Then("the other user's shop has no payout", async function (this: ContractWorld) {
-  const result = await this.service.db.query('select payout_bank_name as b from shops where owner_user_id = $1', [this.otherUserId])
-  assert.equal(result.rows[0].b, null)
+async function sections(world: ContractWorld, ownerId: string) {
+  const result = await world.service.db.query(
+    'select name, description, pickup_street as "pickup address", payout_bank_name as payout from shops where owner_user_id = $1',
+    [ownerId],
+  )
+  return result.rows[0] as Record<'name' | 'description' | 'pickup address' | 'payout', string | null>
+}
+
+Then(/^only the (description|pickup address|payout) of the user's own shop was written$/, async function (this: ContractWorld, section: 'description' | 'pickup address' | 'payout') {
+  const { name: _, ...shop } = await sections(this, this.userId!)
+  const written = Object.entries(shop).filter(([, value]) => value !== null).map(([key]) => key)
+  assert.deepEqual(written, [section])
+})
+
+Then("the other user's shop {string} is unchanged", async function (this: ContractWorld, name: string) {
+  assert.deepEqual(await sections(this, this.otherUserId!), { name, description: null, 'pickup address': null, payout: null })
 })
 
 Then(/^exactly (\d+) ShopChanged events? (?:was|were) queued$/, async function (this: ContractWorld, count: string) {

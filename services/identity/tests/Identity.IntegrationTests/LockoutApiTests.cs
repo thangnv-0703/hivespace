@@ -1,17 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using FakeIdp;
 using Identity.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
-/// <summary>FEAT-005 T3 through HTTP: AC-1 (423 and the cookie), AC-4 (parallel failures), AC-7 (Google while locked), AC-8.</summary>
-public sealed class LockoutApiTests : IAsyncLifetime
+/// <summary>FEAT-005 T3 through HTTP: AC-4 (parallel failures), AC-7 (Google while locked), AC-8.</summary>
+public sealed class LockoutApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private FakeIdpServer _idp = null!;
     private IdentityApiFactory _factory = null!;
@@ -21,7 +20,7 @@ public sealed class LockoutApiTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _idp = await FakeIdpServer.StartAsync(IdentityApiFactory.GoogleClientId, IdentityApiFactory.GoogleClientSecret, IdentityApiFactory.GoogleCallback);
-        _factory = new IdentityApiFactory(_idp.Authority);
+        _factory = new IdentityApiFactory(postgres, _idp.Authority);
         await _factory.StartAsync();
     }
 
@@ -29,43 +28,6 @@ public sealed class LockoutApiTests : IAsyncLifetime
     {
         await _factory.DisposeAsync();
         await _idp.DisposeAsync();
-    }
-
-    [Fact]
-    public async Task Ac1_the_fifth_wrong_password_answers_423_and_a_locked_account_sets_no_cookie()
-    {
-        var (_, email) = await RegisterAsync();
-        using var client = _factory.CreateClient();
-
-        for (var i = 0; i < 4; i++)
-        {
-            using var wrong = await SignInAsync(client, email, "wrong9999");
-            Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
-        }
-
-        using var fifth = await SignInAsync(client, email, "wrong9999");
-        using var correct = await SignInAsync(client, email, "hello1234");
-
-        Assert.Equal(HttpStatusCode.Locked, fifth.StatusCode);
-        Assert.Contains("identity.account_locked", await fifth.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
-        Assert.Equal(HttpStatusCode.Locked, correct.StatusCode);
-        Assert.False(correct.Headers.Contains("Set-Cookie"));
-    }
-
-    [Fact]
-    public async Task A_password_sign_in_issues_hs_idp_with_auth_time_and_amr()
-    {
-        var (_, email) = await RegisterAsync();
-        using var client = _factory.CreateClient();
-        var before = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-
-        using var response = await SignInAsync(client, email, "hello1234");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var cookie = response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("hs.idp=", StringComparison.Ordinal));
-        Assert.StartsWith("hs.idp=", cookie, StringComparison.Ordinal);
-        await using var db = Db();
-        Assert.True(await db.AuditEntries.AnyAsync(a => a.Type == "sign_in_succeeded" && a.OccurredAt >= DateTimeOffset.FromUnixTimeSeconds(before), Ct));
     }
 
     [Fact]
@@ -107,7 +69,7 @@ public sealed class LockoutApiTests : IAsyncLifetime
         var sub = "sub-" + Guid.NewGuid().ToString("N");
         _idp.State.Next = new NextSignIn("ok", sub, email, "An");
         using var browser = new GoogleBrowser(_factory, _idp);
-        var authorize = AuthorizeUrl();
+        var authorize = AuthorizeUrl(Pkce().Challenge);
 
         var run = await browser.SignInAsync(authorize);
 
@@ -125,7 +87,7 @@ public sealed class LockoutApiTests : IAsyncLifetime
         _idp.State.Next = new NextSignIn(Outcomes.Denied, "sub-" + Guid.NewGuid().ToString("N"), $"{Guid.NewGuid():N}@gmail.com", "An");
         using var browser = new GoogleBrowser(_factory, _idp);
 
-        var run = await browser.SignInAsync(AuthorizeUrl());
+        var run = await browser.SignInAsync(AuthorizeUrl(Pkce().Challenge));
 
         Assert.Contains("identity.external_login_denied", run.FinalLocation, StringComparison.Ordinal);
         await using var db = Db();
@@ -140,27 +102,12 @@ public sealed class LockoutApiTests : IAsyncLifetime
         var before = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         _idp.State.Next = new NextSignIn(Outcomes.Ok, "sub-" + Guid.NewGuid().ToString("N"), $"{Guid.NewGuid():N}@gmail.com", "An");
         using var browser = new GoogleBrowser(_factory, _idp);
-        var verifier = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var authorize = "/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-            + $"&redirect_uri={Uri.EscapeDataString(IdentityApiFactory.Issuer + "/bff/callback")}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-            + $"&code_challenge={challenge}&code_challenge_method=S256";
+        var (verifier, challenge) = Pkce();
+        var authorize = AuthorizeUrl(challenge);
         Assert.Equal(authorize, (await browser.SignInAsync(authorize)).FinalLocation);
 
         var code = System.Web.HttpUtility.ParseQueryString(new Uri(IdentityApiFactory.Issuer + (await browser.GetAsync(authorize)).Location!.Replace(IdentityApiFactory.Issuer, string.Empty, StringComparison.Ordinal)).Query)["code"]!;
-        using var response = await browser.Identity.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["grant_type"] = "authorization_code",
-            ["code"] = code,
-            ["code_verifier"] = verifier,
-            ["redirect_uri"] = IdentityApiFactory.Issuer + "/bff/callback",
-            ["client_id"] = "hivespace-storefront",
-            ["client_secret"] = IdentityApiFactory.ClientSecret,
-        }), Ct);
-        var body = await response.Content.ReadAsStringAsync(Ct);
-        Assert.True(response.IsSuccessStatusCode, body);
-
-        var access = System.Text.Json.JsonDocument.Parse(body).RootElement.GetProperty("access_token").GetString()!;
+        var access = (await ExchangeAsync(browser.Identity, code, verifier)).GetProperty("access_token").GetString()!;
         var payload = access.Split('.')[1].Replace('-', '+').Replace('_', '/');
         var claims = System.Text.Json.JsonDocument.Parse(Convert.FromBase64String(payload.PadRight(payload.Length + ((4 - (payload.Length % 4)) % 4), '='))).RootElement;
         Assert.Equal("google", claims.GetProperty("amr").GetString());
@@ -208,13 +155,4 @@ public sealed class LockoutApiTests : IAsyncLifetime
         client.PostAsJsonAsync("/v1/users/sign-in", new { email, password }, Ct);
 
     private IdentityDbContext Db() => _factory.Services.CreateScope().ServiceProvider.GetRequiredService<IdentityDbContext>();
-
-    private static string AuthorizeUrl()
-    {
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"))))
-            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        return $"/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-            + $"&redirect_uri={Uri.EscapeDataString(IdentityApiFactory.Issuer + "/bff/callback")}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-            + $"&code_challenge={challenge}&code_challenge_method=S256";
-    }
 }

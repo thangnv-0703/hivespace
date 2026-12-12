@@ -8,6 +8,8 @@ Feature: Set a first password
     When the user sets the password "world5678"
     Then the response status is 204
     And exactly 1 PasswordChanged event was queued
+    When the user reads the profile
+    Then the profile has a password
     When the visitor signs in with "an@example.com" and "world5678"
     Then the response status is 200
 
@@ -26,12 +28,23 @@ Feature: Set a first password
     When the user sets the password "world5678"
     Then the response status is 403
     And the error code is "identity.reauthentication_required"
+    And exactly 0 PasswordChanged event was queued
+    When the user reads the profile
+    Then the profile has no password
 
   @operation:setMyPassword @FR-AUTH-027
   Scenario: An account that already has a password cannot set one
     Given a Google-only user "an@example.com" who signed in with Google just now
     And the account has a password
     When the user sets the password "world5678"
+    Then the response status is 409
+    And the error code is "identity.password_already_set"
+
+  @operation:setMyPassword @FR-AUTH-027
+  Scenario: An account that already has a password is told so before anything else is checked
+    Given a Google-only user "an@example.com" whose Google sign-in was 11 minutes ago
+    And the account has a password
+    When the user sets the password "abc"
     Then the response status is 409
     And the error code is "identity.password_already_set"
 
@@ -43,7 +56,10 @@ Feature: Set a first password
     And the error code is "common.validation_failed"
     And the details include "password_too_short"
     And the details include "password_needs_digit"
+    And the details name the field "newPassword"
     And exactly 0 PasswordChanged event was queued
+    When the user reads the profile
+    Then the profile has no password
 
   @operation:setMyPassword @FR-AUTH-015
   Scenario: A call without a token is rejected

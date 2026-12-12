@@ -1,4 +1,5 @@
 import { setWorldConstructor, World } from '@cucumber/cucumber'
+import { assertMatchesSpec } from './openapi.ts'
 import type { RunningService } from './service.ts'
 
 /** Per-scenario state shared by the steps of every service. */
@@ -44,6 +45,11 @@ export class ContractWorld extends World {
     if (payload !== undefined) headers['content-type'] = 'application/json'
     if (language) headers['accept-language'] = language
     if (spoofedUserId) headers['x-user-id'] = spoofedUserId
+    await this.request(method, route, headers, payload)
+  }
+
+  /** Sends the request, keeps the response and its body, and checks both against the OpenAPI spec. */
+  async request(method: string, route: string, headers: Record<string, string>, payload?: unknown): Promise<void> {
     this.response = await fetch(this.service.baseUrl + route, {
       method,
       headers,
@@ -52,6 +58,7 @@ export class ContractWorld extends World {
     })
     const text = await this.response.text()
     this.body = text.length > 0 ? JSON.parse(text) : undefined
+    assertMatchesSpec(method, route, this.response.status, this.body)
   }
 
   post(route: string, payload: unknown, language?: string) {

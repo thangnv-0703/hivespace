@@ -48,7 +48,7 @@ references/     local-only reference code, git-ignored; holds hivespace.web/ (ex
 | Rule | Enforced by |
 | :-- | :-- |
 | Each service owns one folder and one database; no service references another service's code; `libs/` never references `services/` | Architecture test per .NET service (NetArchTest); `go vet` + import rule in Go; `import-linter` in Python; Sheriff in `web/` |
-| Path-filtered CI: a change under one folder runs only that folder's jobs plus contract jobs | CI path filters |
+| Per-component CI: a change runs the jobs of the components it affects, plus the full-stack tests when it touches the running system | `.github/ci-filters.yml` (ADR-0029) |
 | New code under `references/hivespace.web/` is not allowed; copy what is needed into `web/` | Code owners / *Review* |
 
 ## 3. Local orchestration with .NET Aspire
@@ -64,7 +64,7 @@ Aspire replaces docker compose as the local orchestrator.
 
 | Rule | Enforced by |
 | :-- | :-- |
-| A fresh clone runs with the documented command and no other manual step (NFR-PORT-001) | CI smoke job: start the AppHost headless and call each `/health` |
+| A fresh clone runs with the documented command and no other manual step (NFR-PORT-001) | CI `full-stack` job: start the AppHost headless and wait for every service to be healthy |
 | No connection string, key or token in source or in `appsettings*.json` | gitleaks (NFR-SEC-007) |
 | Heavy jobs (embeddings, generator, load tests) are never part of the deployed AppHost profile (NFR-COST-003) | AppHost profile review; *Review* |
 
@@ -240,10 +240,24 @@ New services are generated from `templates/` with Copier, never copied by hand. 
 
 Risk-based. There is no global coverage percentage. Test depth follows the risk: the checkout, inventory and payment paths get the most (CON-7); presentation code gets the least.
 
+### 9.0 One home per behaviour
+Each behaviour is tested fully in one layer. Another layer may touch it on the way to its own point, but does not repeat its cases.
+
+| Layer | Owns |
+| :-- | :-- |
+| Unit | Rules, limits, edge cases, parsing |
+| Integration | What HTTP cannot show: concurrency, transactions, events, encryption, logs, migrations |
+| Gherkin contract (§9.1) | Status, error code, authorization, response shape |
+| System and end-to-end | One main path per journey |
+
+- **Test through the public entry point of a unit.** Private and protected code is covered by the public method that calls it. When a private method seems to need its own test, add a case to the public method's test, or extract the logic into its own class. An `internal` class that is a whole unit (a parser, an adapter) may be tested directly. Getters, DTOs and DI wiring get no tests of their own.
+- **Combine** the same action with different inputs (`[Theory]`, Go table, `Scenario Outline`), and several results of one action (one test, several asserts).
+- **Do not combine** different behaviours in one test, or unit with integration tests. Concurrency, security and log-leak tests stay separate.
+
 ### 9.1 Gherkin API contract tests
 - Every public operation in the OpenAPI specs has at least one `.feature` file in `contracts/features/<service>/`. Saga-critical internal gRPC methods (Reserve, Release, selected cart lines, Initiate payment) also have scenarios, tagged `@rpc:<Service.Method>` with the requirement ID.
 - Each scenario is tagged with the operation and the requirement it verifies, for example `@operation:placeCheckout @FR-CHK-005 @UC-011`.
-- Scenarios assert status code, the stable error `code` (never the localized message) and that the response body validates against the OpenAPI schema.
+- Scenarios assert status code, the stable error `code` (never the localized message) and that the response body validates against the OpenAPI schema. The runner validates every `/v1` response by itself (`tests/contract/support/openapi.ts`); no step is needed.
 - Scenarios cover the main flow and each exception flow in the matching use case.
 - Runner: cucumber-js in `tests/contract` (ADR-0025). It starts each service and its Postgres container and calls the public API, so behaviour is defined once in the shared `.feature` files regardless of the implementation language. Steps that need state the API does not expose use direct SQL on the service database.
 - The tags feed the RTM Test ref column (acceptance-verification updates it).
@@ -264,7 +278,7 @@ These run from the repo with documented commands (NFR-MNT-005).
 
 ### 9.3 Other rules
 - A bug fix includes a test that fails without the fix.
-- Tests are never weakened, skipped or deleted to make a build pass.
+- Tests are never weakened, skipped or deleted to make a build pass. The CI job `test-integrity` (`tools/scripts/check_test_skips.py`) fails on skipped or focused tests; a skip the user agreed to is listed there with its reason. A duplicate (§9.0) may be removed only when the commit names the test that still covers each of its assertions.
 - Integration tests use real containers started by the test harness, not hand-written database mocks.
 - The NL-search evaluation set and results file are versioned (FR-NLS-010..012); the evaluation script is deterministic apart from the LLM.
 
@@ -274,6 +288,8 @@ These run from the repo with documented commands (NFR-MNT-005).
 | :-- | :-- | :-- |
 | No secrets in the repo; secret scan fails CI | NFR-SEC-007 | gitleaks (pre-commit and CI) |
 | Known high-severity dependency vulnerabilities fail CI | NFR-SEC-012 | `dotnet list package --vulnerable`, `govulncheck`, `pip-audit`, `pnpm audit` |
+| Dependencies are updated weekly, one pull request per stack; a major update gets its own | NFR-SEC-012 | Dependabot (`.github/dependabot.yml`) |
+| New code is scanned for security bugs | – | CodeQL default setup (a repository setting, so there is no workflow file) |
 | Passwords hashed with argon2id or bcrypt only | NFR-SEC-002 | Single `PasswordHasher` abstraction; unit test; *Review* |
 | TLS 1.2+ on the deployed demo | NFR-SEC-001 | IaC config; post-deploy check |
 | Rate limits as specified | NFR-SEC-005 | Gateway config + Gherkin scenario for the rate-limit response |
@@ -294,25 +310,31 @@ These run from the repo with documented commands (NFR-MNT-005).
 
 | Rule | Enforced by |
 | :-- | :-- |
-| Each service answers `/health` and `/ready` and emits a trace with the shared resource attributes | CI smoke job (§3) |
+| Each service answers `/health` and `/ready` and emits a trace with the shared resource attributes | CI `full-stack` job (§3) |
 | A checkout trace contains spans from all expected services | Integration test reading the trace exporter |
 | Logs are JSON with a correlation ID | Log-format unit test per stack |
 
 ## 12. CI/CD and infrastructure
 
-CI runs on every push and pull request and keeps `main` green (NFR-MNT-001).
+CI runs on every pull request and every push to `main`, and keeps `main` green (NFR-MNT-001). `.github/workflows/ci.yml` is the only workflow with triggers (ADR-0029). Its `changes` job matches the change against `.github/ci-filters.yml` and calls one reusable workflow per stack for the affected components.
 
-| Job | What it does |
-| :-- | :-- |
-| `lint-<stack>` | Format and lint for each changed stack (§8) |
-| `build-test-<service>` | Build, unit tests, integration tests, Gherkin contract tests for each changed service |
-| `contracts` | Spectral, oasdiff, `buf lint` and `buf breaking`, generated-client and stub freshness, event-schema validation, operation-to-feature coverage |
-| `i18n` | vi/en key parity (NFR-L10N-004) |
-| `security` | gitleaks, dependency audit (§10) |
-| `smoke` | Start the AppHost headless; check every `/health` (§3) |
-| `templates` | On a change under `templates/`: generate a sample per stack and shape, build and test it (§8.0) |
-| `deploy` (manual or on tag) | `azd` provision and deploy to Azure Container Apps; post-deploy health check |
+| Job | Runs | What it does |
+| :-- | :-- | :-- |
+| `changes` | Always | Selects the components; fails if a folder under `services/` has none. The run summary lists what runs and what does not |
+| `security` | Always | gitleaks (§10) |
+| `test-integrity` | Always | No skipped or focused tests (§9.3) |
+| `dotnet-checks` | Any .NET change | Format and vulnerable packages, once for the solution |
+| `dotnet (<component>)`, `go (<module>)`, `python (<service>)` | Per affected component | Build, unit and integration tests; lint and dependency audit for Go and Python |
+| `web` | Web, OpenAPI or design token changes | Client freshness, lint, typecheck, test, build, dependency audit |
+| `contracts` | `contracts/` or stub changes | Spectral, `buf lint` and `buf breaking`, stub freshness |
+| `i18n` | Locale, message, script or seed changes | vi/en key parity (NFR-L10N-004), seed sample, script tests |
+| `contract-tests (<service>)` | Per affected service | Gherkin contract tests (§9.1) |
+| `full-stack` | Changes to the running system | `system` and `e2e` side by side: the AppHost with `tests/system`, and with the browser tests. The Playwright report (a screenshot per test, the trace of a failed one) is kept for 14 days |
+| `gate` | Always | Passes only if every job passed or was not needed. The one check a pull request needs to merge |
 
+Planned, not built yet: oasdiff, event-schema validation and operation-to-feature coverage in `contracts`; `templates` (generate a sample per stack and shape, build and test it, §8.0); `deploy` (manual or on tag: `azd` provision and deploy to Azure Container Apps, then a health check).
+
+- A build or test that reads a file outside its component's folder needs that path in `.github/ci-filters.yml`, or a change to the file does not run it.
 - Deployed infrastructure is defined as code under `infra/` (NFR-MNT-004). A budget alert is configured in IaC (NFR-COST-001).
 - Load tests, batch embeddings and the data generator never run in CI against the deployed demo (NFR-COST-003, FR-GEN-003).
 - Image and email usage stays inside provider free tiers (NFR-COST-004); caps are configuration, not code.
