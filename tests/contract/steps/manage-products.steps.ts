@@ -26,13 +26,7 @@ async function request(world: ContractWorld, method: string, route: string, { bo
   if (body !== undefined) headers['content-type'] = 'application/json'
   if (language) headers['accept-language'] = language
   if (key) headers['idempotency-key'] = key
-  world.response = await fetch(`${world.service.baseUrl}/v1/seller/products${route}`, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  const text = await world.response.text()
-  world.body = text.length > 0 ? JSON.parse(text) : undefined
+  await world.request(method, `/v1/seller/products${route}`, headers, body)
 }
 
 /** Everything Catalog stores for the product, and how many events it has staged. */
