@@ -1,7 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using HiveSpace.BuildingBlocks.Messaging;
 using Identity.Infrastructure.Persistence;
@@ -10,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
@@ -79,18 +78,8 @@ public sealed class CodeSignInApiTests(PostgresFixture postgres) : IClassFixture
         var location = authorized.Headers.Location!.OriginalString;
         Assert.StartsWith(IdentityApiFactory.Issuer + "/bff/callback?code=", location, StringComparison.Ordinal);
         var code = System.Web.HttpUtility.ParseQueryString(new Uri(location).Query)["code"]!;
-        using var token = await browser.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["grant_type"] = "authorization_code",
-            ["code"] = code,
-            ["code_verifier"] = verifier,
-            ["redirect_uri"] = IdentityApiFactory.Issuer + "/bff/callback",
-            ["client_id"] = "hivespace-storefront",
-            ["client_secret"] = IdentityApiFactory.ClientSecret,
-        }), Ct);
-        var body = await token.Content.ReadAsStringAsync(Ct);
-        Assert.True(token.IsSuccessStatusCode, body);
-        var claims = Claims(JsonDocument.Parse(body).RootElement.GetProperty("access_token").GetString()!);
+        var token = await ExchangeAsync(browser, code, verifier);
+        var claims = Claims(token.GetProperty("access_token").GetString()!);
         Assert.Equal("otp", claims.GetProperty("amr").GetString());
         Assert.Equal(_clock.GetUtcNow().ToUnixTimeSeconds(), claims.GetProperty("auth_time").GetInt64());
         Assert.Equal("true", claims.GetProperty("email_verified").ToString().ToLowerInvariant());
@@ -190,18 +179,6 @@ public sealed class CodeSignInApiTests(PostgresFixture postgres) : IClassFixture
         client.PostAsJsonAsync("/v1/users/sign-in/code", new { challengeId, code, returnUrl }, Ct);
 
     private IdentityDbContext Db() => _factory.Services.CreateScope().ServiceProvider.GetRequiredService<IdentityDbContext>();
-
-    private static (string Verifier, string Challenge) Pkce()
-    {
-        var verifier = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        return (verifier, challenge);
-    }
-
-    private static string AuthorizeUrl(string challenge) =>
-        "/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-        + $"&redirect_uri={Uri.EscapeDataString(IdentityApiFactory.Issuer + "/bff/callback")}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-        + $"&code_challenge={challenge}&code_challenge_method=S256";
 
     private static JsonElement Claims(string jwt)
     {

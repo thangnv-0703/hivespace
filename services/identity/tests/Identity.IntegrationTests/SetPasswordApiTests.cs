@@ -1,8 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using FakeIdp;
 using HiveSpace.BuildingBlocks.Messaging;
@@ -13,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using OpenIddict.EntityFrameworkCore.Models;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
@@ -21,7 +20,6 @@ namespace Identity.IntegrationTests;
 /// </summary>
 public sealed class SetPasswordApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
-    private const string Redirect = IdentityApiFactory.Issuer + "/bff/callback";
     private const string NewPassword = "world5678";
 
     private readonly FakeTimeProvider _clock = new(DateTimeOffset.UtcNow);
@@ -70,7 +68,7 @@ public sealed class SetPasswordApiTests(PostgresFixture postgres) : IClassFixtur
         // The reissued hs.idp (in the browser's jar) signs in silently, and the new password signs in.
         var (verifier, challenge) = Pkce();
         using var authorize = await user.Browser.Identity.GetAsync(AuthorizeUrl(challenge), Ct);
-        Assert.StartsWith(Redirect + "?code=", authorize.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        Assert.StartsWith(StorefrontRedirect + "?code=", authorize.Headers.Location!.OriginalString, StringComparison.Ordinal);
         using var anonymous = _factory.CreateClient();
         using var signIn = await anonymous.PostAsJsonAsync("/v1/users/sign-in", new { email = user.Email, password = NewPassword }, Ct);
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
@@ -154,22 +152,7 @@ public sealed class SetPasswordApiTests(PostgresFixture postgres) : IClassFixtur
 
     private static async Task<Session> CodeFlowAsync(GoogleBrowser browser)
     {
-        var (verifier, challenge) = Pkce();
-        using var authorize = await browser.Identity.GetAsync(AuthorizeUrl(challenge), Ct);
-        var code = System.Web.HttpUtility.ParseQueryString(authorize.Headers.Location!.Query)["code"]
-            ?? throw new InvalidOperationException("authorize did not return a code: " + authorize.Headers.Location);
-        using var response = await browser.Identity.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["grant_type"] = "authorization_code",
-            ["code"] = code,
-            ["code_verifier"] = verifier,
-            ["redirect_uri"] = Redirect,
-            ["client_id"] = "hivespace-storefront",
-            ["client_secret"] = IdentityApiFactory.ClientSecret,
-        }), Ct);
-        var body = await response.Content.ReadAsStringAsync(Ct);
-        Assert.True(response.IsSuccessStatusCode, body);
-        var json = JsonDocument.Parse(body).RootElement;
+        var json = await Oidc.CodeFlowAsync(browser.Identity);
         return new Session(json.GetProperty("access_token").GetString()!, json.GetProperty("refresh_token").GetString()!);
     }
 
@@ -196,18 +179,6 @@ public sealed class SetPasswordApiTests(PostgresFixture postgres) : IClassFixtur
     }
 
     private IdentityDbContext Db() => _factory.Services.CreateScope().ServiceProvider.GetRequiredService<IdentityDbContext>();
-
-    private static string AuthorizeUrl(string challenge) =>
-        "/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-        + $"&redirect_uri={Uri.EscapeDataString(Redirect)}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-        + $"&code_challenge={challenge}&code_challenge_method=S256";
-
-    private static (string Verifier, string Challenge) Pkce()
-    {
-        var verifier = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        return (verifier, challenge);
-    }
 
     private static string SchemaPath([System.Runtime.CompilerServices.CallerFilePath] string source = "")
     {

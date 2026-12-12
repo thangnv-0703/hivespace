@@ -1,7 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using HiveSpace.BuildingBlocks.Messaging;
 using Identity.Infrastructure.Persistence;
@@ -9,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
@@ -299,13 +298,6 @@ public sealed class OidcFlowTests(PostgresFixture postgres) : IClassFixture<Post
         }
 
         throw new InvalidOperationException("No event for the user.");
-    }
-
-    private static (string Verifier, string Challenge) Pkce()
-    {
-        var verifier = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        return (verifier, challenge);
     }
 
     private static (JsonElement Header, JsonElement Payload) DecodeJwt(string jwt)

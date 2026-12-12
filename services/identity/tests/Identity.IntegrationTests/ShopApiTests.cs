@@ -1,8 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using HiveSpace.BuildingBlocks.Messaging;
 using Identity.Infrastructure.Persistence;
@@ -10,13 +8,13 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
 /// <summary>What the Gherkin features cannot see: the payout digits in the logs (AC-11). Statuses, codes and authorization are in register-shop.feature and shop-settings.feature.</summary>
 public sealed class ShopApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
-    private const string RedirectUri = IdentityApiFactory.Issuer + "/bff/callback";
     private IdentityApiFactory? _factory;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -40,11 +38,10 @@ public sealed class ShopApiTests(PostgresFixture postgres) : IClassFixture<Postg
     [Fact]
     public async Task Ac11_the_payout_response_and_the_logs_never_carry_the_account_digits()
     {
-        var user = await SignedInAsync();
-        (await user.SendAsync(HttpMethod.Post, "/v1/shops", new { name = $"Shop {Guid.NewGuid():N}", sellerType = "individual" })).Dispose();
-        var seller = await user.WithFreshTokenAsync(this);
+        using var client = await SignedInAsync();
+        (await SendAsync(client, HttpMethod.Post, "/v1/shops", new { name = $"Shop {Guid.NewGuid():N}", sellerType = "individual" })).Dispose();
 
-        using var response = await seller.SendAsync(HttpMethod.Put, "/v1/shops/me/payout", PayoutBody);
+        using var response = await SendAsync(client, HttpMethod.Put, "/v1/shops/me/payout", PayoutBody);
         var text = await response.Content.ReadAsStringAsync(Ct);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -57,9 +54,7 @@ public sealed class ShopApiTests(PostgresFixture postgres) : IClassFixture<Postg
 
     // ---- helpers ----
 
-    private static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-
-    private async Task<Session> SignedInAsync()
+    private async Task<HttpClient> SignedInAsync()
     {
         var client = _factory!.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         var email = $"{Guid.NewGuid():N}@example.com";
@@ -70,7 +65,7 @@ public sealed class ShopApiTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Equal(HttpStatusCode.NoContent, verify.StatusCode);
         using var signIn = await client.PostAsJsonAsync("/v1/users/sign-in", new { email, password = "hello1234" }, Ct);
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
-        return await ExchangeAsync(client);
+        return client;
     }
 
     private async Task<string> TokenFromOutboxAsync(Guid userId)
@@ -89,39 +84,11 @@ public sealed class ShopApiTests(PostgresFixture postgres) : IClassFixture<Postg
         throw new InvalidOperationException("No UserRegistered event for the user.");
     }
 
-    /// <summary>Authorization-code exchange with the signed-in cookie client; a new exchange re-reads the roles from the database.</summary>
-    private async Task<Session> ExchangeAsync(HttpClient cookieClient)
+    /// <summary>Sends with a new access token each time, so a role granted by the previous call is in it.</summary>
+    private static async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpMethod method, string path, object body)
     {
-        var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
-        var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
-        var authorize = "/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-            + $"&redirect_uri={Uri.EscapeDataString(RedirectUri)}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-            + $"&code_challenge={challenge}&code_challenge_method=S256";
-        using var redirect = await cookieClient.GetAsync(authorize, Ct);
-        var code = System.Web.HttpUtility.ParseQueryString(redirect.Headers.Location!.Query)["code"]!;
-        using var tokenResponse = await cookieClient.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["grant_type"] = "authorization_code",
-            ["code"] = code,
-            ["code_verifier"] = verifier,
-            ["redirect_uri"] = RedirectUri,
-            ["client_id"] = "hivespace-storefront",
-            ["client_secret"] = IdentityApiFactory.ClientSecret,
-        }), Ct);
-        var accessToken = (await tokenResponse.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("access_token").GetString()!;
-        var bearer = _factory!.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
-        return new Session(bearer, cookieClient, accessToken);
-    }
-
-    private sealed record Session(HttpClient Client, HttpClient CookieClient, string AccessToken)
-    {
-        public Task<Session> WithFreshTokenAsync(ShopApiTests test) => test.ExchangeAsync(CookieClient);
-
-        public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object body)
-        {
-            var request = new HttpRequestMessage(method, path) { Content = JsonContent.Create(body) };
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
-            return Client.SendAsync(request, TestContext.Current.CancellationToken);
-        }
+        using var request = new HttpRequestMessage(method, path) { Content = JsonContent.Create(body) };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", (await CodeFlowAsync(client)).GetProperty("access_token").GetString());
+        return await client.SendAsync(request, Ct);
     }
 }

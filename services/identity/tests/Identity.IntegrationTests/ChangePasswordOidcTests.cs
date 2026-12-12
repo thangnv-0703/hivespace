@@ -2,14 +2,12 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
@@ -19,7 +17,6 @@ namespace Identity.IntegrationTests;
 /// </summary>
 public sealed class ChangePasswordOidcTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
-    private const string StorefrontRedirect = IdentityApiFactory.Issuer + "/bff/callback";
     private const string SellerRedirect = IdentityApiFactory.SellerOrigin + "/bff/callback/seller";
     private const string Current = "hello1234";
     private const string Next = "world5678";
@@ -178,28 +175,8 @@ public sealed class ChangePasswordOidcTests(PostgresFixture postgres) : IClassFi
 
     private static async Task<Session> CodeFlowAsync(HttpClient client, string clientId, string secret, string redirect)
     {
-        var (verifier, challenge) = Pkce();
-        using var authorize = await client.GetAsync(AuthorizeUrl(challenge, clientId, redirect), Ct);
-        Assert.Equal(HttpStatusCode.Redirect, authorize.StatusCode);
-        var code = System.Web.HttpUtility.ParseQueryString(authorize.Headers.Location!.Query)["code"]!;
-        var token = await ExchangeAsync(client, code, verifier, clientId, secret, redirect);
+        var token = await Oidc.CodeFlowAsync(client, clientId, secret, redirect);
         return new Session(token.GetProperty("access_token").GetString()!, token.GetProperty("refresh_token").GetString()!);
-    }
-
-    private static async Task<JsonElement> ExchangeAsync(HttpClient client, string code, string verifier, string clientId, string secret, string redirect)
-    {
-        using var response = await client.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["grant_type"] = "authorization_code",
-            ["code"] = code,
-            ["code_verifier"] = verifier,
-            ["redirect_uri"] = redirect,
-            ["client_id"] = clientId,
-            ["client_secret"] = secret,
-        }), Ct);
-        var body = await response.Content.ReadAsStringAsync(Ct);
-        Assert.True(response.IsSuccessStatusCode, body);
-        return JsonDocument.Parse(body).RootElement.Clone();
     }
 
     private static async Task<(HttpStatusCode Status, JsonElement Body)> RefreshAsync(HttpClient client, string refresh, string clientId, string secret)
@@ -241,18 +218,6 @@ public sealed class ChangePasswordOidcTests(PostgresFixture postgres) : IClassFi
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var setCookie = response.Headers.TryGetValues("Set-Cookie", out var values) ? string.Join('\n', values) : string.Empty;
         return (response.Headers.Location!.OriginalString, setCookie);
-    }
-
-    private static string AuthorizeUrl(string challenge, string clientId, string redirectUri) =>
-        $"/connect/authorize?client_id={clientId}&response_type=code&state=xyz"
-        + $"&redirect_uri={Uri.EscapeDataString(redirectUri)}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-        + $"&code_challenge={challenge}&code_challenge_method=S256";
-
-    private static (string Verifier, string Challenge) Pkce()
-    {
-        var verifier = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        return (verifier, challenge);
     }
 
     private sealed class CaptureProvider(ConcurrentQueue<string> sink) : ILoggerProvider

@@ -6,13 +6,13 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
 /// <summary>The session cookie never stands in for a valid bearer token (AC-9). Everything else about /v1/me/profile is in profile.feature.</summary>
 public sealed class ProfileApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
-    private const string RedirectUri = IdentityApiFactory.Issuer + "/bff/callback";
     private IdentityApiFactory? _factory;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -80,8 +80,6 @@ public sealed class ProfileApiTests(PostgresFixture postgres) : IClassFixture<Po
         return padded.PadRight(padded.Length + ((4 - (padded.Length % 4)) % 4), '=');
     }
 
-    private static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-
     private async Task<Session> SignedInAsync()
     {
         var client = _factory!.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
@@ -91,24 +89,7 @@ public sealed class ProfileApiTests(PostgresFixture postgres) : IClassFixture<Po
         using var signIn = await client.PostAsJsonAsync("/v1/users/sign-in", new { email, password = "hello1234" }, Ct);
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
 
-        var verifier = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
-        var authorize = "/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-            + $"&redirect_uri={Uri.EscapeDataString(RedirectUri)}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-            + $"&code_challenge={challenge}&code_challenge_method=S256";
-        using var redirect = await client.GetAsync(authorize, Ct);
-        var code = System.Web.HttpUtility.ParseQueryString(redirect.Headers.Location!.Query)["code"]!;
-        using var tokenResponse = await client.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["grant_type"] = "authorization_code",
-            ["code"] = code,
-            ["code_verifier"] = verifier,
-            ["redirect_uri"] = RedirectUri,
-            ["client_id"] = "hivespace-storefront",
-            ["client_secret"] = IdentityApiFactory.ClientSecret,
-        }), Ct);
-        var accessToken = (await tokenResponse.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("access_token").GetString()!;
-
+        var accessToken = (await CodeFlowAsync(client)).GetProperty("access_token").GetString()!;
         return new Session(client, accessToken);
     }
 

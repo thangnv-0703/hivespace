@@ -1,12 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using FakeIdp;
 using Identity.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
@@ -70,7 +69,7 @@ public sealed class LockoutApiTests(PostgresFixture postgres) : IClassFixture<Po
         var sub = "sub-" + Guid.NewGuid().ToString("N");
         _idp.State.Next = new NextSignIn("ok", sub, email, "An");
         using var browser = new GoogleBrowser(_factory, _idp);
-        var authorize = AuthorizeUrl();
+        var authorize = AuthorizeUrl(Pkce().Challenge);
 
         var run = await browser.SignInAsync(authorize);
 
@@ -88,7 +87,7 @@ public sealed class LockoutApiTests(PostgresFixture postgres) : IClassFixture<Po
         _idp.State.Next = new NextSignIn(Outcomes.Denied, "sub-" + Guid.NewGuid().ToString("N"), $"{Guid.NewGuid():N}@gmail.com", "An");
         using var browser = new GoogleBrowser(_factory, _idp);
 
-        var run = await browser.SignInAsync(AuthorizeUrl());
+        var run = await browser.SignInAsync(AuthorizeUrl(Pkce().Challenge));
 
         Assert.Contains("identity.external_login_denied", run.FinalLocation, StringComparison.Ordinal);
         await using var db = Db();
@@ -103,27 +102,12 @@ public sealed class LockoutApiTests(PostgresFixture postgres) : IClassFixture<Po
         var before = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         _idp.State.Next = new NextSignIn(Outcomes.Ok, "sub-" + Guid.NewGuid().ToString("N"), $"{Guid.NewGuid():N}@gmail.com", "An");
         using var browser = new GoogleBrowser(_factory, _idp);
-        var verifier = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var authorize = "/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-            + $"&redirect_uri={Uri.EscapeDataString(IdentityApiFactory.Issuer + "/bff/callback")}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-            + $"&code_challenge={challenge}&code_challenge_method=S256";
+        var (verifier, challenge) = Pkce();
+        var authorize = AuthorizeUrl(challenge);
         Assert.Equal(authorize, (await browser.SignInAsync(authorize)).FinalLocation);
 
         var code = System.Web.HttpUtility.ParseQueryString(new Uri(IdentityApiFactory.Issuer + (await browser.GetAsync(authorize)).Location!.Replace(IdentityApiFactory.Issuer, string.Empty, StringComparison.Ordinal)).Query)["code"]!;
-        using var response = await browser.Identity.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["grant_type"] = "authorization_code",
-            ["code"] = code,
-            ["code_verifier"] = verifier,
-            ["redirect_uri"] = IdentityApiFactory.Issuer + "/bff/callback",
-            ["client_id"] = "hivespace-storefront",
-            ["client_secret"] = IdentityApiFactory.ClientSecret,
-        }), Ct);
-        var body = await response.Content.ReadAsStringAsync(Ct);
-        Assert.True(response.IsSuccessStatusCode, body);
-
-        var access = System.Text.Json.JsonDocument.Parse(body).RootElement.GetProperty("access_token").GetString()!;
+        var access = (await ExchangeAsync(browser.Identity, code, verifier)).GetProperty("access_token").GetString()!;
         var payload = access.Split('.')[1].Replace('-', '+').Replace('_', '/');
         var claims = System.Text.Json.JsonDocument.Parse(Convert.FromBase64String(payload.PadRight(payload.Length + ((4 - (payload.Length % 4)) % 4), '='))).RootElement;
         Assert.Equal("google", claims.GetProperty("amr").GetString());
@@ -171,13 +155,4 @@ public sealed class LockoutApiTests(PostgresFixture postgres) : IClassFixture<Po
         client.PostAsJsonAsync("/v1/users/sign-in", new { email, password }, Ct);
 
     private IdentityDbContext Db() => _factory.Services.CreateScope().ServiceProvider.GetRequiredService<IdentityDbContext>();
-
-    private static string AuthorizeUrl()
-    {
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"))))
-            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        return $"/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-            + $"&redirect_uri={Uri.EscapeDataString(IdentityApiFactory.Issuer + "/bff/callback")}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-            + $"&code_challenge={challenge}&code_challenge_method=S256";
-    }
 }
