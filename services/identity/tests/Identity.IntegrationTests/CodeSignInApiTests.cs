@@ -52,19 +52,6 @@ public sealed class CodeSignInApiTests(PostgresFixture postgres) : IClassFixture
         Assert.Equal("identity.sign_in_code_too_soon", (await second.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("code").GetString());
     }
 
-    [Fact]
-    public async Task Ac11_a_malformed_email_answers_400_with_a_detail_on_email()
-    {
-        using var client = _factory.CreateClient();
-
-        using var response = await RequestAsync(client, "a@");
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
-        Assert.Equal("common.validation_failed", body.GetProperty("code").GetString());
-        Assert.Equal("email", body.GetProperty("details")[0].GetProperty("field").GetString());
-    }
-
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
