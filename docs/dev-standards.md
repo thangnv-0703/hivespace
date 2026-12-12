@@ -240,10 +240,24 @@ New services are generated from `templates/` with Copier, never copied by hand. 
 
 Risk-based. There is no global coverage percentage. Test depth follows the risk: the checkout, inventory and payment paths get the most (CON-7); presentation code gets the least.
 
+### 9.0 One home per behaviour
+Each behaviour is tested fully in one layer. Another layer may touch it on the way to its own point, but does not repeat its cases.
+
+| Layer | Owns |
+| :-- | :-- |
+| Unit | Rules, limits, edge cases, parsing |
+| Integration | What HTTP cannot show: concurrency, transactions, events, encryption, logs, migrations |
+| Gherkin contract (§9.1) | Status, error code, authorization, response shape |
+| System and end-to-end | One main path per journey |
+
+- **Test through the public entry point of a unit.** Private and protected code is covered by the public method that calls it. When a private method seems to need its own test, add a case to the public method's test, or extract the logic into its own class. An `internal` class that is a whole unit (a parser, an adapter) may be tested directly. Getters, DTOs and DI wiring get no tests of their own.
+- **Combine** the same action with different inputs (`[Theory]`, Go table, `Scenario Outline`), and several results of one action (one test, several asserts).
+- **Do not combine** different behaviours in one test, or unit with integration tests. Concurrency, security and log-leak tests stay separate.
+
 ### 9.1 Gherkin API contract tests
 - Every public operation in the OpenAPI specs has at least one `.feature` file in `contracts/features/<service>/`. Saga-critical internal gRPC methods (Reserve, Release, selected cart lines, Initiate payment) also have scenarios, tagged `@rpc:<Service.Method>` with the requirement ID.
 - Each scenario is tagged with the operation and the requirement it verifies, for example `@operation:placeCheckout @FR-CHK-005 @UC-011`.
-- Scenarios assert status code, the stable error `code` (never the localized message) and that the response body validates against the OpenAPI schema.
+- Scenarios assert status code, the stable error `code` (never the localized message) and that the response body validates against the OpenAPI schema. The runner validates every `/v1` response by itself (`tests/contract/support/openapi.ts`); no step is needed.
 - Scenarios cover the main flow and each exception flow in the matching use case.
 - Runner: cucumber-js in `tests/contract` (ADR-0025). It starts each service and its Postgres container and calls the public API, so behaviour is defined once in the shared `.feature` files regardless of the implementation language. Steps that need state the API does not expose use direct SQL on the service database.
 - The tags feed the RTM Test ref column (acceptance-verification updates it).
@@ -264,7 +278,7 @@ These run from the repo with documented commands (NFR-MNT-005).
 
 ### 9.3 Other rules
 - A bug fix includes a test that fails without the fix.
-- Tests are never weakened, skipped or deleted to make a build pass.
+- Tests are never weakened, skipped or deleted to make a build pass. A duplicate (§9.0) may be removed only when the commit names the test that still covers each of its assertions.
 - Integration tests use real containers started by the test harness, not hand-written database mocks.
 - The NL-search evaluation set and results file are versioned (FR-NLS-010..012); the evaluation script is deterministic apart from the LLM.
 
