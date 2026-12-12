@@ -11,7 +11,7 @@ using Xunit;
 namespace Identity.IntegrationTests;
 
 /// <summary>FEAT-005 T6, AC-12: <c>max_age</c> at authorize, and <c>auth_time</c> and <c>amr</c> in the tokens, also after a refresh.</summary>
-public sealed class ReauthOidcTests : IAsyncLifetime
+public sealed class ReauthOidcTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string Redirect = IdentityApiFactory.Issuer + "/bff/callback";
 
@@ -22,7 +22,7 @@ public sealed class ReauthOidcTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _factory = new IdentityApiFactory();
+        _factory = new IdentityApiFactory(postgres);
         await _factory.StartAsync();
     }
 

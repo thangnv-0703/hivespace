@@ -15,7 +15,7 @@ namespace Identity.IntegrationTests;
 /// FEAT-004 T5: Google sign-in through Identity's browser endpoints against the fake IdP (tools/fake-idp): AC-1, AC-2, AC-3 cookie
 /// part, AC-5, AC-6, AC-7, AC-10, AC-16.
 /// </summary>
-public sealed class GoogleSignInApiTests : IAsyncLifetime
+public sealed class GoogleSignInApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string BffCallback = IdentityApiFactory.Issuer + "/bff/callback";
     private FakeIdpServer _idp = null!;
@@ -26,7 +26,7 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _idp = await FakeIdpServer.StartAsync(IdentityApiFactory.GoogleClientId, IdentityApiFactory.GoogleClientSecret, IdentityApiFactory.GoogleCallback);
-        _factory = new IdentityApiFactory(_idp.Authority);
+        _factory = new IdentityApiFactory(postgres, _idp.Authority);
         await _factory.StartAsync();
     }
 

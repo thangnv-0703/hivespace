@@ -13,7 +13,7 @@ using Xunit;
 namespace Identity.IntegrationTests;
 
 /// <summary>Design §3.2 / AC-9, AC-12, AC-14, AC-15: code + PKCE, token, refresh with rotation, revoke, claims and lifetimes.</summary>
-public sealed class OidcFlowTests : IAsyncLifetime
+public sealed class OidcFlowTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string RedirectUri = IdentityApiFactory.Issuer + "/bff/callback";
     private const string SellerRedirectUri = IdentityApiFactory.SellerOrigin + "/bff/callback/seller";
@@ -23,7 +23,7 @@ public sealed class OidcFlowTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _factory = new IdentityApiFactory();
+        _factory = new IdentityApiFactory(postgres);
         await _factory.StartAsync();
     }
 

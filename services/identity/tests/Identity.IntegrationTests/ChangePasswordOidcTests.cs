@@ -17,7 +17,7 @@ namespace Identity.IntegrationTests;
 /// PUT /v1/me/password over the real OpenIddict flows: two code flows (storefront and seller clients) for one user.
 /// AC-2, AC-3, AC-7, AC-9 and AC-10 (no password in logs).
 /// </summary>
-public sealed class ChangePasswordOidcTests : IAsyncLifetime
+public sealed class ChangePasswordOidcTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string StorefrontRedirect = IdentityApiFactory.Issuer + "/bff/callback";
     private const string SellerRedirect = IdentityApiFactory.SellerOrigin + "/bff/callback/seller";
@@ -30,7 +30,7 @@ public sealed class ChangePasswordOidcTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _factory = new IdentityApiFactory();
+        _factory = new IdentityApiFactory(postgres);
         await _factory.StartAsync();
     }
 

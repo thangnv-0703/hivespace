@@ -14,7 +14,7 @@ using Xunit;
 namespace Identity.IntegrationTests;
 
 /// <summary>FEAT-006 through HTTP: the response shapes and headers of the code endpoints.</summary>
-public sealed class CodeSignInApiTests : IAsyncLifetime
+public sealed class CodeSignInApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private readonly FakeTimeProvider _clock = new(DateTimeOffset.UtcNow);
     private IdentityApiFactory _factory = null!;
@@ -23,7 +23,7 @@ public sealed class CodeSignInApiTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _factory = new IdentityApiFactory(clock: _clock);
+        _factory = new IdentityApiFactory(postgres, clock: _clock);
         await _factory.StartAsync();
     }
 

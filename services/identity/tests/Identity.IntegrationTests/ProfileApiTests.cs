@@ -10,7 +10,7 @@ using Xunit;
 namespace Identity.IntegrationTests;
 
 /// <summary>The three /v1/me endpoints over HTTP with real bearer tokens: AC-1..AC-5, AC-9, AC-10 (technical-design §6).</summary>
-public sealed class ProfileApiTests : IAsyncLifetime
+public sealed class ProfileApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string RedirectUri = IdentityApiFactory.Issuer + "/bff/callback";
     private IdentityApiFactory? _factory;
@@ -19,7 +19,7 @@ public sealed class ProfileApiTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _factory = new IdentityApiFactory();
+        _factory = new IdentityApiFactory(postgres);
         await _factory.StartAsync();
     }
 

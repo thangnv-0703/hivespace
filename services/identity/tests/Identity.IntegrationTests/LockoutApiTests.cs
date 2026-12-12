@@ -11,7 +11,7 @@ using Xunit;
 namespace Identity.IntegrationTests;
 
 /// <summary>FEAT-005 T3 through HTTP: AC-1 (423 and the cookie), AC-4 (parallel failures), AC-7 (Google while locked), AC-8.</summary>
-public sealed class LockoutApiTests : IAsyncLifetime
+public sealed class LockoutApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private FakeIdpServer _idp = null!;
     private IdentityApiFactory _factory = null!;
@@ -21,7 +21,7 @@ public sealed class LockoutApiTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _idp = await FakeIdpServer.StartAsync(IdentityApiFactory.GoogleClientId, IdentityApiFactory.GoogleClientSecret, IdentityApiFactory.GoogleCallback);
-        _factory = new IdentityApiFactory(_idp.Authority);
+        _factory = new IdentityApiFactory(postgres, _idp.Authority);
         await _factory.StartAsync();
     }
 

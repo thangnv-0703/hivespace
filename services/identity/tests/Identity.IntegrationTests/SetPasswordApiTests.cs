@@ -19,7 +19,7 @@ namespace Identity.IntegrationTests;
 /// <summary>
 /// FEAT-005 T7: PUT /v1/me/password/initial over the real Google flow against the fake IdP, with a fake clock: AC-10, AC-11, AC-15.
 /// </summary>
-public sealed class SetPasswordApiTests : IAsyncLifetime
+public sealed class SetPasswordApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string Redirect = IdentityApiFactory.Issuer + "/bff/callback";
     private const string NewPassword = "world5678";
@@ -33,7 +33,7 @@ public sealed class SetPasswordApiTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _idp = await FakeIdpServer.StartAsync(IdentityApiFactory.GoogleClientId, IdentityApiFactory.GoogleClientSecret, IdentityApiFactory.GoogleCallback);
-        _factory = new IdentityApiFactory(_idp.Authority, _clock);
+        _factory = new IdentityApiFactory(postgres, _idp.Authority, _clock);
         await _factory.StartAsync();
     }
 
