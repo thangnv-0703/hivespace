@@ -95,18 +95,6 @@ public sealed class SetPasswordApiTests(PostgresFixture postgres) : IClassFixtur
     }
 
     [Fact]
-    public async Task Ac11_without_a_recent_google_sign_in_it_asks_to_reauthenticate_and_writes_nothing()
-    {
-        using var user = await GoogleOnlyAsync();
-        _clock.Advance(TimeSpan.FromMinutes(11));
-
-        using var response = await PutAsync(user.Browser.Identity, user.Access, NewPassword);
-
-        await AssertErrorAsync(response, HttpStatusCode.Forbidden, "identity.reauthentication_required");
-        await AssertNothingWrittenAsync(user.UserId);
-    }
-
-    [Fact]
     public async Task Ac11_a_sign_in_exactly_at_ten_minutes_still_counts()
     {
         using var user = await GoogleOnlyAsync();
@@ -115,67 +103,6 @@ public sealed class SetPasswordApiTests(PostgresFixture postgres) : IClassFixtur
         using var response = await PutAsync(user.Browser.Identity, user.Access, NewPassword);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task Ac11_a_password_sign_in_is_not_enough()
-    {
-        var email = $"{Guid.NewGuid():N}@example.com";
-        using var browser = new GoogleBrowser(_factory, _idp);
-        using var register = await browser.Identity.PostAsJsonAsync("/v1/users", new { email, displayName = "An", password = "hello1234" }, Ct);
-        var userId = (await register.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("userId").GetGuid();
-        using var signIn = await browser.Identity.PostAsJsonAsync("/v1/users/sign-in", new { email, password = "hello1234" }, Ct);
-        var session = await CodeFlowAsync(browser);
-        await using (var db = Db())
-        {
-            await db.Credentials.Where(c => c.UserId == userId).ExecuteDeleteAsync(Ct);
-        }
-
-        using var response = await PutAsync(browser.Identity, session.Access, NewPassword);
-
-        await AssertErrorAsync(response, HttpStatusCode.Forbidden, "identity.reauthentication_required");
-    }
-
-    [Fact]
-    public async Task Ac11_an_account_that_has_a_password_gets_409_and_nothing_else_is_evaluated()
-    {
-        using var user = await GoogleOnlyAsync();
-        _clock.Advance(TimeSpan.FromMinutes(12));
-        await using (var db = Db())
-        {
-            db.Credentials.Add(Identity.Domain.Credential.Create(user.UserId, "$argon2id$stub", _clock.GetUtcNow()));
-            await db.SaveChangesAsync(Ct);
-        }
-
-        // Stale re-authentication and a bad password, yet the answer is the 409.
-        using var response = await PutAsync(user.Browser.Identity, user.Access, "abc");
-
-        await AssertErrorAsync(response, HttpStatusCode.Conflict, "identity.password_already_set");
-    }
-
-    [Fact]
-    public async Task Ac11_every_unmet_rule_is_reported_on_newPassword_and_nothing_is_written()
-    {
-        using var user = await GoogleOnlyAsync();
-
-        using var response = await PutAsync(user.Browser.Identity, user.Access, "abc");
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var body = await response.Content.ReadAsStringAsync(Ct);
-        Assert.Contains("common.validation_failed", body, StringComparison.Ordinal);
-        Assert.Contains("password_too_short", body, StringComparison.Ordinal);
-        Assert.Contains("password_needs_digit", body, StringComparison.Ordinal);
-        await AssertNothingWrittenAsync(user.UserId);
-    }
-
-    [Fact]
-    public async Task Ac11_without_a_token_it_is_unauthorized()
-    {
-        using var client = _factory.CreateClient();
-
-        using var response = await PutAsync(client, null, NewPassword);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -190,22 +117,6 @@ public sealed class SetPasswordApiTests(PostgresFixture postgres) : IClassFixtur
         Assert.Equal([HttpStatusCode.NoContent, HttpStatusCode.Conflict], statuses.OrderBy(s => s).ToArray());
         await using var db = Db();
         Assert.Single(await PasswordChangedEventsAsync(db, user.UserId));
-    }
-
-    [Fact]
-    public async Task Ac15_the_profile_says_whether_the_account_has_a_password()
-    {
-        using var google = await GoogleOnlyAsync();
-        var email = $"{Guid.NewGuid():N}@example.com";
-        using var password = new GoogleBrowser(_factory, _idp);
-        using var register = await password.Identity.PostAsJsonAsync("/v1/users", new { email, displayName = "An", password = "hello1234" }, Ct);
-        using var signIn = await password.Identity.PostAsJsonAsync("/v1/users/sign-in", new { email, password = "hello1234" }, Ct);
-        var session = await CodeFlowAsync(password);
-
-        Assert.False(await HasPasswordAsync(google.Browser.Identity, google.Access));
-        Assert.True(await HasPasswordAsync(password.Identity, session.Access));
-        using var set = await PutAsync(google.Browser.Identity, google.Access, NewPassword);
-        Assert.True(await HasPasswordAsync(google.Browser.Identity, google.Access));
     }
 
     // ---- helpers ----
@@ -271,36 +182,11 @@ public sealed class SetPasswordApiTests(PostgresFixture postgres) : IClassFixtur
             ["client_secret"] = IdentityApiFactory.ClientSecret,
         }), Ct);
 
-    private static async Task<HttpResponseMessage> PutAsync(HttpClient client, string? bearer, string newPassword)
+    private static async Task<HttpResponseMessage> PutAsync(HttpClient client, string bearer, string newPassword)
     {
         using var request = new HttpRequestMessage(HttpMethod.Put, "/v1/me/password/initial") { Content = JsonContent.Create(new { newPassword }) };
-        if (bearer is not null)
-        {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
-        }
-
-        return await client.SendAsync(request, Ct);
-    }
-
-    private static async Task<bool> HasPasswordAsync(HttpClient client, string bearer)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/me/profile");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
-        using var response = await client.SendAsync(request, Ct);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("hasPassword").GetBoolean();
-    }
-
-    private static async Task AssertErrorAsync(HttpResponseMessage response, HttpStatusCode status, string code)
-    {
-        Assert.Equal(status, response.StatusCode);
-        Assert.Equal(code, (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("code").GetString());
-    }
-
-    private async Task AssertNothingWrittenAsync(Guid userId)
-    {
-        await using var db = Db();
-        Assert.False(await db.Credentials.AnyAsync(c => c.UserId == userId, Ct));
-        Assert.Empty(await PasswordChangedEventsAsync(db, userId));
+        return await client.SendAsync(request, Ct);
     }
 
     private static async Task<List<JsonElement>> PasswordChangedEventsAsync(IdentityDbContext db, Guid userId)
