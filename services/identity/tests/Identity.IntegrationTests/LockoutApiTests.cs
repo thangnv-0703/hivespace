@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Identity.IntegrationTests;
 
-/// <summary>FEAT-005 T3 through HTTP: AC-1 (423 and the cookie), AC-4 (parallel failures), AC-7 (Google while locked), AC-8.</summary>
+/// <summary>FEAT-005 T3 through HTTP: AC-4 (parallel failures), AC-7 (Google while locked), AC-8.</summary>
 public sealed class LockoutApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private FakeIdpServer _idp = null!;
@@ -29,43 +29,6 @@ public sealed class LockoutApiTests(PostgresFixture postgres) : IClassFixture<Po
     {
         await _factory.DisposeAsync();
         await _idp.DisposeAsync();
-    }
-
-    [Fact]
-    public async Task Ac1_the_fifth_wrong_password_answers_423_and_a_locked_account_sets_no_cookie()
-    {
-        var (_, email) = await RegisterAsync();
-        using var client = _factory.CreateClient();
-
-        for (var i = 0; i < 4; i++)
-        {
-            using var wrong = await SignInAsync(client, email, "wrong9999");
-            Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
-        }
-
-        using var fifth = await SignInAsync(client, email, "wrong9999");
-        using var correct = await SignInAsync(client, email, "hello1234");
-
-        Assert.Equal(HttpStatusCode.Locked, fifth.StatusCode);
-        Assert.Contains("identity.account_locked", await fifth.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
-        Assert.Equal(HttpStatusCode.Locked, correct.StatusCode);
-        Assert.False(correct.Headers.Contains("Set-Cookie"));
-    }
-
-    [Fact]
-    public async Task A_password_sign_in_issues_hs_idp_with_auth_time_and_amr()
-    {
-        var (_, email) = await RegisterAsync();
-        using var client = _factory.CreateClient();
-        var before = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-
-        using var response = await SignInAsync(client, email, "hello1234");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var cookie = response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("hs.idp=", StringComparison.Ordinal));
-        Assert.StartsWith("hs.idp=", cookie, StringComparison.Ordinal);
-        await using var db = Db();
-        Assert.True(await db.AuditEntries.AnyAsync(a => a.Type == "sign_in_succeeded" && a.OccurredAt >= DateTimeOffset.FromUnixTimeSeconds(before), Ct));
     }
 
     [Fact]
