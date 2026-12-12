@@ -20,7 +20,10 @@ public sealed record FieldError(
     [property: JsonIgnore] IReadOnlyDictionary<string, long>? Args = null);
 
 /// <summary>The error envelope every REST rejection uses: <c>{ code, message, details[] }</c> (dev-standards §5, FR-LOC-004).</summary>
-public sealed record ApiError(string Code, string Message, IReadOnlyList<FieldError>? Details = null);
+public sealed record ApiError(
+    string Code,
+    string Message,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<FieldError>? Details = null);
 
 /// <summary>Picks the response language from <c>Accept-Language</c>: <c>vi</c> (default) or <c>en</c> (D-2).</summary>
 public static class LanguageResolver
