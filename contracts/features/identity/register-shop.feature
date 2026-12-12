@@ -73,6 +73,7 @@ Feature: Register a shop and become a seller
     Then the response status is 400
     And the error code is "common.validation_failed"
     And the details name the field "ownerId"
+    And the user has the roles "Buyer"
 
   @operation:registerShop @FR-SHOP-001
   Scenario: An unverified email cannot register a shop
@@ -113,6 +114,34 @@ Feature: Register a shop and become a seller
     When the user registers a shop in language "en" named "ab" of type "individual"
     Then the response status is 400
     And the error message is "Some fields are not valid. Check the highlighted fields."
+    And the details include "identity.shop_name_too_short" at "name"
+    And the message of the detail at "name" is "Use at least 3 characters."
+    When the user registers a shop in language "vi" named "ab" of type "individual"
+    Then the message of the detail at "name" is "Dùng ít nhất 3 ký tự."
+
+  @operation:registerShop @FR-LOC-004 @FR-SHOP-001
+  Scenario Outline: The unverified email message comes back in the request language
+    Given a signed-in user with an unverified email "an@example.com"
+    When the user registers a shop in language "<language>" named "Tiệm Bánh An" of type "individual"
+    Then the response status is 403
+    And the error message is "<message>"
+
+    Examples:
+      | language | message                                                   |
+      | en       | Verify your email address before registering a shop.      |
+      | vi       | Hãy xác minh địa chỉ email trước khi đăng ký gian hàng. |
+
+  @operation:registerShop @FR-LOC-004 @FR-SHOP-002 @FR-SHOP-003
+  Scenario: The conflict messages come back in the request language
+    Given a signed-in user with a verified email "an@example.com"
+    And another user owns a shop named "Tiệm Bún Bò"
+    When the user registers a shop in language "en" named "Tiệm Bún Bò" of type "individual"
+    Then the response status is 409
+    And the error message is "This shop name is already taken. Choose another name."
+    When the user registers a shop named "Tiệm Bánh An" of type "individual"
+    And the user registers a shop in language "en" named "Another Shop" of type "individual"
+    Then the response status is 409
+    And the error message is "You already have a shop."
 
   @operation:registerShop @FR-AUTH-015 @FR-ROLE-004
   Scenario Outline: Calls without a valid token are rejected
@@ -133,6 +162,17 @@ Feature: Register a shop and become a seller
     When the user reads the shop
     Then the response status is 200
     And the shop has name "Tiệm Bánh An", type "business" and an unfinished setup
+
+  @operation:getMyShop @FR-ROLE-003
+  Scenario: A token from before registering does not read the shop until it is refreshed
+    Given a signed-in user with a verified email "an@example.com"
+    When the user registers a shop named "Tiệm Bánh An" of type "business"
+    And the user reads the shop
+    Then the response status is 403
+    And the error code is "common.forbidden"
+    Given the user refreshes the token
+    When the user reads the shop
+    Then the response status is 200
 
   @operation:getMyShop @FR-ROLE-003
   Scenario: A buyer-only token is forbidden

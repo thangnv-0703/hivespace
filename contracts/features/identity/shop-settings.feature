@@ -183,11 +183,20 @@ Feature: Shop settings: profile, pickup address and payout
       | setMyShopPayout          |
 
   @operation:setMyShopPayout @FR-ROLE-004 @NFR-SEC-006
-  Scenario: A spoofed user header or a shop id in the body never selects the shop
+  Scenario Outline: A spoofed user header or a shop id in the body never selects the shop
     Given another user owns a shop named "Tiệm Bún Bò"
-    When the user saves the payout with a spoofed X-User-Id of the other user and a body shopId
+    When the user calls <operation> with a body shopId
+    Then the response status is 400
+    When the user calls <operation> with a spoofed X-User-Id of the other user
     Then the response status is 200
-    And the other user's shop has no payout
+    And only the <section> of the user's own shop was written
+    And the other user's shop "Tiệm Bún Bò" is unchanged
+
+    Examples:
+      | operation              | section        |
+      | updateMyShopProfile    | description    |
+      | setMyShopPickupAddress | pickup address |
+      | setMyShopPayout        | payout         |
 
   @operation:updateMyShopProfile @FR-AUTH-015
   Scenario Outline: Calls without a valid token are rejected
