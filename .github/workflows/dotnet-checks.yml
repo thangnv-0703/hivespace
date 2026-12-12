@@ -1,0 +1,26 @@
+name: dotnet-checks
+
+# Whole-solution checks that need no test run, so they run once instead of once per component (ADR-0029).
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore HiveSpace.slnx
+      - name: Format
+        run: dotnet format HiveSpace.slnx --verify-no-changes --no-restore
+      - name: Vulnerable packages (NFR-SEC-012)
+        shell: bash # pipefail: a failed listing must not look like a clean one
+        run: |
+          dotnet list HiveSpace.slnx package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+          ! grep -E "High|Critical" vuln.txt

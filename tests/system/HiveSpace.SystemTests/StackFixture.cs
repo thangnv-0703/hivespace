@@ -7,8 +7,6 @@ using Microsoft.Extensions.Logging;
 using Xunit;
 
 [assembly: AssemblyFixture(typeof(HiveSpace.SystemTests.StackFixture))]
-// The dotnet workflow excludes this trait: system.yml runs these tests in their own job (dev-standards §12).
-[assembly: Trait("Category", "System")]
 
 namespace HiveSpace.SystemTests;
 

@@ -1,17 +1,24 @@
 name: system
 
-# Starts the whole AppHost and runs the cross-service tests (dev-standards §9.0 and §12) next to the dotnet workflow,
-# so they do not slow it down. On main, smoke.yml runs them.
+# The tests that need the whole AppHost (dev-standards §9.0 and §12). Each job has its own runner, so its own databases.
 on:
-  pull_request:
-    paths: ["apphost/**", "gateway/**", "services/**", "libs/**", "contracts/**", "tests/system/**", "tools/datagen/**",
-            "*.props", "global.json", ".github/workflows/system.yml"]
+  workflow_call:
+    inputs:
+      system:
+        description: run the cross-service tests
+        required: true
+        type: boolean
+      e2e:
+        description: run the browser tests
+        required: true
+        type: boolean
 
 permissions:
   contents: read
 
 jobs:
   system:
+    if: inputs.system
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -34,4 +41,52 @@ jobs:
       - name: AppHost Postgres password (CI only)
         run: dotnet user-secrets set "Parameters:postgres-password" "ci-only-postgres-password" --project apphost/HiveSpace.AppHost
       - name: System tests (AppHost via Aspire.Hosting.Testing)
-        run: dotnet test --project tests/system/HiveSpace.SystemTests
+        run: dotnet test --project tests/system/HiveSpace.SystemTests --report-xunit-trx --results-directory ${{ github.workspace }}/system-results
+      - name: Keep the results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: system-results
+          path: system-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  e2e:
+    if: inputs.e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/inventory/go.mod
+      - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install web workspace
+        run: pnpm install --frozen-lockfile
+        working-directory: web
+      - name: AppHost Postgres password (CI only)
+        run: dotnet user-secrets set "Parameters:postgres-password" "ci-only-postgres-password" --project apphost/HiveSpace.AppHost
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+      - name: Browser tests (Playwright starts the AppHost itself)
+        working-directory: tests/e2e
+        run: pnpm test
+      # What a reviewer looks at: a screenshot per test, and the trace of a failed one.
+      - name: Keep the Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: tests/e2e/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
