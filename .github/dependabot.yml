@@ -1,5 +1,6 @@
 # Weekly dependency updates (dev-standards §10). CI tests each pull request; nothing merges by itself.
-# Minor and patch updates of a stack come together in one pull request; a major update gets its own.
+# Minor and patch updates of a stack come together in one pull request; a major update gets its own,
+# except Aspire and GitHub Actions, whose majors are grouped too.
 # Security updates are not delayed by `cooldown`, which keeps a release that is only days old out of the weekly batch.
 version: 2
 updates:
@@ -9,6 +10,9 @@ updates:
     cooldown: { default-days: 7 }
     commit-message: { prefix: "chore(deps)" }
     groups:
+      # Aspire packages share one version, so they move together, majors included.
+      # Listed first: a dependency joins the first group it matches.
+      aspire: { patterns: ["Aspire.*", "CommunityToolkit.Aspire.*"] }
       dotnet: { update-types: [minor, patch] }
 
   - package-ecosystem: gomod
@@ -34,6 +38,10 @@ updates:
     commit-message: { prefix: "chore(deps)" }
     groups:
       node: { update-types: [minor, patch] }
+    # The types follow the Node version CI runs (24); raise both by hand.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -41,4 +49,4 @@ updates:
     cooldown: { default-days: 7 }
     commit-message: { prefix: "ci(deps)" }
     groups:
-      actions: { update-types: [minor, patch] }
+      actions: { patterns: ["*"] }
