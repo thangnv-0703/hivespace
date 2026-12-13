@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -7,6 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Aspire.Hosting.MongoDB" />
     <PackageReference Include="Aspire.Hosting.Azure.ServiceBus" />
@@ -15,16 +17,6 @@
     <PackageReference Include="Aspire.Hosting.JavaScript" />
     <PackageReference Include="Aspire.Hosting.Go" />
     <PackageReference Include="CommunityToolkit.Aspire.Hosting.MailPit" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\gateway\src\Gateway\Gateway.csproj" />
-    <ProjectReference Include="..\..\services\catalog\src\Catalog.Api\Catalog.Api.csproj" />
-    <ProjectReference Include="..\..\services\identity\src\Identity.Api\Identity.Api.csproj" />
-    <ProjectReference Include="..\..\services\order\src\Order.Api\Order.Api.csproj" />
-    <ProjectReference Include="..\..\services\payment\src\Payment.Api\Payment.Api.csproj" />
-    <ProjectReference Include="..\..\services\media\src\Media.Api\Media.Api.csproj" />
-    <ProjectReference Include="..\..\tools\fake-idp\src\FakeIdp\FakeIdp.csproj" />
   </ItemGroup>
 
 </Project>

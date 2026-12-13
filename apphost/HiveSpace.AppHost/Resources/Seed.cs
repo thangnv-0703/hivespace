@@ -1,4 +1,5 @@
 using Aspire.Hosting.ApplicationModel;
+using Aspire.Hosting.Dotnet;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HiveSpace.AppHost.Resources;
@@ -36,8 +37,8 @@ internal static class SeedExtensions
         string Pattern() => configuration[PatternSetting] ?? DevSecrets.LoadSeedPasswordPattern(builder.AppHostDirectory);
         string Categories() => Path.GetFullPath(configuration[CategoryTreeSetting] ?? Path.Combine("data", "category-tree"), repo);
 
-        IResourceBuilder<ProjectResource> IdentityStep(string name, params string[] args) =>
-            builder.AddProject<Projects.Identity_Api>(name, launchProfileName: null)
+        IResourceBuilder<DotnetProjectResource> IdentityStep(string name, params string[] args) =>
+            builder.AddDotnetProject(name, "../../services/identity/src/Identity.Api/Identity.Api.csproj", o => o.ExcludeLaunchProfile = true)
                 .WithArgs(context =>
                 {
                     foreach (var arg in args)
@@ -64,8 +65,8 @@ internal static class SeedExtensions
                 .WithExplicitStart()
                 .ExcludeFromManifest();
 
-        IResourceBuilder<ProjectResource> CatalogStep(string name, params string[] args) =>
-            builder.AddProject<Projects.Catalog_Api>(name, launchProfileName: null)
+        IResourceBuilder<DotnetProjectResource> CatalogStep(string name, params string[] args) =>
+            builder.AddDotnetProject(name, "../../services/catalog/src/Catalog.Api/Catalog.Api.csproj", o => o.ExcludeLaunchProfile = true)
                 .WithArgs(context =>
                 {
                     foreach (var arg in args)
