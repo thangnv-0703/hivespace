@@ -18,18 +18,18 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.8",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.5.0",
     "@vue/tsconfig": "^0.9.1",
     "jsdom": "^30.0.1",
     "typescript": "~6.0.0",
     "vitest": "^4.1.11",
-    "vue": "^3.5.42",
-    "vue-tsc": "^3.3.11"
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.4.0"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.0",
     "@fontsource-variable/outfit": "^5.3.0",
-    "@lucide/vue": "^1.75.0"
+    "@lucide/vue": "^1.88.0"
   }
 }
