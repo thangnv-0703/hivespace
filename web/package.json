@@ -13,7 +13,7 @@
     "generate:api": "pnpm --filter @hivespace/api-client generate"
   },
   "devDependencies": {
-    "turbo": "2.11.11"
+    "turbo": "2.11.14"
   },
   "pnpm": {
     "overrides": {
