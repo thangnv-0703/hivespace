@@ -31,7 +31,7 @@ jobs:
           go-version-file: services/inventory/go.mod
       - uses: astral-sh/setup-uv@v6
       # The AppHost installs and runs the web apps.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           package_json_file: web/package.json
       - uses: actions/setup-node@v4
@@ -64,7 +64,7 @@ jobs:
         with:
           go-version-file: services/inventory/go.mod
       - uses: astral-sh/setup-uv@v6
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           package_json_file: web/package.json
       - uses: actions/setup-node@v4
