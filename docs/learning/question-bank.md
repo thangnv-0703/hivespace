@@ -91,6 +91,19 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **A** Why does `/bff/user` return 200 with `isAuthenticated:false` instead of 401? — [bff-pattern §9](concepts/bff-pattern.md#interview-questions)
 - **A** Why did HiveSpace put tokens in the cookie instead of a Redis session store? — [bff-pattern §9](concepts/bff-pattern.md#interview-questions)
 
+## SSO and cookies
+
+- **F** How does SSO work between two web apps with OIDC? — [sso](concepts/sso.md#interview-questions)
+- **F** Why not set one cookie on `.hivespace.vn` for both apps? — [sso](concepts/sso.md#interview-questions)
+- **A** A user signs out of the storefront. Are they signed out of the seller centre? — [sso](concepts/sso.md#interview-questions)
+- **D** The IdP is down. What still works? — [sso](concepts/sso.md#interview-questions)
+- **F** SSO or the same password everywhere: what is the security difference? — [sso](concepts/sso.md#interview-questions)
+- **F** Which attributes do you set on a session cookie, and what does each stop? — [cookie-security](concepts/cookie-security.md#interview-questions)
+- **F** Lax, Strict or None? — [cookie-security](concepts/cookie-security.md#interview-questions)
+- **F** Your cookies are HttpOnly. What can XSS still do? — [cookie-security](concepts/cookie-security.md#interview-questions)
+- **A** Does SameSite protect the storefront from a hacked `seller.hivespace.vn`? — [cookie-security](concepts/cookie-security.md#interview-questions)
+- **D** You run three gateway instances and users are randomly signed out. First guess? — [cookie-security](concepts/cookie-security.md#interview-questions)
+
 ## JWT and key management
 
 - **F** What is a JWT and how do you validate one? — [FEAT-001 §6](features/FEAT-001-register-and-sign-in.md#fundamentals)
@@ -112,10 +125,34 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **A** How do you know no password ends up in the logs? — [FEAT-003 §6](features/FEAT-003-change-password.md#applied-about-this-project)
 - **F** What is an open redirect and how is `returnUrl` handled safely? — [FEAT-004 §6](features/FEAT-004-google-sign-in.md#fundamentals)
 - **D** What if the attacker controls the `returnUrl` on the Google flow? — [FEAT-004 §6](features/FEAT-004-google-sign-in.md#deep-dive-and-follow-ups)
+- **F** How do you store passwords, and why not SHA-256? — [password-hashing](concepts/password-hashing.md#interview-questions)
+- **F** What does the salt do, and where do you keep it? — [password-hashing](concepts/password-hashing.md#interview-questions)
+- **D** How do you raise the cost without forcing a reset? — [password-hashing](concepts/password-hashing.md#interview-questions)
+- **F** Why hash even when the user does not exist? — [password-hashing](concepts/password-hashing.md#interview-questions)
+- **D** 100 sign-ins per second arrive. What happens to your server? — [password-hashing](concepts/password-hashing.md#interview-questions)
+- **F** Design the defences for a login endpoint. — [auth-attack-defences](concepts/auth-attack-defences.md#interview-questions)
+- **F** Brute force, spraying, stuffing: how do the defences differ? — [auth-attack-defences](concepts/auth-attack-defences.md#interview-questions)
+- **A** Which attack does your system not stop? — [auth-attack-defences](concepts/auth-attack-defences.md#interview-questions)
+- **F** Why check the lock before the password? — [auth-attack-defences](concepts/auth-attack-defences.md#interview-questions)
+- **F** What is an open redirect and why care? No data is stolen. — [open-redirect](concepts/open-redirect.md#interview-questions)
+- **F** How do you validate a `returnUrl`? — [open-redirect](concepts/open-redirect.md#interview-questions)
+- **F** Why is `//evil.example` dangerous, and `/\evil.example`? — [open-redirect](concepts/open-redirect.md#interview-questions)
+- **A** Your check misses tabs, which browsers strip. Are you vulnerable? — [open-redirect](concepts/open-redirect.md#interview-questions)
+- **D** How does this connect to OAuth? — [open-redirect](concepts/open-redirect.md#interview-questions)
+- **F** How would you build an email verification link? — [secure-random-tokens](concepts/secure-random-tokens.md#interview-questions)
+- **F** Why is SHA-256 fine for tokens but not for passwords? — [secure-random-tokens](concepts/secure-random-tokens.md#interview-questions)
+- **F** What is wrong with `new Random().Next(1000000)` for a sign-in code? — [secure-random-tokens](concepts/secure-random-tokens.md#interview-questions)
+- **F** Can you use a GUID as a password-reset token? — [secure-random-tokens](concepts/secure-random-tokens.md#interview-questions)
+- **D** Stored token or signed JWT for a reset link? — [secure-random-tokens](concepts/secure-random-tokens.md#interview-questions)
 
 ## CSRF
 
 - **F** What is CSRF and how do you prevent it in a cookie-based app? — [FEAT-001 §6](features/FEAT-001-register-and-sign-in.md#fundamentals)
+- **F** Explain CSRF and how you prevent it in an SPA with cookies. — [csrf](concepts/csrf.md#interview-questions)
+- **D** Why does a header with the constant value `1` work? An attacker knows it. — [csrf](concepts/csrf.md#interview-questions)
+- **A** Cookies are SameSite=Lax. Why keep the header? — [csrf](concepts/csrf.md#interview-questions)
+- **F** Does a mobile app calling the API with `Authorization: Bearer` need CSRF protection? — [csrf](concepts/csrf.md#interview-questions)
+- **A** Why is sign-out treated differently in HiveSpace? — [csrf](concepts/csrf.md#interview-questions)
 
 ## Outbox, inbox and reliable events
 
@@ -138,6 +175,16 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **F** Why must the hash change, the revocation and the event be in one transaction? — [FEAT-003 §6](features/FEAT-003-change-password.md#fundamentals)
 - **A** How is the security email made reliable and sent only once? — [FEAT-003 §6](features/FEAT-003-change-password.md#applied-about-this-project)
 - **F** Why send the code through an outbox instead of calling the email service directly? — [FEAT-006 §6](features/FEAT-006-email-code-sign-in.md#fundamentals)
+- **F** What does "at-least-once delivery" force on a consumer? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#fundamentals)
+- **F** Why is idempotency not enough against out-of-order events? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#fundamentals)
+- **A** A product is deactivated, then an older "active" snapshot arrives. What happens? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#applied-about-this-project)
+- **A** How does the Inventory relay guarantee a `StockChanged` is not lost? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#applied-about-this-project)
+- **D** Two relay instances run. What breaks? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#deep-dive-and-follow-ups)
+- **D** How do you handle events that arrive out of order? — [event-ordering](concepts/event-ordering.md#interview-questions)
+- **F** Why is the inbox not enough? — [event-ordering](concepts/event-ordering.md#interview-questions)
+- **F** A product is deleted and then an older update arrives. How do you stop it reappearing? — [event-ordering](concepts/event-ordering.md#interview-questions)
+- **D** Why not use `updated_at` instead of a version? — [event-ordering](concepts/event-ordering.md#interview-questions)
+- **F** Would Service Bus sessions have removed the need for versions? — [event-ordering](concepts/event-ordering.md#interview-questions)
 
 ## API authorization (IDOR, mass assignment)
 
@@ -161,10 +208,43 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **F** Is `PUT /v1/me/password` idempotent? — [FEAT-003 §6](features/FEAT-003-change-password.md#fundamentals)
 - **A** How does the 429 carry `Retry-After` when the endpoint throws? — [FEAT-006 §6](features/FEAT-006-email-code-sign-in.md#applied-about-this-project)
 - **D** Why keep the challenge id out of the URL? — [FEAT-006 §6](features/FEAT-006-email-code-sign-in.md#deep-dive-and-follow-ups)
+- **F** PUT or PATCH, and which is idempotent? — [put-vs-patch](concepts/put-vs-patch.md#interview-questions)
+- **A** How do you update one field in an API that forbids PATCH? — [put-vs-patch](concepts/put-vs-patch.md#interview-questions)
+- **D** The client got a timeout on a PUT. Can it retry? — [put-vs-patch](concepts/put-vs-patch.md#interview-questions)
+- **A** How do you tell "absent" from "null" in .NET? — [put-vs-patch](concepts/put-vs-patch.md#interview-questions)
+- **F** What is a value object, and how does it differ from an entity? — [value-objects](concepts/value-objects.md#interview-questions)
+- **F** What is "primitive obsession"? — [value-objects](concepts/value-objects.md#interview-questions)
+- **A** Why return violations instead of throwing? — [value-objects](concepts/value-objects.md#interview-questions)
+- **F** "Parse, don't validate": what does it mean here? — [value-objects](concepts/value-objects.md#interview-questions)
+- **D** Where do you put "this email is already in use"? — [value-objects](concepts/value-objects.md#interview-questions)
+
+## Contract-first and migrations
+
+- **F** What is contract-first, and what do you gain? — [contract-first-api](concepts/contract-first-api.md#interview-questions)
+- **A** How do you make sure the service follows the contract? — [contract-first-api](concepts/contract-first-api.md#interview-questions)
+- **F** Which API changes are breaking? — [contract-first-api](concepts/contract-first-api.md#interview-questions)
+- **A** Your standards say a breaking-change check runs in CI. Does it? — [contract-first-api](concepts/contract-first-api.md#interview-questions)
+- **F** How do you change a schema without downtime? — [database-migrations](concepts/database-migrations.md#interview-questions)
+- **D** Is adding a column to a table with 100 million rows safe? — [database-migrations](concepts/database-migrations.md#interview-questions)
+- **F** Should the app run migrations at start? — [database-migrations](concepts/database-migrations.md#interview-questions)
+- **F** Do you write `Down` migrations? — [database-migrations](concepts/database-migrations.md#interview-questions)
+- **F** How do you test migrations? — [database-migrations](concepts/database-migrations.md#interview-questions)
 
 ## Time zones
 
 - **F** Why validate "date of birth not in the future" in a specific time zone? — [FEAT-002 §6](features/FEAT-002-profile-and-language.md#fundamentals)
+- **F** How do you store dates and times? — [time-zones](concepts/time-zones.md#interview-questions)
+- **F** "Date of birth not in the future": why does a zone matter? — [time-zones](concepts/time-zones.md#interview-questions)
+- **F** What does `timestamptz` store? — [time-zones](concepts/time-zones.md#interview-questions)
+- **F** How do you test time rules? — [time-zones](concepts/time-zones.md#interview-questions)
+- **D** You add sellers in another country. What breaks? — [time-zones](concepts/time-zones.md#interview-questions)
+
+## Internationalisation
+
+- **F** How do you build an API that supports several languages? — [i18n](concepts/i18n.md#interview-questions)
+- **A** Profile, browser storage and `Accept-Language` disagree. Who wins? — [i18n](concepts/i18n.md#interview-questions)
+- **A** How does an email know the language? — [i18n](concepts/i18n.md#interview-questions)
+- **F** What breaks if you only translate the strings? — [i18n](concepts/i18n.md#interview-questions)
 
 ## Concurrency
 
@@ -178,6 +258,13 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **A** Ten wrong passwords arrive in parallel for one account. What happens? — [FEAT-005 §6](features/FEAT-005-account-hardening.md#applied-about-this-project)
 - **D** Why not hold a database row lock while you verify the password, instead of optimistic concurrency? — [FEAT-005 §6](features/FEAT-005-account-hardening.md#deep-dive-and-follow-ups)
 - **A** A wrong code must count on the challenge and on the account. How do you keep them consistent? — [FEAT-006 §6](features/FEAT-006-email-code-sign-in.md#applied-about-this-project)
+- **A** A product is being indexed while the category tree is replaced. How do you avoid a stale path? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#applied-about-this-project)
+- **F** Optimistic or pessimistic locking: how do you choose? — [concurrency-control](concepts/concurrency-control.md#interview-questions)
+- **A** Ten wrong passwords arrive together. How are all counted? — [concurrency-control](concepts/concurrency-control.md#interview-questions)
+- **F** You check that an email is free and then insert. What is wrong? — [concurrency-control](concepts/concurrency-control.md#interview-questions)
+- **D** What is `xmin`, and what are its limits? — [concurrency-control](concepts/concurrency-control.md#interview-questions)
+- **D** Reserve the last item in stock for two buyers. — [concurrency-control](concepts/concurrency-control.md#interview-questions)
+- **F** Why does read committed not prevent lost updates? — [concurrency-control](concepts/concurrency-control.md#interview-questions)
 
 ## Federated login and account linking
 
@@ -219,6 +306,26 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **A** Ten wrong passwords arrive in parallel. How do you count them all? — [account-lockout](concepts/account-lockout.md#interview-questions)
 - **D** Why not hold a row lock across the password check? — [account-lockout](concepts/account-lockout.md#interview-questions)
 - **F** Does NIST recommend account lockout? — [account-lockout](concepts/account-lockout.md#interview-questions)
+- **F** What should an audit log record, and what not? — [audit-logging](concepts/audit-logging.md#interview-questions)
+- **F** Audit log versus application log? — [audit-logging](concepts/audit-logging.md#interview-questions)
+- **D** Should a failed audit write block the user's action? — [audit-logging](concepts/audit-logging.md#interview-questions)
+- **D** An attacker got database access. Can you trust the audit table? — [audit-logging](concepts/audit-logging.md#interview-questions)
+- **A** How would you detect password spraying with this table? — [audit-logging](concepts/audit-logging.md#interview-questions)
+
+## Step-up authentication
+
+- **F** What is step-up authentication? Give an example. — [step-up-authentication](concepts/step-up-authentication.md#interview-questions)
+- **F** Why not use the token's `iat` or `exp`? — [step-up-authentication](concepts/step-up-authentication.md#interview-questions)
+- **F** How do you force a new sign-in with OIDC? — [step-up-authentication](concepts/step-up-authentication.md#interview-questions)
+- **A** Why does HiveSpace answer 403 and not 401? — [step-up-authentication](concepts/step-up-authentication.md#interview-questions)
+- **D** The account has no password and Google is down. Can the user set one? — [step-up-authentication](concepts/step-up-authentication.md#interview-questions)
+
+## Data minimisation
+
+- **A** What is data minimisation, and how does it show in your code? — [data-minimisation](concepts/data-minimisation.md#interview-questions)
+- **F** Is a SHA-256 of an email anonymous? — [data-minimisation](concepts/data-minimisation.md#interview-questions)
+- **D** Security wants IP addresses in the audit log. Privacy does not. Decide. — [data-minimisation](concepts/data-minimisation.md#interview-questions)
+- **A** How do you stop the next developer from adding the phone to an event? — [data-minimisation](concepts/data-minimisation.md#interview-questions)
 
 ## One-time codes and user enumeration
 
@@ -244,3 +351,71 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **D** Registration must say "email already in use". Doesn't that defeat everything else? — [user-enumeration](concepts/user-enumeration.md#interview-questions)
 - **A** How does HiveSpace keep an emailed-code flow from leaking existence across several steps? — [user-enumeration](concepts/user-enumeration.md#interview-questions)
 - **D** Is enumeration really a vulnerability, or just information? — [user-enumeration](concepts/user-enumeration.md#interview-questions)
+
+## Optimistic UI and graceful degradation
+
+- **F** What is optimistic UI, and when do you use it? — [optimistic-ui](concepts/optimistic-ui.md#interview-questions)
+- **A** The save fails. Roll back or not? — [optimistic-ui](concepts/optimistic-ui.md#interview-questions)
+- **F** The user clicks three times quickly. What can go wrong? — [optimistic-ui](concepts/optimistic-ui.md#interview-questions)
+- **F** Optimistic UI versus optimistic concurrency? — [optimistic-ui](concepts/optimistic-ui.md#interview-questions)
+- **F** A third-party dependency fails. How do you keep your app useful? — [graceful-degradation](concepts/graceful-degradation.md#interview-questions)
+- **F** Why is slow worse than down? — [graceful-degradation](concepts/graceful-degradation.md#interview-questions)
+- **F** When would you not use a fallback? — [graceful-degradation](concepts/graceful-degradation.md#interview-questions)
+- **D** Do you need a circuit breaker if you have timeouts? — [graceful-degradation](concepts/graceful-degradation.md#interview-questions)
+- **F** Should the health check fail when Google is down? — [graceful-degradation](concepts/graceful-degradation.md#interview-questions)
+
+## Full-text search
+
+- **F** What is full-text search, and why not `LIKE '%word%'`? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#fundamentals)
+- **F** What is an inverted index? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#fundamentals)
+- **A** How does a search for "ao khoac" find "Áo khoác"? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#applied-about-this-project)
+- **A** How is relevance computed? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#applied-about-this-project)
+- **D** Why not Elasticsearch or Azure AI Search from the start? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#deep-dive-and-follow-ups)
+- **D** What is the risk of declaring your own `IMMUTABLE` wrapper around `unaccent`? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#deep-dive-and-follow-ups)
+- **D** Design product search for a shop that already uses Postgres. — [full-text-search](concepts/full-text-search.md#interview-questions)
+- **F** Why must the query and the document use the same normalisation? — [full-text-search](concepts/full-text-search.md#interview-questions)
+- **F** A one-word search for a very common word is slow even with a GIN index. Why? — [full-text-search](concepts/full-text-search.md#interview-questions)
+- **D** How would you handle Vietnamese properly? — [full-text-search](concepts/full-text-search.md#interview-questions)
+- **F** What is the difference between `ts_rank` and `ts_rank_cd`? — [full-text-search](concepts/full-text-search.md#interview-questions)
+
+## Read models and event-fed projections
+
+- **F** What is a read model? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#fundamentals)
+- **A** What happens if Catalog is down when Search-AI starts? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#applied-about-this-project)
+- **D** `CategoryTreeChanged` arrives while Catalog is down. What happens to it? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#deep-dive-and-follow-ups)
+- **D** How would you rebuild this read model in production, where you cannot reset? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#deep-dive-and-follow-ups)
+- **F** What is event-carried state transfer, and when would you use it? — [event-carried-state-transfer](concepts/event-carried-state-transfer.md#interview-questions)
+- **F** Thin or fat events? — [event-carried-state-transfer](concepts/event-carried-state-transfer.md#interview-questions)
+- **A** Events arrive out of order. How do you keep the copy right? — [event-carried-state-transfer](concepts/event-carried-state-transfer.md#interview-questions)
+- **F** Why not let the other service read your database? — [event-carried-state-transfer](concepts/event-carried-state-transfer.md#interview-questions)
+- **D** A user asks for their data to be deleted. What now? — [event-carried-state-transfer](concepts/event-carried-state-transfer.md#interview-questions)
+
+## Indexing, query performance and pagination
+
+- **F** Offset paging versus keyset (cursor) paging? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#fundamentals)
+- **F** What do p50, p95 and p99 mean, and why not the average? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#fundamentals)
+- **A** How do you search a category including all its sub-categories without recursion at query time? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#applied-about-this-project)
+- **A** Why does the price filter check variants instead of `min_price`/`max_price`? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#applied-about-this-project)
+- **D** Your search gets slow at 10 million products. Where first? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#deep-dive-and-follow-ups)
+- **D** The count and the page are two statements. Can they disagree? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#deep-dive-and-follow-ups)
+- **D** Why would the database ignore your index? — [database-indexing](concepts/database-indexing.md#interview-questions)
+- **F** How do you order the columns of a composite index? — [database-indexing](concepts/database-indexing.md#interview-questions)
+- **F** What is the cost of an index? — [database-indexing](concepts/database-indexing.md#interview-questions)
+- **D** A slow query in production: what do you do? — [database-indexing](concepts/database-indexing.md#interview-questions)
+- **F** Why is GIN right for full-text search? — [database-indexing](concepts/database-indexing.md#interview-questions)
+- **D** Offset or cursor for an infinite-scroll feed? — [pagination](concepts/pagination.md#interview-questions)
+- **F** Why must the sort be unique? — [pagination](concepts/pagination.md#interview-questions)
+- **F** How would you do keyset paging by price? — [pagination](concepts/pagination.md#interview-questions)
+- **D** The total is slow on millions of matches. Options? — [pagination](concepts/pagination.md#interview-questions)
+- **F** What can a user see go wrong with offset paging on a live list? — [pagination](concepts/pagination.md#interview-questions)
+
+## gRPC
+
+- **F** What are the gRPC call types, and when is server streaming useful? — [FEAT-018 §6](features/FEAT-018-keyword-search-category-browse-and-home.md#fundamentals)
+## Testing
+
+- **F** Stub, mock, fake: what is the difference? — [test-doubles](concepts/test-doubles.md#interview-questions)
+- **A** How do you test Google sign-in? — [test-doubles](concepts/test-doubles.md#interview-questions)
+- **F** When should you not use a double? — [test-doubles](concepts/test-doubles.md#interview-questions)
+- **D** All tests are green. How do you know that a fake is not lying? — [test-doubles](concepts/test-doubles.md#interview-questions)
+- **F** How do you test "the link expires after 24 hours"? — [test-doubles](concepts/test-doubles.md#interview-questions)

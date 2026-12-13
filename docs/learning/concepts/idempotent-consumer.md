@@ -82,7 +82,7 @@ sequenceDiagram
     N->>DB: COMMIT
     N-->>B: ack
     B->>N: deliver E1 again (lost ack, or producer duplicate)
-    N->>DB: BEGIN; INSERT ... ON CONFLICT DO NOTHING RETURNING event_id
+    N->>DB: BEGIN, INSERT ... ON CONFLICT DO NOTHING RETURNING event_id
     DB-->>N: 0 rows → duplicate
     N->>DB: ROLLBACK (nothing else runs)
     N-->>B: ack

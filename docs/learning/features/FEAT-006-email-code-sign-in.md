@@ -72,7 +72,7 @@ sequenceDiagram
     end
     U->>GW: "POST /v1/users/sign-in/code {challengeId, code, returnUrl}"
     GW->>ID: "relay"
-    ID->>DB: "challenge by id; lockout row"
+    ID->>DB: "challenge by id, lockout row"
     alt "ended / expired / locked"
         ID-->>U: "401 challenge_ended / 401 code_expired / 423 account_locked (code not compared)"
     else "wrong code"

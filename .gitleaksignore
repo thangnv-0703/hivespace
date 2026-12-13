@@ -1,0 +1,3 @@
+# Single findings checked by hand and known not to be secrets (NFR-SEC-007): commit:file:rule:line.
+# Sample token in a learning note (base64url of bytes 0x00..0x1F), shortened in the next commit (history only).
+d611951e3a5b5a25483b58726e44af4dc6eb46d8:docs/learning/concepts/secure-random-tokens.md:generic-api-key:95

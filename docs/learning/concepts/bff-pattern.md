@@ -101,7 +101,7 @@ sequenceDiagram
     B->>F: 3. GET /bff/callback?code=...
     F->>AS: POST /connect/token (code, verifier, secret)
     AS-->>F: access + refresh + id token
-    F-->>B: 4. Set-Cookie: hs.bff.stf=(encrypted); HttpOnly; SameSite=Lax  + 302 /cart
+    F-->>B: 4. Set-Cookie: hs.bff.stf=(encrypted), HttpOnly, SameSite=Lax, then 302 /cart
     B->>F: 5. GET /bff/user (cookie sent automatically)
     F-->>B: {"isAuthenticated":true,"displayName":"An",...}  (no token)
     B->>F: 6. POST /v1/orders (cookie + X-HS-CSRF: 1)

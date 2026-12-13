@@ -99,7 +99,7 @@ sequenceDiagram
     ID-->>U: "204 + Set-Cookie hs.idp (new pwd_at)"
     U->>GW: "POST /bff/session/refresh"
     GW->>ID: "POST /connect/token (A's old refresh token)"
-    ID-->>GW: "new tokens; old one now redeemed"
+    ID-->>GW: "new tokens, old one now redeemed"
     GW-->>U: "200 /bff/user body"
     ID->>SB: "relay PasswordChanged"
     SB->>NT: "deliver"

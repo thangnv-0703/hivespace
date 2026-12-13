@@ -75,7 +75,7 @@ sequenceDiagram
     actor I as "Dũng's inbox"
 
     D->>ID: "POST /v1/users/sign-in/code-challenges {email}"
-    ID->>DB: "end open challenges; insert {id, sha256(email), sha256(id‖code), expires +5 min}"
+    ID->>DB: "end open challenges, insert {id, sha256(email), sha256(id‖code), expires +5 min}"
     ID->>N: "outbox → SignInCodeRequested {code, expiresAt}"
     ID-->>D: "201 {challengeId, expiresAt, resendAvailableAt}"
     N->>I: "Your HiveSpace sign-in code: 482915"

@@ -219,7 +219,7 @@ sequenceDiagram
     Cmd->>H: "HandleAsync(source)"
     H->>R: "read + clean files"
     R-->>H: "CategoryTreeSource + file problems"
-    H->>DB: "BEGIN; pg_advisory_xact_lock(tree)"
+    H->>DB: "BEGIN, pg_advisory_xact_lock(tree)"
     H->>DB: "read current tree, categories with products"
     H->>D: "Compute(current, source, used)"
     D-->>H: "problems or change set"
@@ -230,7 +230,7 @@ sequenceDiagram
         H->>DB: "ROLLBACK"
         H-->>Cmd: "Unchanged report"
     else "changes"
-        H->>DB: "apply rows, outbox CategoryTreeChanged; COMMIT"
+        H->>DB: "apply rows, outbox CategoryTreeChanged, COMMIT"
         H-->>Cmd: "Applied report"
     end
     Cmd-->>Op: "report, exit 0 / 2"

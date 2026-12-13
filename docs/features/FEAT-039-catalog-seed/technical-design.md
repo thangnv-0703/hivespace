@@ -239,7 +239,7 @@ sequenceDiagram
     IDB-->>SB: "ShopRegistered, ShopChanged (running identity relays)"
     SB-->>CDB: "catalog inbox: shop snapshots"
     AH->>CAT: "4. seed-products"
-    CAT->>CDB: "wait for ready snapshots; hold shared tree lock"
+    CAT->>CDB: "wait for ready snapshots, hold shared tree lock"
     CAT->>CDB: "per product: product, variants, ProductChanged, VariantCreated x N"
     CAT-->>AH: "report, exit 0"
     CDB-->>SB: "ProductChanged, VariantCreated (running catalog relays)"
