@@ -92,7 +92,7 @@ POST /v1/users/verify-email HTTP/1.1
 Content-Type: application/json
 X-HS-CSRF: 1
 
-{"token":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"}
+{"token":"AAECAwQF..."}
 ```
 
 ```http
