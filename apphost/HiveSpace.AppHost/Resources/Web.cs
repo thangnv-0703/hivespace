@@ -1,3 +1,4 @@
+using Aspire.Hosting.Dotnet;
 using Aspire.Hosting.JavaScript;
 
 namespace HiveSpace.AppHost.Resources;
@@ -52,7 +53,7 @@ internal static class WebExtensions
         return name;
     }
 
-    public static IResourceBuilder<ProjectResource> AddGateway(
+    public static IResourceBuilder<DotnetProjectResource> AddGateway(
         this IDistributedApplicationBuilder builder,
         InfrastructureResources infra,
         DotnetResources dotnet,
@@ -60,7 +61,7 @@ internal static class WebExtensions
         PythonResources python,
         WebResources web)
     {
-        var gateway = builder.AddProject<Projects.Gateway>("gateway")
+        var gateway = builder.AddDotnetProject("gateway", "../../gateway/src/Gateway/Gateway.csproj")
             .WithExternalHttpEndpoints()
             .WithReference(dotnet.Catalog)
             .WithReference(dotnet.Identity)

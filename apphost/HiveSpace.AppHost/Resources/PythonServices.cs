@@ -1,3 +1,4 @@
+using Aspire.Hosting.Dotnet;
 using Aspire.Hosting.Python;
 
 namespace HiveSpace.AppHost.Resources;
@@ -8,7 +9,7 @@ internal static class PythonServicesExtensions
 {
     /// <summary>Python services (ADR-0016), FastAPI under uvicorn, environments managed by uv.</summary>
     public static PythonResources AddPythonServices(
-        this IDistributedApplicationBuilder builder, InfrastructureResources infra, IResourceBuilder<ProjectResource> catalog)
+        this IDistributedApplicationBuilder builder, InfrastructureResources infra, IResourceBuilder<DotnetProjectResource> catalog)
     {
         var notificationDb = infra.Postgres.AddDatabase("notificationdb");
         builder.AddUvicornApp("notification", "../../services/notification", "notification.main:app")

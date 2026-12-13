@@ -23,6 +23,5 @@ pascal:
 _message_after_copy: |
   Generated services/{{ name }}. Shared files are not edited by the template; add these by hand:
     1. HiveSpace.slnx: the projects under services/{{ name }}/
-    2. apphost/HiveSpace.AppHost/HiveSpace.AppHost.csproj: <ProjectReference Include="..\..\services\{{ name }}\src\{{ pascal }}.Api\{{ pascal }}.Api.csproj" />
-    3. apphost/HiveSpace.AppHost/Resources/DotnetServices.cs: builder.AddProject<Projects.{{ pascal }}_Api>("{{ name }}").WithHttpEndpoint()   (the template ships no launchSettings.json)
-    4. gateway/src/Gateway/appsettings.json: a route /v1/{{ name }}/{**rest} and a cluster http://{{ name }}
+    2. apphost/HiveSpace.AppHost/Resources/DotnetServices.cs: builder.AddDotnetProject("{{ name }}", "../../services/{{ name }}/src/{{ pascal }}.Api/{{ pascal }}.Api.csproj").WithHttpEndpoint()   (the template ships no launchSettings.json)
+    3. gateway/src/Gateway/appsettings.json: a route /v1/{{ name }}/{**rest} and a cluster http://{{ name }}

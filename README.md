@@ -8,7 +8,7 @@ A Shopee-inspired multi-seller marketplace, built by one person as a learning an
 
 | Folder | What | Stack |
 | :-- | :-- | :-- |
-| `apphost/` | Aspire AppHost (runs everything locally) and ServiceDefaults | .NET 10, Aspire 13.6 |
+| `apphost/` | Aspire AppHost (runs everything locally) and ServiceDefaults | .NET 10, Aspire 17.0 |
 | `gateway/` | Gateway and backend-for-frontend; serves both SPAs from one origin | .NET, YARP |
 | `services/catalog`, `identity`, `order`, `payment`, `media` | .NET services | .NET 10 |
 | `services/inventory`, `cart` | Go services | Go 1.26 |
