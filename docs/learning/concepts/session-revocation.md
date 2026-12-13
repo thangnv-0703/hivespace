@@ -71,7 +71,7 @@ sequenceDiagram
     actor M as "Mallory (browser B)"
 
     A->>ID: "PUT /v1/me/password (Bearer token with oi_au_id = auth-A)"
-    ID->>DB: "one tx: new hash; authorizations != auth-A → revoked; their tokens → revoked"
+    ID->>DB: "one tx: new hash, authorizations != auth-A → revoked, their tokens → revoked"
     ID-->>A: "204 + new hs.idp (pwd_at = new stamp)"
     A->>ID: "POST /connect/token (A's old refresh token)"
     ID-->>A: "new tokens (old refresh token now redeemed)"

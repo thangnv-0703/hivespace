@@ -58,29 +58,29 @@ Session A changes the password; session B is another browser or the seller centr
 
 ```mermaid
 sequenceDiagram
-    actor A as "Browser A (this session)"
-    participant GW as "Gateway / BFF"
-    participant ID as "Identity"
-    participant DB as "identitydb"
-    participant SB as "Service Bus"
-    participant NT as "Notification"
-    actor B as "Browser B (other session)"
+    actor A as Browser A (this session)
+    participant GW as Gateway / BFF
+    participant ID as Identity
+    participant DB as identitydb
+    participant SB as Service Bus
+    participant NT as Notification
+    actor B as Browser B (other session)
 
-    A->>GW: "PUT /v1/me/password (hs.bff.stf + hs.idp cookies, X-HS-CSRF: 1)"
-    GW->>ID: "same body + Authorization: Bearer (oi_au_id = A)"
-    ID->>ID: "verify current password (Argon2id), check policy on newPassword"
-    ID->>DB: "one tx: new hash + updated_at, revoke authorizations != A and their tokens, outbox row"
-    ID-->>A: "204 + Set-Cookie hs.idp (new pwd_at)"
-    A->>GW: "POST /bff/session/refresh"
-    GW->>ID: "POST /connect/token (A's pre-change refresh token)"
-    ID-->>GW: "new tokens; the old refresh token is now redeemed"
-    ID->>SB: "OutboxRelay publishes PasswordChanged"
-    SB->>NT: "deliver"
-    NT->>NT: "inbox + email_records, then send the email"
-    B->>GW: "any API call after its access token expires"
-    GW->>ID: "POST /connect/token (B's refresh token)"
-    ID-->>GW: "400 invalid_grant (authorization revoked)"
-    GW-->>B: "session cleared; /connect/authorize with the old hs.idp goes to /signin"
+    A->>GW: PUT /v1/me/password (hs.bff.stf + hs.idp cookies, X-HS-CSRF: 1)
+    GW->>ID: same body + Authorization: Bearer (oi_au_id = A)
+    ID->>ID: verify current password (Argon2id), check policy on newPassword
+    ID->>DB: one tx: new hash + updated_at, revoke authorizations != A and their tokens, outbox row
+    ID-->>A: 204 + Set-Cookie hs.idp (new pwd_at)
+    A->>GW: POST /bff/session/refresh
+    GW->>ID: POST /connect/token (A's pre-change refresh token)
+    ID-->>GW: new tokens, the old refresh token is now redeemed
+    ID->>SB: OutboxRelay publishes PasswordChanged
+    SB->>NT: deliver
+    NT->>NT: inbox + email_records, then send the email
+    B->>GW: any API call after its access token expires
+    GW->>ID: POST /connect/token (B's refresh token)
+    ID-->>GW: 400 invalid_grant (authorization revoked)
+    GW-->>B: session cleared, /connect/authorize with the old hs.idp goes to /signin
 ```
 
 ### 3.2 Walkthrough
