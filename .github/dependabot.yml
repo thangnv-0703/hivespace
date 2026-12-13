@@ -14,6 +14,18 @@ updates:
       # Listed first: a dependency joins the first group it matches.
       aspire: { patterns: ["Aspire.*", "CommunityToolkit.Aspire.*"] }
       dotnet: { update-types: [minor, patch] }
+    # These follow the .NET major version (10). Remove the rules when the repo moves to the next one.
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Bcl.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: gomod
     directories: [/libs/go, /services/inventory, /services/cart]
@@ -41,6 +53,9 @@ updates:
     # The types follow the Node version CI runs (24); raise both by hand.
     ignore:
       - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 crashes openapi-ts, which generates web/packages/api-client. Remove the rule once it works.
+      - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
