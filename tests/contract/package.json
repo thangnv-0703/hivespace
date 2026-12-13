@@ -12,7 +12,7 @@
     "@grpc/grpc-js": "^1.14.7",
     "@grpc/proto-loader": "^0.8.1",
     "@testcontainers/postgresql": "^11.0.0",
-    "@types/node": "^24.13.4",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.15.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
