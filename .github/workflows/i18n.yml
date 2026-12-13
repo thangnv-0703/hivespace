@@ -10,8 +10,8 @@ jobs:
   parity:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
       - name: vi/en key parity (NFR-L10N-004)
         run: uv run --no-project --with pyyaml python -I tools/scripts/i18n_parity.py .
       - name: catalog seed sample (FEAT-039)
