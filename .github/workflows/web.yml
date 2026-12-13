@@ -1,11 +1,7 @@
 name: web
 
 on:
-  push:
-    branches: [main]
-    paths: ["web/**", "docs/tokens.json", "docs/design.md", "contracts/openapi/**", ".github/workflows/web.yml"]
-  pull_request:
-    paths: ["web/**", "docs/tokens.json", "docs/design.md", "contracts/openapi/**", ".github/workflows/web.yml"]
+  workflow_call:
 
 permissions:
   contents: read

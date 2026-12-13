@@ -1,0 +1,148 @@
+name: ci
+
+# The only workflow with triggers (ADR-0029). `changes` works out which components a change affects, the jobs below run
+# one reusable workflow per stack for them, and `gate` is the one check a pull request needs to merge.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # runs everything
+
+permissions:
+  contents: read
+
+# A new push replaces the run of the same pull request. Runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      dotnet: ${{ steps.select.outputs.dotnet }}
+      go: ${{ steps.select.outputs.go }}
+      python: ${{ steps.select.outputs.python }}
+      contract: ${{ steps.select.outputs.contract }}
+      run: ${{ steps.select.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          filters: .github/ci-filters.yml
+      - name: Select components
+        id: select
+        env:
+          MATCHED: ${{ steps.filter.outputs.changes || 'all' }}
+        run: |
+          uv run --no-project --with pyyaml python -I tools/scripts/ci_components.py . "$MATCHED" "$GITHUB_STEP_SUMMARY" > selected.txt
+          cat selected.txt
+          cat selected.txt >> "$GITHUB_OUTPUT"
+
+  security:
+    uses: ./.github/workflows/security.yml
+
+  test-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: No skipped or focused tests (dev-standards §9.3)
+        run: uv run --no-project python -I tools/scripts/check_test_skips.py .
+
+  dotnet-checks:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.run), 'dotnet-checks')
+    uses: ./.github/workflows/dotnet-checks.yml
+
+  dotnet:
+    needs: changes
+    if: needs.changes.outputs.dotnet != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        component: ${{ fromJSON(needs.changes.outputs.dotnet) }}
+    uses: ./.github/workflows/dotnet-service.yml
+    with:
+      component: ${{ matrix.component }}
+
+  go:
+    needs: changes
+    if: needs.changes.outputs.go != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.changes.outputs.go) }}
+    uses: ./.github/workflows/go-service.yml
+    with:
+      module: ${{ matrix.module }}
+
+  python:
+    needs: changes
+    if: needs.changes.outputs.python != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.python) }}
+    uses: ./.github/workflows/python-service.yml
+    with:
+      service: ${{ matrix.service }}
+
+  web:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.run), 'web')
+    uses: ./.github/workflows/web.yml
+
+  contracts:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.run), 'contracts')
+    uses: ./.github/workflows/contracts.yml
+
+  i18n:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.run), 'i18n')
+    uses: ./.github/workflows/i18n.yml
+
+  contract-tests:
+    needs: changes
+    if: needs.changes.outputs.contract != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.contract) }}
+    uses: ./.github/workflows/contract-tests.yml
+    with:
+      service: ${{ matrix.service }}
+
+  full-stack:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.run), 'system') || contains(fromJSON(needs.changes.outputs.run), 'e2e')
+    uses: ./.github/workflows/system.yml
+    with:
+      system: ${{ contains(fromJSON(needs.changes.outputs.run), 'system') }}
+      e2e: ${{ contains(fromJSON(needs.changes.outputs.run), 'e2e') }}
+
+  # Every job above must be listed in `needs`, or its failure does not block a merge.
+  gate:
+    if: always()
+    needs: [changes, security, test-integrity, dotnet-checks, dotnet, go, python, web, contracts, i18n, contract-tests, full-stack]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was not needed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          {
+            echo "| Job | Result |"
+            echo "| :-- | :-- |"
+            jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"' <<< "$NEEDS"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          # These three always run. A skipped one means something went wrong, not that it was not needed.
+          jq -e '(.changes.result == "success") and (.security.result == "success") and (."test-integrity".result == "success")
+                 and all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS" > /dev/null

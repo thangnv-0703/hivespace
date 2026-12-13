@@ -1,11 +1,7 @@
 name: i18n
 
 on:
-  push:
-    branches: [main]
-    paths: ["contracts/errors/**", "web/**/locales/**", "tools/scripts/**", "tools/datagen/**", "data/catalog-seed/**", ".github/workflows/i18n.yml"]
-  pull_request:
-    paths: ["contracts/errors/**", "web/**/locales/**", "tools/scripts/**", "tools/datagen/**", "data/catalog-seed/**", ".github/workflows/i18n.yml"]
+  workflow_call:
 
 permissions:
   contents: read
@@ -20,5 +16,5 @@ jobs:
         run: uv run --no-project --with pyyaml python -I tools/scripts/i18n_parity.py .
       - name: catalog seed sample (FEAT-039)
         run: uv run --no-project python -I tools/scripts/check_seed_sample.py .
-      - name: seed sample check and dataset generator tests
-        run: uv run --no-project --with pytest python -I -m pytest tools/scripts/tests -q
+      - name: script tests (seed sample check, dataset generator, CI component selection, test skips)
+        run: uv run --no-project --with pytest --with pyyaml python -I -m pytest tools/scripts/tests -q

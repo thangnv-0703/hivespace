@@ -562,6 +562,7 @@ Each ADR is a file in `docs/adr/`.
 | [0024](adr/0024-port-ui-subset-from-reference.md) | Port a UI subset from the reference shared package instead of consuming it | Accepted |
 | [0027](adr/0027-seller-centre-own-host-and-oidc-client.md) | Seller centre on its own host, with its own OIDC client | Accepted |
 | [0028](adr/0028-shared-dotnet-building-blocks.md) | Shared .NET building blocks (Abstractions, Errors, Messaging) taken from Identity | Accepted |
+| [0029](adr/0029-ci-components-and-one-gate.md) | CI per component, with one entry workflow and one gate | Accepted |
 
 ## 10. Quality scenarios
 

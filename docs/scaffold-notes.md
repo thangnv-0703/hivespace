@@ -57,8 +57,7 @@ Key package versions are pinned centrally in `Directory.Packages.props`, `go.mod
 | EF Core Design 10.0.15 | Conflicted with the 10.0.14 that Npgsql/Aspire pull in | Pinned 10.0.14 |
 | Python stubs under `hivespace_contracts/` package | Generated grpc code imports `hivespace.*` absolutely | Generated at `src/` root; distribution `hivespace-contracts`, package `hivespace` |
 | uv workspace at the repo root (repo-structure §2) | Aspire's `AddUvicornApp(...).WithUv()` expects the venv in the service folder | Per-service uv projects with path dependencies; no root `pyproject.toml`. Candidate amendment to repo-structure §2 |
-| One workflow per deployable (repo-structure §2) | Same jobs per stack | One path-filtered workflow per stack plus contracts, i18n, security, smoke. Candidate amendment |
-| Copier templates edit workflow files | Shared files must not be edited by templates | Templates do not write workflows; per-stack workflows cover new services by path |
+| Copier templates edit workflow files | Shared files must not be edited by templates | Templates do not write workflows; a new service needs an entry in `.github/ci-filters.yml`, and CI fails without one (ADR-0029) |
 | Gateway random dev port | Playwright and docs need a stable URL | Gateway pinned to http://localhost:5080 in its launch profile |
 | `pnpm` on PATH runs on Node 24 | The global `pnpm` lives in nvm's **Node 20.18** folder and its shim runs Node 20, so pnpm skipped native bindings that need Node ≥ 20.19 (Rolldown, oxlint) and Vite failed | Locally ran `npx -y pnpm@9.15.9 …` on Node 24. **Machine fix (user):** install pnpm under Node 24 (`npm i -g pnpm@9.15.9` while Node 24 is active, or `corepack enable`) |
 | Go Testcontainers find Docker by default | On Docker Desktop for Windows the Ryuk reaper container died at start | Set `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock` (and `MSYS_NO_PATHCONV=1` in Git Bash). .NET Testcontainers needed nothing |

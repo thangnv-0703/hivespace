@@ -31,10 +31,10 @@ Feature: View and edit my profile and language
     When the user saves the profile with name "", phone "12345", gender "x" and date of birth tomorrow
     Then the response status is 400
     And the error code is "common.validation_failed"
-    And the details include "display_name_required"
-    And the details include "phone_invalid"
-    And the details include "gender_invalid"
-    And the details include "date_of_birth_in_future"
+    And the details include "identity.display_name_required" at "displayName"
+    And the details include "identity.phone_invalid" at "phone"
+    And the details include "identity.gender_invalid" at "gender"
+    And the details include "identity.date_of_birth_in_future" at "dateOfBirth"
     When the user reads the profile
     Then the profile has email "an@example.com", display name "An Nguyen" and language "vi"
 
@@ -68,9 +68,26 @@ Feature: View and edit my profile and language
     Given a signed-in user with email "an@example.com" and name "An Nguyen"
     When the user saves the profile with an extra email key "other@example.com"
     Then the response status is 400
-    And the details include "email_read_only"
+    And the details are exactly "identity.email_read_only" at "email"
     When the user reads the profile
     Then the profile has email "an@example.com", display name "An Nguyen" and language "vi"
+
+  @operation:updateMyProfile @FR-PROF-003
+  Scenario: A missing key or a wrong type is a field error
+    Given a signed-in user with email "an@example.com" and name "An Nguyen"
+    When the user saves the profile with only a name
+    Then the response status is 400
+    When the user saves the profile with a number as the phone
+    Then the response status is 400
+    And the details are exactly "common.validation_failed" at "phone"
+
+  @operation:getMyProfile @FR-ROLE-004 @NFR-SEC-006
+  Scenario: A spoofed user header never changes whose profile is read
+    Given another user owns a shop named "Tiệm Bún Bò"
+    And a signed-in user with email "an@example.com" and name "An Nguyen"
+    When the user reads the profile with a spoofed X-User-Id of the other user
+    Then the response status is 200
+    And the profile belongs to the signed-in user
 
   @operation:updateMyProfile @FR-LOC-004
   Scenario: Errors come back in the request language
@@ -78,6 +95,9 @@ Feature: View and edit my profile and language
     When the user saves the profile in language "en" with name "", phone "12345", gender "x" and date of birth tomorrow
     Then the response status is 400
     And the error message is "Some fields are not valid. Check the highlighted fields."
+    And the message of the detail at "phone" is "Enter a Vietnamese phone number, for example 0912 345 678 or +84 912 345 678."
+    When the user saves the profile in language "vi" with name "", phone "12345", gender "x" and date of birth tomorrow
+    Then the message of the detail at "phone" is "Nhập số điện thoại Việt Nam, ví dụ 0912 345 678 hoặc +84 912 345 678."
 
   @operation:updateMyLanguage @FR-PROF-006 @FR-LOC-002
   Scenario: Saving a language persists it and repeating it is harmless
@@ -96,7 +116,7 @@ Feature: View and edit my profile and language
     Given a signed-in user with email "an@example.com" and name "An Nguyen"
     When the user saves the language "fr"
     Then the response status is 400
-    And the details include "language_unsupported"
+    And the details are exactly "identity.language_unsupported" at "language"
 
   @operation:getMyProfile @FR-AUTH-015
   Scenario Outline: Calls without a valid token are rejected

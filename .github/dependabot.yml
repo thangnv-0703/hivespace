@@ -1,0 +1,44 @@
+# Weekly dependency updates (dev-standards §10). CI tests each pull request; nothing merges by itself.
+# Minor and patch updates of a stack come together in one pull request; a major update gets its own.
+# Security updates are not delayed by `cooldown`, which keeps a release that is only days old out of the weekly batch.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "chore(deps)" }
+    groups:
+      dotnet: { update-types: [minor, patch] }
+
+  - package-ecosystem: gomod
+    directories: [/libs/go, /services/inventory, /services/cart]
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "chore(deps)" }
+    groups:
+      go: { update-types: [minor, patch] }
+
+  - package-ecosystem: uv
+    directories: [/services/notification, /services/search-ai]
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "chore(deps)" }
+    groups:
+      python: { update-types: [minor, patch] }
+
+  - package-ecosystem: npm
+    directories: [/web, /tests/contract, /tests/e2e]
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "chore(deps)" }
+    groups:
+      node: { update-types: [minor, patch] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "ci(deps)" }
+    groups:
+      actions: { update-types: [minor, patch] }

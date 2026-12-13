@@ -54,10 +54,8 @@ export async function create(world: ContractWorld, { language, token, key }: Sen
   if (idempotencyKey) headers['idempotency-key'] = idempotencyKey
   if (language) headers['accept-language'] = language
   world.idempotencyKey = idempotencyKey ?? undefined
-  world.response = await fetch(`${world.service.baseUrl}/v1/seller/products`, { method: 'POST', headers, body: JSON.stringify(world.product) })
-  const text = await world.response.text()
-  world.body = text.length > 0 ? JSON.parse(text) : undefined
-  if (world.response.status === 201 && world.firstProductBody === undefined) world.firstProductBody = world.body
+  await world.request('POST', '/v1/seller/products', headers, world.product)
+  if (world.response!.status === 201 && world.firstProductBody === undefined) world.firstProductBody = world.body
 }
 
 // ---- Given ----

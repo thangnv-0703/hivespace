@@ -5,13 +5,13 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
-using Testcontainers.PostgreSql;
+using Npgsql;
 using Xunit;
 
 namespace Identity.IntegrationTests;
 
-/// <summary>Boots Identity.Api against a real Postgres container; the broker is faked (the relay is removed).</summary>
-public sealed class IdentityApiFactory(string? googleAuthority = null, TimeProvider? clock = null) : WebApplicationFactory<Program>
+/// <summary>Boots Identity.Api on its own new database in the class's Postgres container; the broker is faked (the relay is removed).</summary>
+public sealed class IdentityApiFactory(PostgresFixture postgres, string? googleAuthority = null, TimeProvider? clock = null) : WebApplicationFactory<Program>
 {
     public const string GoogleClientId = "hivespace-google-test";
     public const string GoogleClientSecret = "google-test-secret"; // pragma: allowlist secret - test value
@@ -27,16 +27,16 @@ public sealed class IdentityApiFactory(string? googleAuthority = null, TimeProvi
     /// <summary>The server's signing key, so tests can mint a token with a changed claim (wrong audience).</summary>
     public ECDsa SigningKey { get; } = ECDsa.Create(ECCurve.NamedCurves.nistP256);
 
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg17").Build();
+    private string _connection = null!;
 
     /// <summary>Every log line the app wrote, after the app's own level filters (the log-capture test, AC-16).</summary>
     public CapturedLogs Logs { get; } = new();
 
-    public async Task StartAsync() => await _postgres.StartAsync();
+    public async Task StartAsync() => _connection = await postgres.NewDatabaseAsync();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseSetting("ConnectionStrings:identitydb", _postgres.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:identitydb", _connection);
         // A syntactically valid emulator string; the outbox relay is removed below so nothing connects.
         builder.UseSetting(
             "ConnectionStrings:messaging",
@@ -75,7 +75,9 @@ public sealed class IdentityApiFactory(string? googleAuthority = null, TimeProvi
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-        await _postgres.DisposeAsync();
+        // Every test has its own database, so its idle connections would add up in the shared container.
+        await using var connection = new NpgsqlConnection(_connection);
+        NpgsqlConnection.ClearPool(connection);
     }
 }
 
@@ -105,13 +107,13 @@ public sealed class CapturedLogs : ILoggerProvider
 }
 
 /// <summary>The shell endpoints every service answers (moved here from the template ping test).</summary>
-public sealed class ShellTests : IAsyncLifetime
+public sealed class ShellTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private IdentityApiFactory? _factory;
 
     public async ValueTask InitializeAsync()
     {
-        _factory = new IdentityApiFactory();
+        _factory = new IdentityApiFactory(postgres);
         await _factory.StartAsync();
     }
 

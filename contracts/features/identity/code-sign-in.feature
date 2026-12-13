@@ -23,6 +23,7 @@ Feature: Sign in with an email code
     When the visitor requests a sign-in code for "a@"
     Then the response status is 400
     And the error code is "common.validation_failed"
+    And the details name the field "email"
 
   @operation:requestSignInCode @FR-AUTH-033 @UC-029
   Scenario: A second request within 60 seconds is refused with the wait

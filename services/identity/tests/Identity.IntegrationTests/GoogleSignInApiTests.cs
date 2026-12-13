@@ -1,13 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using FakeIdp;
 using HiveSpace.BuildingBlocks.Messaging;
 using Identity.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
@@ -15,7 +14,7 @@ namespace Identity.IntegrationTests;
 /// FEAT-004 T5: Google sign-in through Identity's browser endpoints against the fake IdP (tools/fake-idp): AC-1, AC-2, AC-3 cookie
 /// part, AC-5, AC-6, AC-7, AC-10, AC-16.
 /// </summary>
-public sealed class GoogleSignInApiTests : IAsyncLifetime
+public sealed class GoogleSignInApiTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string BffCallback = IdentityApiFactory.Issuer + "/bff/callback";
     private FakeIdpServer _idp = null!;
@@ -26,7 +25,7 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _idp = await FakeIdpServer.StartAsync(IdentityApiFactory.GoogleClientId, IdentityApiFactory.GoogleClientSecret, IdentityApiFactory.GoogleCallback);
-        _factory = new IdentityApiFactory(_idp.Authority);
+        _factory = new IdentityApiFactory(postgres, _idp.Authority);
         await _factory.StartAsync();
     }
 
@@ -42,7 +41,7 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
         var email = NewGmail();
         var sub = Next("ok", email, "Chi Tran");
         using var browser = new GoogleBrowser(_factory, _idp);
-        var authorize = AuthorizeUrl();
+        var authorize = AuthorizeUrl(Pkce().Challenge);
 
         var run = await browser.SignInAsync(authorize);
 
@@ -67,7 +66,7 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
         var userId = await RegisterAsync(email, verified: true);
         Next("ok", email);
         using var browser = new GoogleBrowser(_factory, _idp);
-        var authorize = AuthorizeUrl();
+        var authorize = AuthorizeUrl(Pkce().Challenge);
 
         var run = await browser.SignInAsync(authorize);
 
@@ -92,19 +91,19 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
             Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
         }
 
-        Assert.StartsWith(BffCallback + "?code=", (await oldBrowser.GetAsync(AuthorizeUrl())).Location, StringComparison.Ordinal);
+        Assert.StartsWith(BffCallback + "?code=", (await oldBrowser.GetAsync(AuthorizeUrl(Pkce().Challenge))).Location, StringComparison.Ordinal);
 
         Next("ok", email);
         using var google = new GoogleBrowser(_factory, _idp);
-        var authorize = AuthorizeUrl();
+        var authorize = AuthorizeUrl(Pkce().Challenge);
         var run = await google.SignInAsync(authorize);
         Assert.Equal(authorize, run.FinalLocation);
 
-        var stale = await oldBrowser.GetAsync(AuthorizeUrl());
+        var stale = await oldBrowser.GetAsync(AuthorizeUrl(Pkce().Challenge));
         Assert.StartsWith("/signin?returnUrl=", stale.Location, StringComparison.Ordinal);
         Assert.Contains(stale.SetCookies, c => c.StartsWith("hs.idp=;", StringComparison.Ordinal));
         // The Google session itself (no pwd_at, no credential) keeps working.
-        Assert.StartsWith(BffCallback + "?code=", (await google.GetAsync(AuthorizeUrl())).Location, StringComparison.Ordinal);
+        Assert.StartsWith(BffCallback + "?code=", (await google.GetAsync(AuthorizeUrl(Pkce().Challenge))).Location, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -114,7 +113,7 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
         Next("ok", email);
         using var browser = new GoogleBrowser(_factory, _idp);
 
-        var run = await browser.SignInAsync(AuthorizeUrl());
+        var run = await browser.SignInAsync(AuthorizeUrl(Pkce().Challenge));
 
         var toGoogle = new Uri(run.ToGoogle!.Location!);
         Assert.Equal(_idp.Authority + "/authorize", toGoogle.GetLeftPart(UriPartial.Path));
@@ -164,7 +163,7 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
         var email = NewGmail();
         Next(outcome, email);
         using var browser = new GoogleBrowser(_factory, _idp);
-        var authorize = AuthorizeUrl();
+        var authorize = AuthorizeUrl(Pkce().Challenge);
         var before = await CountAllAsync();
 
         var run = await browser.SignInAsync(authorize);
@@ -179,8 +178,8 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
         using var browser = new GoogleBrowser(_factory, _idp);
         var before = await CountAllAsync();
 
-        var tampered = await browser.SignInAsync(AuthorizeUrl(), url => url.Replace("state=", "state=x", StringComparison.Ordinal));
-        var missing = await browser.SignInAsync(AuthorizeUrl(), url => System.Text.RegularExpressions.Regex.Replace(url, "&?state=[^&]*", string.Empty));
+        var tampered = await browser.SignInAsync(AuthorizeUrl(Pkce().Challenge), url => url.Replace("state=", "state=x", StringComparison.Ordinal));
+        var missing = await browser.SignInAsync(AuthorizeUrl(Pkce().Challenge), url => System.Text.RegularExpressions.Regex.Replace(url, "&?state=[^&]*", string.Empty));
 
         // Without a readable state there is no returnUrl to keep.
         Assert.Equal("/signin?error=identity.external_login_failed", tampered.FinalLocation);
@@ -193,7 +192,7 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
     {
         Next("ok", NewGmail());
         using var browser = new GoogleBrowser(_factory, _idp);
-        var authorize = AuthorizeUrl();
+        var authorize = AuthorizeUrl(Pkce().Challenge);
         var first = await browser.CallbackUrlAsync(authorize);
         var second = await browser.CallbackUrlAsync(authorize);
         var before = await CountAllAsync();
@@ -218,7 +217,7 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
 
         Next("ok", email, sub: "another-subject-" + Guid.NewGuid().ToString("N"));
         using var browser = new GoogleBrowser(_factory, _idp);
-        var authorize = AuthorizeUrl();
+        var authorize = AuthorizeUrl(Pkce().Challenge);
         var before = await CountAllAsync();
 
         var run = await browser.SignInAsync(authorize);
@@ -263,9 +262,9 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
         var email = NewGmail();
         Next("ok", email);
         using var browser = new GoogleBrowser(_factory, _idp);
-        var ok = await browser.SignInAsync(AuthorizeUrl());
+        var ok = await browser.SignInAsync(AuthorizeUrl(Pkce().Challenge));
         Next(Outcomes.BadSignature, email);
-        var failed = await browser.SignInAsync(AuthorizeUrl());
+        var failed = await browser.SignInAsync(AuthorizeUrl(Pkce().Challenge));
 
         var logs = _factory.Logs.Text;
         Assert.Contains("External sign-in with google succeeded", logs, StringComparison.Ordinal);
@@ -308,15 +307,6 @@ public sealed class GoogleSignInApiTests : IAsyncLifetime
         var query = url.Contains('?', StringComparison.Ordinal) ? url[(url.IndexOf('?', StringComparison.Ordinal) + 1)..] : string.Empty;
         var parsed = System.Web.HttpUtility.ParseQueryString(query);
         return parsed.AllKeys.Where(k => k is not null).ToDictionary(k => k!, k => parsed[k]);
-    }
-
-    private static string AuthorizeUrl()
-    {
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"))))
-            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        return $"/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-            + $"&redirect_uri={Uri.EscapeDataString(BffCallback)}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-            + $"&code_challenge={challenge}&code_challenge_method=S256";
     }
 
     private async Task<Guid> RegisterAsync(string email, bool verified)

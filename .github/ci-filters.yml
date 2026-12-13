@@ -1,0 +1,147 @@
+# Which paths affect which CI component (ADR-0029). Read by dorny/paths-filter and tools/scripts/ci_components.py.
+#
+# - <stack>.<component> becomes one matrix entry of that stack's job; a key without a dot is a single job.
+# - Keys starting with "_" are shared lists, reused through YAML anchors; they select nothing themselves.
+# - List every file outside the component's folder that its build or tests read, not only its own code.
+# - Every folder under services/ needs a key (checked in CI).
+
+# Any of these runs everything.
+_all:
+  - ".github/workflows/**"
+  - ".github/ci-filters.yml"
+  - "tools/scripts/ci_components.py"
+  - "scripts/ci-dotnet-test.sh"
+
+_dotnet: &dotnet
+  - "libs/dotnet/**"
+  - "apphost/HiveSpace.ServiceDefaults/**"
+  - "contracts/errors/**" # embedded in HiveSpace.BuildingBlocks.Errors
+  - "*.props"
+  - "global.json"
+  - ".editorconfig"
+
+_go: &go
+  - "libs/go/**"
+  - "go.work"
+  - "go.work.sum"
+  - ".golangci.yml"
+
+_python: &python
+  - "libs/python/**"
+  - "contracts/errors/**" # read at run time by hivespace_common.errors
+  - "ruff.toml"
+
+dotnet.catalog: &catalog
+  - *dotnet
+  - "services/catalog/**"
+  - "contracts/proto/**"
+  - "contracts/events/**"
+  - "data/**"
+dotnet.identity: &identity
+  - *dotnet
+  - "services/identity/**"
+  - "contracts/events/**"
+  - "tools/fake-idp/**"
+dotnet.order:
+  - *dotnet
+  - "services/order/**"
+dotnet.payment:
+  - *dotnet
+  - "services/payment/**"
+dotnet.media:
+  - *dotnet
+  - "services/media/**"
+dotnet.gateway:
+  - *dotnet
+  - "gateway/**"
+dotnet.libs:
+  - *dotnet
+dotnet.fake-idp:
+  - *dotnet
+  - "tools/fake-idp/**"
+
+dotnet-checks:
+  - *dotnet
+  - "apphost/**"
+  - "gateway/**"
+  - "services/catalog/**"
+  - "services/identity/**"
+  - "services/order/**"
+  - "services/payment/**"
+  - "services/media/**"
+  - "tools/fake-idp/**"
+  - "tests/system/**"
+  - "HiveSpace.slnx"
+
+go.inventory:
+  - *go
+  - "services/inventory/**"
+  - "contracts/events/**"
+go.cart:
+  - *go
+  - "services/cart/**"
+go.libs:
+  - *go
+
+python.notification:
+  - *python
+  - "services/notification/**"
+  - "contracts/events/**"
+python.search-ai: &search-ai
+  - *python
+  - "services/search-ai/**"
+
+contract.identity:
+  - *identity
+  - "contracts/features/identity/**"
+  - "contracts/openapi/identity.yaml"
+  - "tests/contract/**"
+contract.catalog:
+  - *catalog
+  - "contracts/features/catalog/**"
+  - "contracts/openapi/catalog.yaml"
+  - "tests/contract/**"
+contract.search-ai:
+  - *search-ai
+  - "contracts/features/search-ai/**"
+  - "contracts/openapi/search-ai.yaml"
+  - "contracts/proto/**" # the runner's fake Catalog
+  - "tests/contract/**"
+
+web:
+  - "web/**"
+  - "contracts/openapi/**"
+  - "docs/tokens.json"
+  - "docs/design.md"
+
+contracts:
+  - "contracts/**"
+  - "libs/go/gen/**"
+  - "libs/python/hivespace_contracts/**"
+
+i18n:
+  - "contracts/errors/**"
+  - "web/**/locales/**"
+  - "tools/scripts/**"
+  - "tools/datagen/**"
+  - "data/catalog-seed/**"
+
+_stack: &stack
+  - "services/**"
+  - "gateway/**"
+  - "apphost/**"
+  - "libs/**"
+  - "contracts/**"
+  - "data/**"
+  - "tools/fake-idp/**"
+  - "tools/datagen/**"
+  - "*.props"
+  - "global.json"
+  - "go.work"
+system:
+  - *stack
+  - "tests/system/**"
+e2e:
+  - *stack
+  - "tests/e2e/**"
+  - "web/**"

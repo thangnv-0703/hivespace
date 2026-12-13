@@ -145,6 +145,18 @@ When('the user saves the profile with an extra email key {string}', async functi
   await this.put('/v1/me/profile', { ...complete, email })
 })
 
+When('the user saves the profile with only a name', async function (this: ContractWorld) {
+  await this.put('/v1/me/profile', { displayName: 'An Nguyen' })
+})
+
+When('the user saves the profile with a number as the phone', async function (this: ContractWorld) {
+  await this.put('/v1/me/profile', { ...complete, phone: 912345678 })
+})
+
+When('the user reads the profile with a spoofed X-User-Id of the other user', async function (this: ContractWorld) {
+  await this.send('GET', '/v1/me/profile', undefined, undefined, undefined, this.otherUserId)
+})
+
 When('the user changes the password from {string} to {string}', async function (this: ContractWorld, currentPassword: string, newPassword: string) {
   await this.put('/v1/me/password', { currentPassword, newPassword })
 })
@@ -187,6 +199,10 @@ Then('the profile has display name {string}, phone {string}, gender {string} and
     { displayName: this.body.displayName, phone: this.body.phone, gender: this.body.gender, dateOfBirth: this.body.dateOfBirth },
     { displayName, phone, gender, dateOfBirth },
   )
+})
+
+Then('the profile belongs to the signed-in user', function (this: ContractWorld) {
+  assert.equal(this.body.userId, this.userId)
 })
 
 Then('the language in the response is {string}', function (this: ContractWorld, language: string) {

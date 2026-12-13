@@ -1,11 +1,14 @@
-name: python
+name: python-service
+
+# One Python service. ci.yml calls it once per affected service (ADR-0029).
 
 on:
-  push:
-    branches: [main]
-    paths: ["services/notification/**", "services/search-ai/**", "libs/python/**", "ruff.toml", ".github/workflows/python.yml"]
-  pull_request:
-    paths: ["services/notification/**", "services/search-ai/**", "libs/python/**", "ruff.toml", ".github/workflows/python.yml"]
+  workflow_call:
+    inputs:
+      service:
+        description: folder name under services/
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -13,12 +16,9 @@ permissions:
 jobs:
   lint-test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        service: [notification, search-ai]
     defaults:
       run:
-        working-directory: services/${{ matrix.service }}
+        working-directory: services/${{ inputs.service }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

@@ -46,7 +46,8 @@
 │  └─ system/                    cross-service risk tests (saga failure injection, triple callback,
 │                                duplicate events), booted through Aspire.Hosting.Testing
 ├─ docs/
-├─ .github/workflows/            one workflow per deployable + contracts, i18n, security, smoke
+├─ .github/                      ci-filters.yml (what affects what) and workflows/: ci.yml is the entry point and calls
+│                                one reusable workflow per stack (ADR-0029)
 ├─ references/                   local-only, git-ignored reference code
 │  └─ hivespace.web/             read-only UI reference (CON-6)
 └─ HiveSpace.slnx, global.json, Directory.Build.props, Directory.Packages.props, go.work,
@@ -78,7 +79,7 @@ Every service, in every stack and either shape, has:
 | Auth | JWT validation through JWKS; role and ownership checks in the service |
 | Messaging | `outbox` and `inbox` tables, created by the first migration |
 | Contract tests | Runner wired to `contracts/features/<service>/` |
-| CI | `.github/workflows/<service>.yml`, path-filtered |
+| CI | An entry per service in `.github/ci-filters.yml`; the stack's reusable workflow runs it |
 | Template answers | `.copier-answers.yml` (enables `copier update`) |
 
 ## 4. Service shapes
@@ -220,7 +221,7 @@ apphost/
 
 - **ServiceDefaults stays in `apphost/`, not `libs/dotnet/`.** It is the hosting contract the AppHost expects from every process. `libs/dotnet/` holds business-agnostic code. Go (`libs/go/otelx`) and Python (`libs/python/hivespace_common/otel`) mirror the same contract, checked by the CI conformance job (dev-standards §11).
 - **Relation to `infra/`.** `azd` reads the AppHost to generate Bicep. The generated Bicep is reviewed and committed to `infra/` (NFR-MNT-004), together with what azd does not produce (budget alert, Neon, Key Vault).
-- **Tests.** `tests/system/` and the CI `smoke` job boot the AppHost with `Aspire.Hosting.Testing`.
+- **Tests.** `tests/system/` and the CI `full-stack` job boot the AppHost with `Aspire.Hosting.Testing`.
 - Root `azure.yaml` points azd at `apphost/HiveSpace.AppHost`.
 
 ## 6. Shared libraries (`libs/`)
@@ -303,9 +304,8 @@ templates/
   - `contracts/openapi/<name>.yaml`
   - `contracts/proto/hivespace/<name>/v1/<name>.proto`
   - `contracts/features/<name>/health.feature`
-  - `.github/workflows/<name>.yml`
   - `services/<name>/.copier-answers.yml`
-- **Shared files are not edited by the template** (AppHost resources, `HiveSpace.slnx`, `go.work`, the uv workspace). Copier prints the lines to add after copying; editing shared files from a template would break `copier update`.
+- **Shared files are not edited by the template** (AppHost resources, `HiveSpace.slnx`, `go.work`, the uv workspace, `.github/ci-filters.yml`). Copier prints the lines to add after copying; editing shared files from a template would break `copier update`.
 - **Each template ships one working sample slice**: `GET /v1/<name>/ping`, one gRPC method and one event consumer, with their tests, so a new service passes CI on its first commit.
 
 Usage (once the templates exist):

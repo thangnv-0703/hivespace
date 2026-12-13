@@ -1,17 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
+using static Identity.IntegrationTests.Oidc;
 
 namespace Identity.IntegrationTests;
 
 /// <summary>FEAT-005 T6, AC-12: <c>max_age</c> at authorize, and <c>auth_time</c> and <c>amr</c> in the tokens, also after a refresh.</summary>
-public sealed class ReauthOidcTests : IAsyncLifetime
+public sealed class ReauthOidcTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string Redirect = IdentityApiFactory.Issuer + "/bff/callback";
 
@@ -22,7 +21,7 @@ public sealed class ReauthOidcTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _factory = new IdentityApiFactory();
+        _factory = new IdentityApiFactory(postgres);
         await _factory.StartAsync();
     }
 
@@ -130,15 +129,5 @@ public sealed class ReauthOidcTests : IAsyncLifetime
             : [claims.GetProperty("amr").GetString()!];
 
     private static string AuthorizeUrl(string challenge, long? maxAge = null) =>
-        "/connect/authorize?client_id=hivespace-storefront&response_type=code&state=xyz"
-        + $"&redirect_uri={Uri.EscapeDataString(Redirect)}&scope={Uri.EscapeDataString("openid email profile roles offline_access")}"
-        + $"&code_challenge={challenge}&code_challenge_method=S256"
-        + (maxAge is null ? string.Empty : $"&max_age={maxAge}");
-
-    private static (string Verifier, string Challenge) Pkce()
-    {
-        var verifier = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        return (verifier, challenge);
-    }
+        Oidc.AuthorizeUrl(challenge) + (maxAge is null ? string.Empty : $"&max_age={maxAge}");
 }

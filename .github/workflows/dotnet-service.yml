@@ -1,0 +1,28 @@
+name: dotnet-service
+
+# Builds (warnings as errors) and tests one .NET component. ci.yml calls it once per affected component (ADR-0029).
+on:
+  workflow_call:
+    inputs:
+      component:
+        description: a folder name under services/, or gateway, libs or fake-idp
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      # Integration tests use Testcontainers; GitHub's ubuntu runners have Docker.
+      # A project that finds no tests fails (exit code 8), and so does a component with no test project.
+      - name: Test
+        env:
+          COMPONENT: ${{ inputs.component }}
+        run: bash scripts/ci-dotnet-test.sh "$COMPONENT"

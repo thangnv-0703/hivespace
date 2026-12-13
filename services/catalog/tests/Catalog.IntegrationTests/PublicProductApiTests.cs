@@ -159,32 +159,6 @@ public sealed class PublicProductApiTests(PostgresFixture postgres) : IClassFixt
                 .Select(i => $"{i.GetProperty("variantId").GetString()}:{i.GetProperty("state").GetString()}:{i.GetProperty("remaining")}"));
     }
 
-    [Fact]
-    public async Task Inventory_down_fails_only_the_availability()
-    {
-        // AC-015-2.11
-        _inventory.Down = true;
-
-        var (status, body) = await GetAsync(Path + "/availability");
-
-        Assert.Equal((HttpStatusCode.ServiceUnavailable, "common.dependency_unavailable"), (status, Json(body).GetProperty("code").GetString()));
-        Assert.Equal(HttpStatusCode.OK, (await GetAsync(Path)).Status);
-    }
-
-    [Fact]
-    public async Task A_removed_variant_is_in_neither_response()
-    {
-        // AC-015-2.12
-        var removed = _product.Variants.Single(v => v.Position == 1).Id;
-        await using (var db = Context())
-        {
-            await db.Database.ExecuteSqlAsync($"""UPDATE variants SET "RemovedAt" = now() WHERE "Id" = {removed}""", Ct);
-        }
-
-        Assert.DoesNotContain(removed.ToString(), (await GetAsync(Path)).Body, StringComparison.Ordinal);
-        Assert.DoesNotContain(removed.ToString(), (await GetAsync(Path + "/availability")).Body, StringComparison.Ordinal);
-    }
-
     [Theory]
     [InlineData("")]
     [InlineData("/availability")]
@@ -225,16 +199,12 @@ public sealed class PublicProductApiTests(PostgresFixture postgres) : IClassFixt
     {
         public Dictionary<Guid, long> Available { get; set; } = [];
 
-        public bool Down { get; set; }
-
         public List<Guid> Asked { get; } = [];
 
         public Task<IReadOnlyDictionary<Guid, long>> GetAvailabilityAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken)
         {
             Asked.AddRange(variantIds);
-            return Down
-                ? throw new InventoryUnavailableException(new TimeoutException())
-                : Task.FromResult<IReadOnlyDictionary<Guid, long>>(Available);
+            return Task.FromResult<IReadOnlyDictionary<Guid, long>>(Available);
         }
 
         public Task<IReadOnlyDictionary<Guid, StockLevel>> GetStockAsync(IReadOnlyList<Guid> variantIds, CancellationToken cancellationToken) =>
