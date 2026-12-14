@@ -26,7 +26,7 @@
   - Migration `0002_products_by_shop`; `shopId` in `router.py` and `queries.py`.
 
   Done when: Py-int tests pass for AC-011-2.1, 2.2, 2.3, 2.5 and 5.2, TAC-011-3, and TAC-011-4 for this migration; ruff, mypy and import-linter pass.
-- [ ] T5 — Catalog and gateway (design §3.4, §3.6, §5.3).
+- [x] T5 — Catalog and gateway (design §3.4, §3.6, §5.3).
   - `PublicShopDto.Id`; update the test of TAC-015-1 to the new shape.
   - Gateway routes `shops-me`, `shop-public`, `provinces`.
 
