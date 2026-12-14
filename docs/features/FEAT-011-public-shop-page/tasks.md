@@ -22,7 +22,7 @@
   - `IPublicShopReadStore`, `EfPublicShopReadStore`, `GetPublicShopHandler`, `GET /v1/shops/{shopId}`, `GET /v1/provinces`.
 
   Done when: integration tests pass for TAC-011-1, a shop without an address, and unknown and malformed ids; `PortLayoutTests` and the architecture tests pass.
-- [ ] T4 — Search-AI: products by shop (design §3.5, §4.2, §5.2; FR-SHOP-012).
+- [x] T4 — Search-AI: products by shop (design §3.5, §4.2, §5.2; FR-SHOP-012).
   - Migration `0002_products_by_shop`; `shopId` in `router.py` and `queries.py`.
 
   Done when: Py-int tests pass for AC-011-2.1, 2.2, 2.3, 2.5 and 5.2, TAC-011-3, and TAC-011-4 for this migration; ruff, mypy and import-linter pass.

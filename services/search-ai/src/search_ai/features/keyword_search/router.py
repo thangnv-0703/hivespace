@@ -24,6 +24,7 @@ _DIGITS = re.compile(r"[0-9]{1,19}")
 _MAX_AMOUNT = 2**63 - 1
 _MAX_PAGE = 2**31 - 1
 _MAX_CATEGORY_ID = 2**31 - 1
+_UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 # Parameters arrive as text, so every rejection carries a search.* code instead of FastAPI's 422.
 Param = Annotated[str | None, Query()]
@@ -40,6 +41,7 @@ def parse(
     *,
     q: str | None,
     category_id: str | None,
+    shop_id: str | None = None,
     min_price: str | None,
     max_price: str | None,
     currency: str | None,
@@ -54,6 +56,12 @@ def parse(
         errors.append(FieldError("q", "search.query_too_long", {"max": MAX_QUERY_LENGTH}))
     if keyword is not None and category_id is not None:
         errors.append(FieldError("categoryId", "search.category_with_query"))
+
+    # One detail whatever the filters are: a shop's list takes no other filter (FEAT-011 §3.5).
+    if shop_id is not None and (
+        keyword is not None or category_id is not None or min_price is not None or max_price is not None
+    ):
+        errors.append(FieldError("shopId", "search.shop_with_filter"))
 
     default: queries.Sort = "relevance" if keyword is not None else "newest"
     order = default if sort is None else sort
@@ -87,9 +95,15 @@ def parse(
         category = _integer(category_id, 0, _MAX_CATEGORY_ID)
         if category is None:
             raise ApiError("common.not_found")
+    shop = None
+    if shop_id is not None:
+        if not _UUID.fullmatch(shop_id):
+            raise ApiError("common.not_found")
+        shop = shop_id.lower()
     return queries.Search(
         q=keyword,
         category_id=category,
+        shop_id=shop,
         min_price=low,
         max_price=high,
         sort=cast(queries.Sort, order),
@@ -123,6 +137,7 @@ def make_router(engine: AsyncEngine, *, currency: str, timeout_seconds: float) -
     async def search_products(
         q: Param = None,
         categoryId: Param = None,
+        shopId: Param = None,
         minPrice: Param = None,
         maxPrice: Param = None,
         currency: Param = None,
@@ -132,6 +147,7 @@ def make_router(engine: AsyncEngine, *, currency: str, timeout_seconds: float) -
         search = parse(
             q=q,
             category_id=categoryId,
+            shop_id=shopId,
             min_price=minPrice,
             max_price=maxPrice,
             currency=currency,
