@@ -68,6 +68,20 @@ def current_branch() -> str:
 
 # ---------- parsing ----------
 
+# A quoted string or escaped character (kept), or a redirection with its target (dropped): 2>&1, >f, &>f, 2>/dev/null.
+# Here-docs (<<) and process substitutions, whose content is a command, are left in place.
+REDIRECTION = re.compile(
+    r"""('[^']*'|"(?:\\.|[^"\\])*"|\\.)"""
+    r"""|(?:(?<![^\s;&|()])\d+)?(?:&>>?|>>?[&|]?|(?<!<)<(?!<)[&>]?)[ \t]*"""
+    r"""(?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s;&|()<>'"`\\])+""",
+    re.S,
+)
+
+
+def drop_redirections(command: str) -> str:
+    return REDIRECTION.sub(lambda m: m.group(1) or " ", command)
+
+
 def tokenize(command: str) -> list[str]:
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()")
@@ -81,7 +95,7 @@ def tokenize(command: str) -> list[str]:
 def segments(command: str) -> list[list[str]]:
     out: list[list[str]] = []
     current: list[str] = []
-    for token in tokenize(command.replace("\n", " ; ")):
+    for token in tokenize(drop_redirections(command).replace("\n", " ; ")):
         if token in OPERATORS or set(token) <= set(";&|()"):
             if current:
                 out.append(current)
