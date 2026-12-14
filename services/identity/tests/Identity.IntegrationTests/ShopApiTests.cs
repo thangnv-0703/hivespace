@@ -59,7 +59,12 @@ public sealed class ShopApiTests(PostgresFixture postgres) : IClassFixture<Postg
 
     private static readonly object AddressBody = new
     {
-        contactName = "An Nguyen", phone = "0912345678", provinceCode = "79", district = "Quận 1", ward = "Bến Nghé", street = "12 Lê Lợi",
+        contactName = "An Nguyen",
+        phone = "0912345678",
+        provinceCode = "79",
+        district = "Quận 1",
+        ward = "Bến Nghé",
+        street = "12 Lê Lợi",
     };
 
     [Fact]
