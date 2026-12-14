@@ -11,6 +11,8 @@ The status of a feature lives in labels on its draft PR (set by `/push-feature`,
 
 **Never:** merge a PR or enable auto-merge, touch any branch or PR other than the claimed one, handle more than one feature, force-push, run `/learn`, edit `docs/srs.md`, `docs/architecture.md` or an ADR, or answer a stage's question on the user's behalf. The hook `scripts/guard-auto-pipeline.sh` enforces most of this; do not try to get around it, and treat a block as a stop condition.
 
+**GitHub calls:** use `gh api` (REST) only, as written below. `gh pr` needs GraphQL, which cloud sessions refuse with a 403. `{owner}/{repo}` is literal; `gh` fills it in.
+
 ## 1. Preflight
 
 Run this first, before anything else:
@@ -27,8 +29,7 @@ bash scripts/auto-pipeline-preflight.sh
 ## 2. Select
 
 ```bash
-gh pr list --state open --label pipeline:ready --json number,headRefName,title
-gh pr list --state open --label pipeline:running --json number,headRefName,title
+gh api 'repos/{owner}/{repo}/pulls?state=open&per_page=100' --jq '.[] | {number, branch: .head.ref, title, labels: [.labels[].name]} | select(any(.labels[]; startswith("pipeline:")))'
 ```
 
 - A `pipeline:running` PR means another run may still be working. If its branch's newest commit (`git log -1 --format=%cI origin/<branch>`) is more than 12 hours old, notify the user that it looks stuck (PR link, last commit time). Never take it over. Either way, carry on with the ready list.
@@ -73,21 +74,23 @@ After each subagent:
 
 ## 5. Finish: verified
 
-1. Refresh the PR body with `/push-feature` step 7's rules (title, `.github/PULL_REQUEST_TEMPLATE/feature.md`, body filled from the diff and the feature folder, attribution line). Write the body to a temp file; `gh pr edit <pr> --body-file <file>`.
-2. `gh pr ready <pr>`
-3. `gh pr edit <pr> --add-label pipeline:done --remove-label pipeline:running`
+1. Refresh the PR body with `/push-feature` step 7's rules (title, `.github/PULL_REQUEST_TEMPLATE/feature.md`, body filled from the diff and the feature folder, attribution line). Write the body to a temp file; `gh api -X PATCH 'repos/{owner}/{repo}/pulls/<pr>' -f title='<title>' -F body=@<file>`.
+2. Mark it ready for review (a route of the cloud proxy; plain REST has none): `gh api -X POST 'repos/{owner}/{repo}/pulls/<pr>/ccr/ready_for_review'`
+3. `gh api -X PUT 'repos/{owner}/{repo}/issues/<pr>/labels' -f 'labels[]=pipeline:done'` (replaces `pipeline:running`)
 4. Notify: `FEAT-NNN verified: PR #N ready for review <url>`, plus the stages run and the rework rounds.
 
 ## 6. Finish: stopped
 
-1. `gh pr comment <pr> --body-file <file>`, with:
+1. `gh api -X POST 'repos/{owner}/{repo}/issues/<pr>/comments' -F body=@<file>`, with:
    - the stage where it stopped and the reason
    - the file and section that record it (tasks.md WIP note, code-review.md row, acceptance-report.md verdict)
    - what the user has to do: fix it, then run `/push-feature` and choose **Ready** to re-queue
-2. `gh pr edit <pr> --add-label pipeline:blocked --remove-label pipeline:running`. Skip this if nothing was claimed.
+2. `gh api -X PUT 'repos/{owner}/{repo}/issues/<pr>/labels' -f 'labels[]=pipeline:blocked'` (replaces `pipeline:running`). Skip this if nothing was claimed.
 3. Notify: `FEAT-NNN stopped at <stage>: <reason>. <PR url>`.
 
 **Notify** means the `PushNotification` tool when the session has it (load it with ToolSearch). If it does not, the PR comment above is the notification: GitHub emails the PR author. For a preflight stop with no PR, the final message of the run carries it.
+
+If a GitHub call in step 5 or 6 fails, do the remaining ones anyway, always notify, and name the failed call and the label the PR still has.
 
 ## 7. Report
 
