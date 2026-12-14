@@ -40,7 +40,7 @@
   - `ProductCard` `shopTo`, `ResultCard`, the product page's shop card, `monthAndYear`.
 
   Done when: Web tests pass for AC-011-1.2 and 3.1..3.3, and the existing card and search tests pass without losing an assertion.
-- [ ] T8 — Storefront shop page, SCR-STF-004 (design §5.4; FR-SHOP-009, FR-SHOP-012). Build from [ui-design.md](ui-design.md), section SCR-STF-004; mockups `Main`, `Mobile` and `States` in [mockups/](mockups/).
+- [x] T8 — Storefront shop page, SCR-STF-004 (design §5.4; FR-SHOP-009, FR-SHOP-012). Build from [ui-design.md](ui-design.md), section SCR-STF-004; mockups `Main`, `Mobile` and `States` in [mockups/](mockups/).
   - `features/shop/`, `ShopProducts.vue`, `SearchState.shopId`, `ShopRoute.vue`, the route, vi and en strings.
 
   Done when: Web tests pass for AC-011-1.1..1.10 and 2.2..2.7 and for the two failure rows of the §5.4 table; lint, typecheck and build pass for the storefront.

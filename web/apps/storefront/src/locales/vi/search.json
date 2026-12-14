@@ -50,6 +50,13 @@
       "noReviews": "Chưa có đánh giá",
       "soldOut": "Hết hàng",
       "shop": "Cửa hàng {name}"
+    },
+    "shop": {
+      "products": "Sản phẩm",
+      "failed": "Không tải được sản phẩm.",
+      "emptyTitle": "Cửa hàng chưa có sản phẩm nào",
+      "emptyMessage": "Bạn quay lại sau nhé.",
+      "home": "Về trang chủ"
     }
   }
 }

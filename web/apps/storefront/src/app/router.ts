@@ -7,6 +7,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import { createAuthGuard } from './guards'
 import HomeRoute from './HomeRoute.vue'
+import ShopRoute from './ShopRoute.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -24,6 +25,7 @@ export const router = createRouter({
     { path: '/search', name: 'search', component: SearchResultsPage },
     { path: '/categories/:categoryId', name: 'category', component: SearchResultsPage },
     { path: '/products/:productId', name: 'product', component: ProductPage },
+    { path: '/shops/:shopId', name: 'shop', component: ShopRoute },
     { path: '/signin', name: 'signin', component: SignInPage, meta: { fullscreen: true } },
     { path: '/signin/code', name: 'signin-code', component: CodeRequestPage, meta: { fullscreen: true } },
     { path: '/signin/code/enter', name: 'signin-code-enter', component: CodeEntryPage, meta: { fullscreen: true } },
