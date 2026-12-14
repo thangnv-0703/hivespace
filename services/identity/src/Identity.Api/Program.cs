@@ -65,6 +65,7 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", defaultValue: true))
 app.MapUsersEndpoints();
 app.MapMeEndpoints();
 app.MapShopEndpoints();
+app.MapProvinceEndpoints();
 app.MapConnectEndpoints();
 app.MapExternalLoginEndpoints();
 

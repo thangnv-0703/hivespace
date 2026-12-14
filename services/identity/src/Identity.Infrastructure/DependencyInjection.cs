@@ -66,6 +66,8 @@ public static class DependencyInjection
         services.AddScoped<UpdateMyLanguageHandler>();
         services.AddScoped<RegisterShopHandler>();
         services.AddScoped<GetMyShopHandler>();
+        services.AddScoped<IPublicShopReadStore, EfPublicShopReadStore>();
+        services.AddScoped<GetPublicShopHandler>();
         services.AddScoped<UpdateShopProfileHandler>();
         services.AddScoped<SetPickupAddressHandler>();
         services.AddScoped<SetPayoutHandler>();

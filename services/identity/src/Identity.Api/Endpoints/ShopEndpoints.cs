@@ -34,6 +34,12 @@ public static partial class ShopEndpoints
             .RequireAuthorization(MeEndpoints.Policy)
             .WithName("registerShop");
 
+        // Public: the answer is the same for everyone. The id is read as a string so a malformed one is a 404 like an unknown one (UC-030 exc 1b).
+        shops.MapGet("/{shopId}", async (string shopId, GetPublicShopHandler handler, CancellationToken ct) =>
+                Results.Ok((await handler.HandleAsync(Guid.TryParse(shopId, out var id) ? id : Guid.Empty, ct)).OrThrow()))
+            .AllowAnonymous()
+            .WithName("getShop");
+
         shops.MapGet("/me", async (ClaimsPrincipal user, GetMyShopHandler handler, CancellationToken ct) =>
                 Results.Ok((await handler.HandleAsync(user.GetUserId(), ct)).OrThrow()))
             .RequireAuthorization(SellerPolicy)

@@ -18,7 +18,7 @@
   - unit tests cover a valid, a missing and an unknown code, and the list (34 unique codes, both names set);
   - TAC-011-4 passes for this migration;
   - the seed tests pass with the five codes, and all Identity tests pass.
-- [ ] T3 — Identity: public reads (design §3.1, §3.2, §5.1; FR-SHOP-009, UC-030 exc 1b; needs T2).
+- [x] T3 — Identity: public reads (design §3.1, §3.2, §5.1; FR-SHOP-009, UC-030 exc 1b; needs T2).
   - `IPublicShopReadStore`, `EfPublicShopReadStore`, `GetPublicShopHandler`, `GET /v1/shops/{shopId}`, `GET /v1/provinces`.
 
   Done when: integration tests pass for TAC-011-1, a shop without an address, and unknown and malformed ids; `PortLayoutTests` and the architecture tests pass.
