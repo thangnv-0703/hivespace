@@ -25,7 +25,7 @@
     "typescript": "~6.0.0",
     "vitest": "^4.1.11",
     "vue": "^3.5.47",
-    "vue-tsc": "^3.4.0"
+    "vue-tsc": "^3.4.1"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.1",
