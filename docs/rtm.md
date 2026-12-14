@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-> Source: docs/srs.md v0.19, docs/use-cases.md · Last updated: 2026-11-26
+> Source: docs/srs.md v0.27, docs/use-cases.md · Last updated: 2026-12-14
 > Design, Plan, and Test columns are filled by downstream phases as they produce their artifacts (append, never overwrite).
 
 | Req ID | Requirement (short) | Priority | Status | Source | Use case(s) | Design ref | Plan ref | Test ref |
@@ -54,9 +54,13 @@
 | FR-SHOP-006 | a shop owner submits a pickup address (contact name, phone, province, district, … | Must | Active | P0-2, US-12 | UC-004 | features/FEAT-010-shop-settings/technical-design.md, features/FEAT-010-shop-settings/ui-design.md | FEAT-010 | features/FEAT-010-shop-settings/acceptance-report.md |
 | FR-SHOP-007 | a shop owner submits payout bank details (bank name, account number, account hol… | Must | Active | P0-2, US-12 | UC-004 | features/FEAT-010-shop-settings/technical-design.md, features/FEAT-010-shop-settings/ui-design.md | FEAT-010 | features/FEAT-010-shop-settings/acceptance-report.md |
 | FR-SHOP-008 | required shop fields are missing or invalid, then reject the submission and iden… | Must | Active | P0-2 | UC-003, UC-004 | features/FEAT-010-shop-settings/technical-design.md, features/FEAT-010-shop-settings/ui-design.md | FEAT-010 | features/FEAT-010-shop-settings/acceptance-report.md |
-| FR-SHOP-009 | any user opens a shop page, show the shop name, logo, cover image, description, … | Must | Active | P0-2, US-10 | UC-004, UC-009 | ADR-0011 | FEAT-011 | _TBD_ |
+| FR-SHOP-009 | any user opens a shop page, show the shop name, logo, cover image, description, … | Must | Active | P0-2, US-10 | UC-004, UC-009, UC-030 | ADR-0011, features/FEAT-011-public-shop-page/technical-design.md, features/FEAT-011-public-shop-page/ui-design.md | FEAT-011 | _TBD_ |
 | FR-SHOP-010 | a shop owner opens shop settings, show the profile (including logo and cover ima… | Must | Active | P0-2 | UC-004 | features/FEAT-010-shop-settings/technical-design.md, features/FEAT-010-shop-settings/ui-design.md | FEAT-010 | features/FEAT-010-shop-settings/acceptance-report.md (partial) |
 | FR-SHOP-011 | a seller attempts to publish a product before the shop has a pickup address and … | Should | Active | Inferred, US-12 | UC-004, UC-005 | features/FEAT-012-create-a-product-with-variants-and-stock/technical-design.md; features/FEAT-012-create-a-product-with-variants-and-stock/ui-design.md | FEAT-012 | features/FEAT-012-create-a-product-with-variants-and-stock/acceptance-report.md |
+| FR-SHOP-012 | a user opens a shop page, list the shop's active products newest first, in pages… | Should | Active | FEAT-011 spec | UC-030 | features/FEAT-011-public-shop-page/technical-design.md, features/FEAT-011-public-shop-page/ui-design.md | FEAT-011 | _TBD_ |
+| FR-SHOP-013 | a shop's name, description or pickup province/city is changed, reflect the chang… | Should | Active | FEAT-011 spec | UC-030 | features/FEAT-011-public-shop-page/technical-design.md | FEAT-011 | _TBD_ |
+| FR-SHOP-014 | a shop owner submits a pickup address, accept only a province/city from the offici… | Should | Active | FEAT-011 spec | UC-004, UC-030 | features/FEAT-011-public-shop-page/technical-design.md, features/FEAT-011-public-shop-page/ui-design.md | FEAT-011 | _TBD_ |
+| FR-SHOP-015 | tell the shop owner, next to the province/city field, that it is shown on the pub… | Should | Active | FEAT-011 spec | UC-004 | features/FEAT-011-public-shop-page/technical-design.md, features/FEAT-011-public-shop-page/ui-design.md | FEAT-011 | _TBD_ |
 | FR-ADDR-001 | a buyer submits a delivery address (recipient name, phone, province, district, w… | Should | Active | Inferred | UC-011 | _TBD_ | FEAT-008 | _TBD_ |
 | FR-ADDR-002 | a buyer edits or deletes a saved address, apply the change without altering the … | Should | Active | Inferred | UC-011 | _TBD_ | FEAT-008 | _TBD_ |
 | FR-ADDR-003 | a buyer marks an address as default, preselect it at checkout. | Could | Active | Inferred | UC-011 | _TBD_ | FEAT-008 | _TBD_ |

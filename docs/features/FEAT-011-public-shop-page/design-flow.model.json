@@ -1,0 +1,77 @@
+{
+ "meta": {"title":"FEAT-011 · Public shop page","subtitle":"Two public reads in parallel: the profile from Identity, the products from Search-AI. Click any component, arrow or pin.","description":"A visitor's storefront calls the gateway, which forwards the shop profile read to Identity, the product list read to Search-AI and the product page read to Catalog. The seller centre saves the pickup province to Identity and links to the shop page. Product events feed Search-AI.","viewBox":[1200,690],
+  "overview":[["Page","/shops/{shopId}"],["Profile","Identity, read directly"],["Products and count","Search-AI, shopId filter"],["Events changed","none"]],
+  "footnote":"Source: technical-design.md in this folder."},
+ "frames":[
+  {"x":200,"y":30,"w":180,"h":540,"label":"Browser","style":"frame","labelPos":"bottom"},
+  {"x":620,"y":30,"w":210,"h":540,"label":"Services","style":"frame","labelPos":"bottom","tone":"service"},
+  {"x":930,"y":30,"w":210,"h":540,"label":"Stores","style":"dashed","labelPos":"bottom"}
+ ],
+ "nodes":[
+  {"id":"visitor","kind":"external","x":20,"y":230,"w":140,"h":56,"label":"Visitor","sub":"no sign-in","flow":"view"},
+  {"id":"seller","kind":"external","x":20,"y":70,"w":140,"h":56,"label":"Seller","sub":"signed in","flow":"province"},
+  {"id":"sc","kind":"frontend","x":210,"y":70,"w":160,"h":56,"label":"Seller centre","sub":"province, shop link","desc":"Province picker on the pickup address form (SCR-SEL-008) and the View my shop link."},
+  {"id":"web","kind":"frontend","x":210,"y":230,"w":160,"h":56,"label":"Storefront","sub":"/shops/{shopId}","desc":"Loads the profile and the products in parallel. The header's product count is the list's total."},
+  {"id":"gw","kind":"security","x":430,"y":150,"w":140,"h":56,"label":"Gateway","sub":"anonymous GET","desc":"New anonymous routes for /v1/shops/{shopId} and /v1/provinces. /v1/shops/me keeps its session check."},
+  {"id":"idn","kind":"service","x":635,"y":70,"w":180,"h":56,"label":"Identity","sub":"shop, 34 provinces","desc":"Owns the shop. The public read selects only public columns."},
+  {"id":"sea","kind":"service","x":635,"y":230,"w":180,"h":56,"label":"Search-AI","sub":"products by shop","desc":"GET /v1/search with shopId: newest, price ascending or descending, 20 per page."},
+  {"id":"cat","kind":"service","x":635,"y":390,"w":180,"h":56,"label":"Catalog","sub":"product page","desc":"getProduct now returns the shop id, so the product page can link to the shop."},
+  {"id":"idb","kind":"database","x":945,"y":70,"w":180,"h":56,"label":"identitydb","sub":"pickup_province_code","desc":"Table shops. The typed province becomes a two-digit code."},
+  {"id":"sdb","kind":"database","x":945,"y":230,"w":180,"h":56,"label":"searchdb","sub":"ix_products_shop","desc":"The product read model gains one index by shop."},
+  {"id":"cdb","kind":"database","x":945,"y":390,"w":180,"h":56,"label":"catalogdb","sub":"products, snapshot","desc":"Unchanged schema."},
+  {"id":"bus","kind":"backend","x":430,"y":480,"w":140,"h":56,"label":"Service Bus","sub":"ProductChanged","sigil":"service","desc":"Existing events; unchanged."}
+ ],
+ "edges":[
+  {"id":"e1","from":"visitor","to":"web","s":"emphasis"},
+  {"id":"e2","from":"web","to":"gw","s":"emphasis","fromAt":0.35,"toAt":0.7,"data":{"p":"getShop, searchProducts?shopId=&sort=&page=, getProduct","f":"REST · JSON","c":"public","s":"Anonymous"}},
+  {"id":"e3","from":"gw","to":"idn","s":"emphasis","fromAt":0.3,"toAt":0.7,"data":{"p":"getShop → PublicShop {shopId, name, description, sellerType, province, joinedAt}; 404 common.not_found","f":"REST · JSON","c":"public","s":"Anonymous, internal ingress. Never the rest of the address or the bank details"}},
+  {"id":"e4","from":"gw","to":"sea","s":"emphasis","fromAt":0.5,"toAt":0.35,"data":{"p":"searchProducts → items, page.total; 400 search.shop_with_filter; 503 common.dependency_unavailable","f":"REST · JSON","c":"public","s":"Anonymous, internal ingress"}},
+  {"id":"e5","from":"gw","to":"cat","s":"default","fromSide":"bottom","toSide":"left","data":{"p":"getProduct → shop {id, name, sellerType}","f":"REST · JSON","c":"public","s":"Anonymous, internal ingress"}},
+  {"id":"e6","from":"idn","to":"idb","s":"default","label":"SQL","data":{"p":"Public columns only for getShop; whole address for the owner's save","f":"SQL","c":"pii","s":"Service-owned database"}},
+  {"id":"e7","from":"sea","to":"sdb","s":"default","label":"SQL","data":{"p":"Active products of one shop, count, sold-out mark","f":"SQL","c":"internal","s":"Service-owned database"}},
+  {"id":"e8","from":"cat","to":"cdb","s":"default","label":"SQL","data":{"p":"Product and shop snapshot","f":"SQL","c":"internal","s":"Service-owned database"}},
+  {"id":"e9","from":"seller","to":"sc","s":"default"},
+  {"id":"e10","from":"sc","to":"gw","s":"security","fromAt":0.5,"toAt":0.3,"data":{"p":"listProvinces; setMyShopPickupAddress {provinceCode, …}","f":"REST · JSON","c":"pii","s":"The save needs a session and the CSRF header"}},
+  {"id":"e11","from":"gw","to":"idn","s":"security","fromSide":"top","toSide":"left","toAt":0.3,"data":{"p":"provinceCode must be one of 34; 400 identity.province_invalid","f":"REST · JSON","c":"pii","s":"Bearer token, Seller role; the shop is the caller's"}},
+  {"id":"e12","from":"sc","to":"web","s":"default","label":"link","data":{"p":"/shops/{shopId}","f":"Browser navigation","c":"public","s":"Another host, new tab"}},
+  {"id":"e13","from":"cat","to":"bus","s":"dashed","fromSide":"bottom","toSide":"right","data":{"p":"ProductChanged","f":"Event · JSON","c":"internal","s":"Outbox"}},
+  {"id":"e14","from":"bus","to":"sea","s":"dashed","fromSide":"top","toSide":"left","fromAt":0.75,"toAt":0.75,"label":"events","data":{"p":"ProductChanged into the read model","f":"Event · JSON","c":"internal","s":"Inbox, version check"}}
+ ],
+ "flows":{
+  "view":{"title":"View a shop page","button":"View shop","color":"frontend","intro":"UC-030 main 1–4, alt 2a and 3a.","steps":[
+   {"e":["e1","e2"],"t":"<strong>Open</strong> <code>/shops/{shopId}</code>; two reads start together."},
+   {"e":["e3","e6"],"t":"<strong>Profile</strong> from Identity, public columns only."},
+   {"e":["e4","e7"],"t":"<strong>Products</strong>, newest first, 20 at a time; the total is the header's count. No products shows a message."},
+   {"e":["e2","e4"],"t":"<strong>Sort or Load more</strong> asks Search-AI only."}]},
+  "reach":{"title":"From a product to its shop","button":"From product","color":"frontend","intro":"UC-030 main 1.","steps":[
+   {"e":["e1","e2","e5","e8"],"t":"<strong>Product page</strong>: the answer now has <code>shop.id</code>."},
+   {"e":["e2","e3","e4"],"t":"<strong>Press the shop card</strong>, or the shop name on a product card: the shop page opens."}]},
+  "gone":{"title":"Shop not available","button":"Unknown shop","color":"external","intro":"UC-030 exc 1b.","steps":[
+   {"e":["e1","e2","e3"],"t":"<strong>Unknown or malformed id</strong>: Identity answers 404. The page says so and links home."}]},
+  "down":{"title":"Products cannot be loaded","button":"List down","color":"security","intro":"Feature spec §7.","steps":[
+   {"e":["e2","e3","e6"],"t":"<strong>The profile shows</strong>, without a product count."},
+   {"e":["e4"],"t":"<strong>Search-AI fails</strong>: the list area shows an error with Retry."}]},
+  "province":{"title":"Pick the public province","button":"Province","color":"security","intro":"UC-004 main 2, 4.","steps":[
+   {"e":["e9","e10"],"t":"<strong>Pick from 34</strong> names in the seller's language; the hint says it is public."},
+   {"e":["e11","e6"],"t":"<strong>Save the code</strong>. A value outside the list is refused and nothing is saved."},
+   {"e":["e3"],"t":"<strong>The shop page</strong> shows the new province on the next read."}]},
+  "check":{"title":"Seller checks the shop page","button":"View my shop","color":"frontend","intro":"UC-030 alt 1a.","steps":[
+   {"e":["e9","e12"],"t":"<strong>View my shop</strong> opens the storefront in a new tab."},
+   {"e":["e2","e3","e4"],"t":"<strong>The same public page</strong> as any visitor."}]},
+  "fresh":{"title":"A product change reaches the page","button":"Product change","color":"service","intro":"FR-CAT-018, existing path.","steps":[
+   {"e":["e13","e14"],"t":"<strong>ProductChanged</strong> reaches Search-AI."},
+   {"e":["e7"],"t":"<strong>List and count</strong> follow within 60 seconds."}]}
+ },
+ "notes":[
+  {"id":"N1","on":"idn","st":"confirmed","t":"D-1 Identity serves the profile","b":"User choice instead of the plan's Catalog snapshot. Changes show at once; the shop page needs Identity running."},
+  {"id":"N2","on":"sea","st":"confirmed","t":"D-2 shopId on the existing search","b":"Same sorts, paging, count and card fields; refused with a keyword, category or price filter."},
+  {"id":"N3","on":"web","st":"confirmed","t":"D-3 Address without a name","b":"<code>/shops/{shopId}</code> survives a rename."},
+  {"id":"N4","on":"idn","st":"confirmed","t":"D-4, D-5 Province codes","b":"The list is a constant in Identity; the official code is stored. <code>province</code> becomes <code>provinceCode</code>."},
+  {"id":"N5","on":"idb","st":"risk","t":"Reset local databases","b":"The migration fails on typed provinces: reset, then re-seed (BR-011-14)."},
+  {"id":"G1","st":"confirmed","t":"D-6 Two links on a product card","b":"The title's link covers the card; the shop name is a second link. ui-design amends design.md §4.7."},
+  {"id":"G2","st":"consider","t":"Check the province codes once","b":"Compare the list with the annex of Decision 19/2025/QĐ-TTg before merging."},
+  {"id":"G3","st":"consider","t":"Partial coverage","b":"The real logo and cover arrive with FEAT-036."},
+  {"id":"G4","st":"decision","t":"Plan row and web folders","b":"The FEAT-011 plan row needs correcting. Flat web features differ from repo-structure §8: move them or change the rule."}
+ ],
+ "sections":[{"type":"notes","title":"Decisions and open items"}]
+}

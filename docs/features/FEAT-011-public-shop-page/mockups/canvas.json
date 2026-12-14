@@ -1,0 +1,67 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-14T12:00:00Z"
+  },
+  "title": "FEAT-011 · Public shop page",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1540,
+      "title": "SCR-STF-004 Shop page (desktop)",
+      "expand": "fill"
+    },
+    "Mobile.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 900,
+      "h": 1740,
+      "title": "SCR-STF-004 at 390 px: default and a new shop"
+    },
+    "States.dc.html": {
+      "x": 2340,
+      "y": 0,
+      "w": 1280,
+      "h": 1100,
+      "title": "SCR-STF-004 states: products failed, loading, profile failed, not available"
+    },
+    "Links.dc.html": {
+      "x": 0,
+      "y": 1860,
+      "w": 1280,
+      "h": 1100,
+      "title": "Links to the shop: product card, product page, seller dashboard"
+    },
+    "Province.dc.html": {
+      "x": 1360,
+      "y": 1860,
+      "w": 1280,
+      "h": 1140,
+      "title": "SCR-SEL-008 province/city picker: saved, open, missing, list failed"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Mobile.dc.html",
+    "States.dc.html",
+    "Links.dc.html",
+    "Province.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -260,
+      "text": "FEAT-011: Public shop page",
+      "kind": "title1",
+      "maxW": 3600
+    }
+  },
+  "designSystems": []
+}

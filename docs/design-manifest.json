@@ -91,7 +91,8 @@
         "escalations": [],
         "notes": [
           "setup checklist composed from Card, Button, Badge and lucide icons; design.md section 4.8 has no entry for it yet (open item toward ux-foundations, non-blocking)",
-          "FEAT-010: checklist buttons link to /settings/pickup-payout; setup flags now from the server (FEAT-010 ui-design.md#scr-sel-002--dashboard-reused)"
+          "FEAT-010: checklist buttons link to /settings/pickup-payout; setup flags now from the server (FEAT-010 ui-design.md#scr-sel-002--dashboard-reused)",
+          "FEAT-011: \"View my shop\" in the title row; uses shopId from the existing binding (docs/features/FEAT-011-public-shop-page/ui-design.md#scr-sel-002--dashboard-view-my-shop-added; canvas https://claude.ai/artifact/2UXGDr7vaEd6UNdwtDhmqD)"
         ]
       },
       "status": "designed",
@@ -99,7 +100,8 @@
       "mockups": {
         "files": [
           "docs/features/FEAT-009-register-shop/mockups/Dashboard.dc.html",
-          "docs/features/FEAT-009-register-shop/mockups/DashboardStates.dc.html"
+          "docs/features/FEAT-009-register-shop/mockups/DashboardStates.dc.html",
+          "docs/features/FEAT-011-public-shop-page/mockups/Links.dc.html"
         ],
         "canvas": "https://claude.ai/artifact/6wUtB4tPe162T63YL5GLsR",
         "note": "visual reference; ui-design.md is authoritative"
@@ -304,17 +306,37 @@
           "saving"
         ],
         "gaps": [],
-        "supplements": []
+        "supplements": [
+          {
+            "state": "province list loading",
+            "strategy": "code-native",
+            "source": "docs/features/FEAT-011-public-shop-page/ui-design.md#province-list-loading"
+          },
+          {
+            "state": "province missing",
+            "strategy": "code-native",
+            "source": "docs/features/FEAT-011-public-shop-page/ui-design.md#province-missing"
+          },
+          {
+            "state": "province list failed",
+            "strategy": "code-native",
+            "source": "docs/features/FEAT-011-public-shop-page/ui-design.md#province-list-failed"
+          }
+        ]
       },
       "contract_bindings": [
         "GET /v1/shops/me",
         "PUT /v1/shops/me/pickup-address",
-        "PUT /v1/shops/me/payout"
+        "PUT /v1/shops/me/payout",
+        "GET /v1/provinces"
       ],
       "conformance": {
         "result": "pass",
         "corrections": [],
-        "escalations": []
+        "escalations": [],
+        "notes": [
+          "FEAT-011: province/city is a Combobox over the official list on its own row, with a public/private hint; intro text corrected (docs/features/FEAT-011-public-shop-page/ui-design.md#scr-sel-008--pickup-address-and-payout-changed; canvas https://claude.ai/artifact/2UXGDr7vaEd6UNdwtDhmqD)"
+        ]
       },
       "status": "designed",
       "designed_at": "2026-11-24",
@@ -324,7 +346,8 @@
           "docs/features/FEAT-010-shop-settings/mockups/PickupPayoutFirst.dc.html",
           "docs/features/FEAT-010-shop-settings/mockups/PickupPayoutErrors.dc.html",
           "docs/features/FEAT-010-shop-settings/mockups/PickupPayoutMobile.dc.html",
-          "docs/features/FEAT-010-shop-settings/mockups/States.dc.html"
+          "docs/features/FEAT-010-shop-settings/mockups/States.dc.html",
+          "docs/features/FEAT-011-public-shop-page/mockups/Province.dc.html"
         ],
         "canvas": "https://claude.ai/artifact/9W61KRjkR4T5a3BjXGP9RN",
         "note": "visual reference; ui-design.md is authoritative"
@@ -366,11 +389,13 @@
         ],
         "escalations": [
           "E-1 ProductCard: full price range, \"Sold out\" badge, image and review placeholders, shop name in the meta row: approved by the user and applied to design.md on 2026-12-07",
-          "E-3 HeroBanner, CategoryTile, CategoryBar and Breadcrumb on STF are not specified in design.md: approved by the user and applied to design.md on 2026-12-07"
+          "E-3 HeroBanner, CategoryTile, CategoryBar and Breadcrumb on STF are not specified in design.md: approved by the user and applied to design.md on 2026-12-07",
+          "FEAT-011 E-1 ProductCard: two sibling links (title stretched over the card, shop name above it) in place of one whole-card link: approved by the user and applied to design.md on 2026-12-14"
         ],
         "notes": [
           "Shell: HeaderSearch and CategoryStrip are specified in the same ui-design.md (section \"Storefront shell\") and show on every STF route",
-          "O-1 toward ux-foundations (non-blocking): the inventory's category bar is now the shell strip"
+          "O-1 toward ux-foundations (non-blocking): the inventory's category bar is now the shell strip",
+          "FEAT-011: the shop name on a card links to the shop page; no new binding (docs/features/FEAT-011-public-shop-page/ui-design.md#scr-stf-001--home-and-scr-stf-002--search-and-category-results-card-link-added; canvas https://claude.ai/artifact/2UXGDr7vaEd6UNdwtDhmqD)"
         ]
       },
       "status": "designed",
@@ -378,7 +403,8 @@
       "mockups": {
         "files": [
           "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/Main.dc.html",
-          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/States.dc.html"
+          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/States.dc.html",
+          "docs/features/FEAT-011-public-shop-page/mockups/Links.dc.html"
         ],
         "canvas": "https://claude.ai/artifact/LxdHaPEow8myWFSQb5b4Bp",
         "note": "visual reference; ui-design.md is authoritative"
@@ -424,12 +450,14 @@
         "escalations": [
           "E-1 ProductCard: full price range, \"Sold out\" badge, image and review placeholders, shop name in the meta row: approved by the user and applied to design.md on 2026-12-07",
           "E-2 FilterPanel category section as a CategoryTree of the current category's sub-categories (disclosure navigation; narrowed from the whole tree by feature-spec Q18) and the product grid's columns beside the panel: approved by the user and applied to design.md on 2026-12-07",
-          "E-3 Breadcrumb extended to STF: approved by the user and applied to design.md on 2026-12-07"
+          "E-3 Breadcrumb extended to STF: approved by the user and applied to design.md on 2026-12-07",
+          "FEAT-011 E-1 ProductCard: two sibling links (title stretched over the card, shop name above it) in place of one whole-card link: approved by the user and applied to design.md on 2026-12-14"
         ],
         "notes": [
           "O-1 toward ux-foundations (non-blocking): add category not found and price range invalid to the inventory states",
           "ProductCard, CategoryTree and Breadcrumb not yet in web/packages/ui; built there in T11",
-          "2026-12-07 feature-spec Q18: left list shows only the current category's sub-categories, expandable; chips below lg only; a leaf has no left panel and no price filter; search response children gain isLeaf (technical-design §3.1)"
+          "2026-12-07 feature-spec Q18: left list shows only the current category's sub-categories, expandable; chips below lg only; a leaf has no left panel and no price filter; search response children gain isLeaf (technical-design §3.1)",
+          "FEAT-011: the shop name on a card links to the shop page; no new binding (docs/features/FEAT-011-public-shop-page/ui-design.md#scr-stf-001--home-and-scr-stf-002--search-and-category-results-card-link-added; canvas https://claude.ai/artifact/2UXGDr7vaEd6UNdwtDhmqD)"
         ]
       },
       "status": "designed",
@@ -439,7 +467,8 @@
           "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/Browse.dc.html",
           "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/Keyword.dc.html",
           "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/States.dc.html",
-          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/Mobile.dc.html"
+          "docs/features/FEAT-018-keyword-search-category-browse-and-home/mockups/Mobile.dc.html",
+          "docs/features/FEAT-011-public-shop-page/mockups/Links.dc.html"
         ],
         "canvas": "https://claude.ai/artifact/LxdHaPEow8myWFSQb5b4Bp",
         "note": "visual reference; ui-design.md is authoritative"
@@ -490,7 +519,8 @@
         ],
         "notes": [
           "O-1 toward ux-foundations (non-blocking): inventory row lacks the availability-unavailable state and lists later features",
-          "VariantSelector not yet in web/packages/ui; built there in T9"
+          "VariantSelector not yet in web/packages/ui; built there in T9",
+          "FEAT-011: the shop card links to the shop page; getProduct now returns shop.id (docs/features/FEAT-011-public-shop-page/ui-design.md#scr-stf-003--product-detail-shop-card-link-added; canvas https://claude.ai/artifact/2UXGDr7vaEd6UNdwtDhmqD)"
         ]
       },
       "status": "designed",
@@ -500,9 +530,62 @@
           "docs/features/FEAT-015-product-detail-page/mockups/Main.dc.html",
           "docs/features/FEAT-015-product-detail-page/mockups/VariantChosen.dc.html",
           "docs/features/FEAT-015-product-detail-page/mockups/PageStates.dc.html",
-          "docs/features/FEAT-015-product-detail-page/mockups/Mobile.dc.html"
+          "docs/features/FEAT-015-product-detail-page/mockups/Mobile.dc.html",
+          "docs/features/FEAT-011-public-shop-page/mockups/Links.dc.html"
         ],
         "canvas": "https://claude.ai/artifact/UDjJprru5vT7BVWyJSCQPx",
+        "note": "visual reference; ui-design.md is authoritative"
+      }
+    },
+    "SCR-STF-004": {
+      "name": "Shop page",
+      "surface": "STF",
+      "feature": "FEAT-011",
+      "strategy": "code-native",
+      "source": {
+        "tool": null,
+        "locator": "docs/features/FEAT-011-public-shop-page/ui-design.md#scr-stf-004--shop-page"
+      },
+      "reference": null,
+      "states": {
+        "covered": [
+          "default",
+          "loading (header and products apart, re-sort, load more)",
+          "no products",
+          "not available",
+          "error (profile, products, load more)"
+        ],
+        "gaps": [
+          "logo and cover image (FEAT-036)",
+          "product images and ratings on cards (FEAT-036, FEAT-033)"
+        ],
+        "supplements": []
+      },
+      "contract_bindings": [
+        "GET /v1/shops/{shopId}",
+        "GET /v1/search"
+      ],
+      "conformance": {
+        "result": "pass",
+        "corrections": [],
+        "escalations": [
+          "FEAT-011 E-1 ProductCard: two sibling links (title stretched over the card, shop name above it) in place of one whole-card link: approved by the user and applied to design.md on 2026-12-14",
+          "FEAT-011 E-2 ShopHeader, a new component with a brand-500 cover band and an overlapping 64 px logo: approved by the user and applied to design.md on 2026-12-14"
+        ],
+        "notes": [
+          "O-1 toward ux-foundations (non-blocking): inventory traces and states of SCR-STF-004 and SCR-SEL-008",
+          "O-2 toward implementation: Avatar.vue initials do not use the colours of design.md 4.5"
+        ]
+      },
+      "status": "designed",
+      "designed_at": "2026-12-14",
+      "mockups": {
+        "files": [
+          "docs/features/FEAT-011-public-shop-page/mockups/Main.dc.html",
+          "docs/features/FEAT-011-public-shop-page/mockups/Mobile.dc.html",
+          "docs/features/FEAT-011-public-shop-page/mockups/States.dc.html"
+        ],
+        "canvas": "https://claude.ai/artifact/2UXGDr7vaEd6UNdwtDhmqD",
         "note": "visual reference; ui-design.md is authoritative"
       }
     },
