@@ -10,7 +10,7 @@
   - Regenerate `web/packages/api-client`.
 
   Done when: Spectral and the i18n parity check pass, and the generated client is up to date. The seller centre's typecheck fails on `province` until T9.
-- [ ] T2 — Identity: province list and address (design §3.3, §4.1, §5.1, §5.5; FR-SHOP-014, BR-011-12, BR-011-14).
+- [x] T2 — Identity: province list and address (design §3.3, §4.1, §5.1, §5.5; FR-SHOP-014, BR-011-12, BR-011-14).
   - `Province`, `PickupAddress.ProvinceCode`, command, handler and view.
   - Migration `AddShopProvinceCode`; seed codes; existing Identity tests moved to codes.
 

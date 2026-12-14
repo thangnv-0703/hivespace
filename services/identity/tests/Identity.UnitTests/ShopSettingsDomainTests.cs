@@ -11,7 +11,7 @@ public sealed class ShopSettingsDomainTests
     private static Shop NewShop() => Shop.Register(Guid.NewGuid(), ShopName.Create("Tiệm Bánh An").Name!, SellerType.Create("individual").Type!, Now);
 
     private static PickupAddress Address() =>
-        PickupAddress.Create("An", "0912345678", "Hà Nội", "Ba Đình", "Phúc Xá", "12 Lê Lợi").Address!;
+        PickupAddress.Create("An", "0912345678", "01", "Ba Đình", "Phúc Xá", "12 Lê Lợi").Address!;
 
     private static PayoutDetails Payout() =>
         new(BankName.Create("Vietcombank").Name!, AccountHolder.Create("NGUYEN VAN AN").Holder!, new EncryptedValue("v1", [1, 2, 3]), "4567");
@@ -55,19 +55,19 @@ public sealed class ShopSettingsDomainTests
     [Fact]
     public void A_valid_address_is_trimmed_collapsed_and_the_phone_is_E164()
     {
-        var (address, violations) = PickupAddress.Create("  An   Nguyen ", "0912 345 678", " Hà  Nội", "Ba Đình", "Phúc Xá", "12   Lê Lợi ");
+        var (address, violations) = PickupAddress.Create("  An   Nguyen ", "0912 345 678", "01", "Ba Đình", "Phúc Xá", "12   Lê Lợi ");
 
         Assert.Empty(violations);
-        Assert.Equal(("An Nguyen", "+84912345678", "Hà Nội", "12 Lê Lợi"), (address!.ContactName, address.Phone, address.Province, address.Street));
+        Assert.Equal(("An Nguyen", "+84912345678", "01", "12 Lê Lợi"), (address!.ContactName, address.Phone, address.ProvinceCode, address.Street));
     }
 
     [Theory]
-    [InlineData(80, 60, 60, 60, 200, 0)]
-    [InlineData(81, 61, 61, 61, 201, 5)]
-    public void Address_field_lengths_have_their_boundaries(int contact, int province, int district, int ward, int street, int expectedViolations)
+    [InlineData(80, 60, 60, 200, 0)]
+    [InlineData(81, 61, 61, 201, 4)]
+    public void Address_field_lengths_have_their_boundaries(int contact, int district, int ward, int street, int expectedViolations)
     {
         var (_, violations) = PickupAddress.Create(
-            new string('c', contact), "0912345678", new string('p', province), new string('d', district), new string('w', ward), new string('s', street));
+            new string('c', contact), "0912345678", "01", new string('d', district), new string('w', ward), new string('s', street));
 
         Assert.Equal(expectedViolations, violations.Count);
         Assert.All(violations, v => Assert.Equal("identity.address_field_too_long", v.Code));
@@ -76,14 +76,14 @@ public sealed class ShopSettingsDomainTests
     [Fact]
     public void Every_invalid_address_field_is_reported_once_with_its_field_name()
     {
-        var (address, violations) = PickupAddress.Create("", "12345", "p\u0007", "  ", null, new string('s', 201));
+        var (address, violations) = PickupAddress.Create("", "12345", "  ", "  ", null, new string('s', 201));
 
         Assert.Null(address);
         Assert.Equal(
             [
                 ("contactName", "identity.address_field_required"),
                 ("phone", "identity.phone_invalid"),
-                ("province", "identity.address_field_invalid"),
+                ("provinceCode", "identity.address_field_required"),
                 ("district", "identity.address_field_required"),
                 ("ward", "identity.address_field_required"),
                 ("street", "identity.address_field_too_long"),
@@ -91,10 +91,39 @@ public sealed class ShopSettingsDomainTests
             violations.Select(v => (v.Field, v.Code)).ToArray());
     }
 
+    [Theory]
+    [InlineData(null, "identity.address_field_required")]
+    [InlineData("  ", "identity.address_field_required")]
+    [InlineData("Hà Nội", "identity.province_invalid")]
+    [InlineData("99", "identity.province_invalid")]
+    [InlineData("1", "identity.province_invalid")]
+    public void A_missing_or_unknown_province_code_is_reported_on_provinceCode(string? code, string expected)
+    {
+        var (address, violations) = PickupAddress.Create("An", "0912345678", code, "d", "w", "s");
+
+        Assert.Null(address);
+        Assert.Equal(("provinceCode", expected), (violations.Single().Field, violations.Single().Code));
+    }
+
+    [Fact]
+    public void The_province_list_has_34_unique_codes_with_both_names_and_finds_by_code()
+    {
+        Assert.Equal(34, Province.All.Count);
+        Assert.Equal(34, Province.All.Select(p => p.Code).Distinct().Count());
+        Assert.All(Province.All, p =>
+        {
+            Assert.Matches("^[0-9]{2}$", p.Code);
+            Assert.False(string.IsNullOrWhiteSpace(p.Vi));
+            Assert.False(string.IsNullOrWhiteSpace(p.En));
+        });
+        Assert.Equal(("Hà Nội", "Hanoi"), (Province.Find("01")!.Vi, Province.Find("01")!.En));
+        Assert.Null(Province.Find("99"));
+    }
+
     [Fact]
     public void A_blank_phone_is_required_not_invalid()
     {
-        var (_, violations) = PickupAddress.Create("An", "  ", "p", "d", "w", "s");
+        var (_, violations) = PickupAddress.Create("An", "  ", "01", "d", "w", "s");
 
         Assert.Equal(("phone", "identity.address_field_required"), (violations.Single().Field, violations.Single().Code));
     }

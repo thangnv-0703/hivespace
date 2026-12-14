@@ -263,7 +263,9 @@ namespace Identity.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_shops_payout_all_or_none", "(payout_bank_name is null) = (payout_account_holder is null) and (payout_bank_name is null) = (payout_account_ciphertext is null) and (payout_bank_name is null) = (payout_account_last4 is null) and (payout_bank_name is null) = (payout_key_id is null)");
 
-                            t.HasCheckConstraint("ck_shops_pickup_all_or_none", "(pickup_contact_name is null) = (pickup_phone is null) and (pickup_contact_name is null) = (pickup_province is null) and (pickup_contact_name is null) = (pickup_district is null) and (pickup_contact_name is null) = (pickup_ward is null) and (pickup_contact_name is null) = (pickup_street is null)");
+                            t.HasCheckConstraint("ck_shops_pickup_all_or_none", "(pickup_contact_name is null) = (pickup_phone is null) and (pickup_contact_name is null) = (pickup_province_code is null) and (pickup_contact_name is null) = (pickup_district is null) and (pickup_contact_name is null) = (pickup_ward is null) and (pickup_contact_name is null) = (pickup_street is null)");
+
+                            t.HasCheckConstraint("ck_shops_pickup_province_code", "pickup_province_code ~ '^[0-9]{2}$'");
 
                             t.HasCheckConstraint("ck_shops_seller_type", "seller_type in ('individual','business')");
                         });
@@ -809,11 +811,11 @@ namespace Identity.Infrastructure.Persistence.Migrations
                                 .HasColumnType("character varying(16)")
                                 .HasColumnName("pickup_phone");
 
-                            b1.Property<string>("Province")
+                            b1.Property<string>("ProvinceCode")
                                 .IsRequired()
-                                .HasMaxLength(60)
-                                .HasColumnType("character varying(60)")
-                                .HasColumnName("pickup_province");
+                                .HasMaxLength(2)
+                                .HasColumnType("character varying(2)")
+                                .HasColumnName("pickup_province_code");
 
                             b1.Property<string>("Street")
                                 .IsRequired()

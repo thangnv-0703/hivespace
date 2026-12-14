@@ -3,16 +3,16 @@ using HiveSpace.BuildingBlocks.Abstractions;
 namespace Identity.Domain;
 
 /// <summary>
-/// Where the shop's parcels are collected (FR-SHOP-006), free text with the district kept (FEAT-010 D-2). Private to Identity:
-/// never part of an event (FR-SHOP-009). The phone is stored in E.164.
+/// Where the shop's parcels are collected (FR-SHOP-006), a province code with the district kept as text (FEAT-010 D-2, FEAT-011 D-5). Private to Identity,
+/// never part of an event; the province alone is public (FR-SHOP-009). The phone is stored in E.164.
 /// </summary>
 public sealed record PickupAddress
 {
-    private PickupAddress(string contactName, string phone, string province, string district, string ward, string street)
+    private PickupAddress(string contactName, string phone, string provinceCode, string district, string ward, string street)
     {
         ContactName = contactName;
         Phone = phone;
-        Province = province;
+        ProvinceCode = provinceCode;
         District = district;
         Ward = ward;
         Street = street;
@@ -22,7 +22,7 @@ public sealed record PickupAddress
 
     public string Phone { get; }
 
-    public string Province { get; }
+    public string ProvinceCode { get; }
 
     public string District { get; }
 
@@ -32,7 +32,7 @@ public sealed record PickupAddress
 
     /// <summary>Validates every field and reports every unmet rule at once.</summary>
     public static (PickupAddress? Address, IReadOnlyList<Violation> Violations) Create(
-        string? contactName, string? phone, string? province, string? district, string? ward, string? street)
+        string? contactName, string? phone, string? provinceCode, string? district, string? ward, string? street)
     {
         var violations = new List<Violation>();
         string? Text(string? raw, string field, int max)
@@ -66,13 +66,26 @@ public sealed record PickupAddress
             }
         }
 
-        var provinceText = Text(province, "province", 60);
+        string? code = null;
+        if (string.IsNullOrWhiteSpace(provinceCode))
+        {
+            violations.Add(new Violation("provinceCode", "identity.address_field_required"));
+        }
+        else if (Province.Find(provinceCode) is null)
+        {
+            violations.Add(new Violation("provinceCode", "identity.province_invalid"));
+        }
+        else
+        {
+            code = provinceCode;
+        }
+
         var districtText = Text(district, "district", 60);
         var wardText = Text(ward, "ward", 60);
         var streetText = Text(street, "street", 200);
 
         return violations.Count > 0
             ? (null, violations)
-            : (new PickupAddress(contact!, e164!, provinceText!, districtText!, wardText!, streetText!), violations);
+            : (new PickupAddress(contact!, e164!, code!, districtText!, wardText!, streetText!), violations);
     }
 }

@@ -11,7 +11,7 @@ public sealed class SeedSellerDetails
 {
     public const string EmailDomain = "seed.hivespace.test";
 
-    private static readonly string[] Provinces = ["Hà Nội", "TP Hồ Chí Minh", "Đà Nẵng", "Hải Phòng", "Cần Thơ"];
+    private static readonly string[] Provinces = ["01", "79", "48", "31", "92"];
 
     private SeedSellerDetails(DisplayName displayName, PickupAddress address, BankName bankName, AccountHolder holder, BankAccountNumber accountNumber)
     {

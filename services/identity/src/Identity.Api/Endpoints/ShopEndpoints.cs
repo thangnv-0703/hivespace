@@ -19,7 +19,7 @@ public static partial class ShopEndpoints
     private static readonly HashSet<string> KnownKeys = ["name", "sellerType"];
 
     private static readonly string[] ProfileKeys = ["name", "description"];
-    private static readonly string[] AddressKeys = ["contactName", "phone", "province", "district", "ward", "street"];
+    private static readonly string[] AddressKeys = ["contactName", "phone", "provinceCode", "district", "ward", "street"];
     private static readonly string[] PayoutKeys = ["bankName", "accountNumber", "accountHolder"];
 
     public static IEndpointRouteBuilder MapShopEndpoints(this IEndpointRouteBuilder app)
@@ -54,7 +54,7 @@ public static partial class ShopEndpoints
             {
                 var form = ReadForm(body, AddressKeys, nullable: []);
                 var command = new SetPickupAddressCommand(
-                    user.GetUserId(), form.Read("contactName"), form.Read("phone"), form.Read("province"), form.Read("district"), form.Read("ward"), form.Read("street"), form.Invalid);
+                    user.GetUserId(), form.Read("contactName"), form.Read("phone"), form.Read("provinceCode"), form.Read("district"), form.Read("ward"), form.Read("street"), form.Invalid);
                 var shop = (await handler.HandleAsync(command, ct)).OrThrow();
                 LogShopSaved(loggers.CreateLogger(typeof(ShopEndpoints)), shop.ShopId, "pickup-address");
                 return Results.Ok(shop);
