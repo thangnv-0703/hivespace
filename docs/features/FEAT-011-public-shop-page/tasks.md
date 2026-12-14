@@ -53,7 +53,7 @@
 
   Done when: `tests/system` passes, and the E2E journeys pass on desktop and at 360 px (TAC-011-5).
 - [ ] T11 — Verify.
-  - Reset local databases and re-seed (design §8). Ask the user first: it deletes local data.
+  - Reset local databases and re-seed (design §8). On the user's machine, ask the user first: it deletes local data. In a cloud session, do it without asking: the databases there are temporary.
   - Run every suite in AGENTS.md "Commands".
 
   Done when: every AC and TAC in design §6 is shown to pass.
