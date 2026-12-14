@@ -48,7 +48,8 @@
     },
     "card": {
       "noReviews": "Chưa có đánh giá",
-      "soldOut": "Hết hàng"
+      "soldOut": "Hết hàng",
+      "shop": "Cửa hàng {name}"
     }
   }
 }

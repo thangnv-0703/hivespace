@@ -48,7 +48,8 @@
     },
     "card": {
       "noReviews": "No reviews yet",
-      "soldOut": "Sold out"
+      "soldOut": "Sold out",
+      "shop": "Shop {name}"
     }
   }
 }

@@ -36,7 +36,7 @@
   - Update `shop-settings.feature`, `search.feature`, `product-page.feature` and their steps.
 
   Done when: every "Contract" check in design §6 is present and `tests/contract` passes.
-- [ ] T7 — Shared web pieces and links to the shop (design §5.4; AC-011-3.1..3.3). Build from [ui-design.md](ui-design.md), sections SCR-STF-001/002 and SCR-STF-003; mockup `Links.dc.html` in [mockups/](mockups/).
+- [x] T7 — Shared web pieces and links to the shop (design §5.4; AC-011-3.1..3.3). Build from [ui-design.md](ui-design.md), sections SCR-STF-001/002 and SCR-STF-003; mockup `Links.dc.html` in [mockups/](mockups/).
   - `ProductCard` `shopTo`, `ResultCard`, the product page's shop card, `monthAndYear`.
 
   Done when: Web tests pass for AC-011-1.2 and 3.1..3.3, and the existing card and search tests pass without losing an assertion.
