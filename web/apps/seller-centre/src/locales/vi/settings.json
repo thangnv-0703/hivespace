@@ -21,7 +21,8 @@
       "phone": "Nhập số điện thoại Việt Nam, ví dụ 0912 345 678.",
       "accountNumber": "Nhập từ 6 đến 19 chữ số.",
       "invalid": "Giá trị này không hợp lệ.",
-      "summary": "Một số trường cần bạn kiểm tra."
+      "summary": "Một số trường cần bạn kiểm tra.",
+      "province": "Chọn tỉnh hoặc thành phố trong danh sách."
     },
     "profile": {
       "title": "Hồ sơ cửa hàng",
@@ -44,11 +45,11 @@
     },
     "pickup": {
       "title": "Địa chỉ lấy hàng",
-      "intro": "Nơi đơn vị vận chuyển đến lấy đơn hàng. Chỉ bạn nhìn thấy thông tin này.",
+      "intro": "Nơi đơn vị vận chuyển đến lấy đơn hàng.",
       "fields": {
         "contactName": "Tên người liên hệ",
         "phone": "Số điện thoại",
-        "province": "Tỉnh hoặc thành phố",
+        "provinceCode": "Tỉnh hoặc thành phố",
         "district": "Quận hoặc huyện",
         "ward": "Phường hoặc xã",
         "street": "Địa chỉ cụ thể"
@@ -57,7 +58,12 @@
       "streetHint": "Số nhà và tên đường.",
       "save": "Lưu địa chỉ",
       "saved": "Đã lưu địa chỉ lấy hàng",
-      "failed": "Chúng tôi chưa lưu được địa chỉ lấy hàng. Hãy thử lại."
+      "failed": "Chúng tôi chưa lưu được địa chỉ lấy hàng. Hãy thử lại.",
+      "provinceHint": "Hiện công khai trên trang cửa hàng của bạn. Phần còn lại của địa chỉ được giữ riêng tư.",
+      "provincePlaceholder": "Tìm hoặc chọn…",
+      "provinceNoMatches": "Không có kết quả",
+      "provinceClear": "Xóa {value}",
+      "provincesFailed": "Chưa tải được danh sách tỉnh, thành phố."
     },
     "payout": {
       "title": "Thông tin nhận tiền",

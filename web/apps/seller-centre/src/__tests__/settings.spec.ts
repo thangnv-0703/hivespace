@@ -4,12 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { PickupPayoutPage, ShopProfilePage, settingsSessionKey, type SettingsSession } from '../features/settings'
-import { loadShop, saveAddress, savePayout, saveProfile, type MyShop } from '../features/settings/api'
+import { loadProvinces, loadShop, saveAddress, savePayout, saveProfile, type MyShop, type Province } from '../features/settings/api'
 import { messages } from '../locales'
 
 vi.mock('../features/settings/api')
 
-const address = { contactName: 'An', phone: '+84912345678', province: 'Hà Nội', district: 'Ba Đình', ward: 'Phúc Xá', street: '12 Lê Lợi' }
+const address = { contactName: 'An', phone: '+84912345678', provinceCode: '01', district: 'Ba Đình', ward: 'Phúc Xá', street: '12 Lê Lợi' }
+const provinces: Province[] = [
+  { code: '79', name: { vi: 'TP Hồ Chí Minh', en: 'Ho Chi Minh City' } },
+  { code: '01', name: { vi: 'Hà Nội', en: 'Hanoi' } },
+  { code: '48', name: { vi: 'Đà Nẵng', en: 'Da Nang' } },
+  { code: '31', name: { vi: 'Hải Phòng', en: 'Hai Phong' } },
+]
 const payout = { bankName: 'Vietcombank', accountNumberLast4: '4567', accountHolder: 'NGUYEN VAN AN' }
 const fresh: MyShop = {
   shopId: 's1',
@@ -143,8 +149,24 @@ describe('ShopProfilePage (SCR-SEL-007)', () => {
   })
 })
 
+/** Chooses a province in the picker the way a person does: open the list, press an option. */
+async function pickProvince(wrapper: Awaited<ReturnType<typeof mountPage>>['wrapper'], name: string) {
+  await wrapper.get('[data-testid=province-field] input').trigger('focus')
+  const option = wrapper.findAll('[data-testid=province-field] [role=option]').find((o) => o.text().startsWith(name))
+  await option!.trigger('mousedown')
+}
+
+async function fillAddress(wrapper: Awaited<ReturnType<typeof mountPage>>['wrapper'], phone = '0912345678') {
+  const fields = wrapper.get('[data-testid=address-card] form').findAll('input')
+  // fields[2] is the province picker.
+  for (const [index, value] of ['An', phone, null, 'Ba Đình', 'Phúc Xá', '12 Lê Lợi'].entries()) if (value) await fields[index]!.setValue(value)
+  await pickProvince(wrapper, 'Hanoi')
+}
+
 describe('PickupPayoutPage (SCR-SEL-008)', () => {
   beforeEach(() => {
+    vi.mocked(loadProvinces).mockReset()
+    vi.mocked(loadProvinces).mockResolvedValue({ ok: true, data: provinces })
     vi.mocked(loadShop).mockReset()
     vi.mocked(saveAddress).mockReset()
     vi.mocked(savePayout).mockReset()
@@ -194,8 +216,7 @@ describe('PickupPayoutPage (SCR-SEL-008)', () => {
     )
     const { wrapper } = await mountPage(PickupPayoutPage)
     const form = wrapper.get('[data-testid=address-card] form')
-    const fields = form.findAll('input')
-    for (const [index, value] of ['An', '0912345678', 'Hà Nội', 'Ba Đình', 'Phúc Xá', '12 Lê Lợi'].entries()) await fields[index]!.setValue(value)
+    await fillAddress(wrapper)
 
     await form.trigger('submit')
     await flushPromises()
@@ -210,12 +231,12 @@ describe('PickupPayoutPage (SCR-SEL-008)', () => {
     vi.mocked(saveAddress).mockResolvedValue({ ok: true, data: ready })
     const { wrapper, session } = await mountPage(PickupPayoutPage)
     const form = wrapper.get('[data-testid=address-card] form')
-    const fields = form.findAll('input')
-    for (const [index, value] of ['An', '0912 345 678', 'Hà Nội', 'Ba Đình', 'Phúc Xá', '12 Lê Lợi'].entries()) await fields[index]!.setValue(value)
+    await fillAddress(wrapper, '0912 345 678')
 
     await form.trigger('submit')
     await flushPromises()
 
+    expect(saveAddress).toHaveBeenCalledWith({ contactName: 'An', phone: '0912 345 678', provinceCode: '01', district: 'Ba Đình', ward: 'Phúc Xá', street: '12 Lê Lợi' })
     expect(session.notify).toHaveBeenCalledWith({ variant: 'success', title: 'Your shop is ready to publish products.' })
     expect(wrapper.get('[data-testid=address-badge]').text()).toBe('Saved')
   })
@@ -293,5 +314,119 @@ describe('PickupPayoutPage (SCR-SEL-008)', () => {
 
     expect(wrapper.text()).toContain("We couldn't load your shop. Try again.")
     expect(wrapper.find('[data-testid=address-card]').exists()).toBe(false)
+  })
+})
+
+describe('SCR-SEL-008 province picker (FEAT-011)', () => {
+  const field = (wrapper: Awaited<ReturnType<typeof mountPage>>['wrapper']) => wrapper.get('[data-testid=province-field]')
+  const optionLabels = (wrapper: Awaited<ReturnType<typeof mountPage>>['wrapper']) => field(wrapper).findAll('[role=option]').map((o) => o.text())
+
+  beforeEach(() => {
+    vi.mocked(loadProvinces).mockReset()
+    vi.mocked(loadProvinces).mockResolvedValue({ ok: true, data: provinces })
+    vi.mocked(loadShop).mockReset()
+    vi.mocked(loadShop).mockResolvedValue({ ok: true, data: fresh })
+    vi.mocked(saveAddress).mockReset()
+    localStorage.setItem('hs-locale', 'en')
+  })
+
+  it('AC-011-6.1: offers all 34 provinces in the active language, sorted by name, and takes no free text', async () => {
+    const all = Array.from({ length: 34 }, (_, i) => ({ code: String(i + 1).padStart(2, '0'), name: { vi: `Tỉnh ${String.fromCharCode(65 + (i % 26))}${i}`, en: `Province ${String.fromCharCode(90 - (i % 26))}${i}` } }))
+    vi.mocked(loadProvinces).mockResolvedValue({ ok: true, data: all })
+    const { wrapper } = await mountPage(PickupPayoutPage)
+
+    const labels = optionLabels(wrapper)
+    expect(labels).toHaveLength(34)
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'en')))
+    expect(labels.every((label) => label.startsWith('Province '))).toBe(true)
+
+    await field(wrapper).get('input').setValue('zzz-not-a-province')
+    expect(optionLabels(wrapper)).toEqual([])
+    expect(field(wrapper).text()).toContain('No matches')
+    expect(field(wrapper).text()).not.toContain('Use "')
+  })
+
+  it('AC-011-6.1: typing finds a province without its accents', async () => {
+    localStorage.setItem('hs-locale', 'vi')
+    const { wrapper } = await mountPage(PickupPayoutPage)
+
+    await field(wrapper).get('input').setValue('ho chi minh')
+
+    expect(optionLabels(wrapper)).toEqual(['TP Hồ Chí Minh'])
+  })
+
+  it('AC-011-6.3: the public/private hint shows in both languages', async () => {
+    const en = await mountPage(PickupPayoutPage)
+    expect(field(en.wrapper).text()).toContain('Shown on your public shop page. The rest of the address stays private.')
+    expect(en.wrapper.get('[data-testid=address-card]').text()).toContain('Where carriers collect your orders.')
+    expect(en.wrapper.get('[data-testid=address-card]').text()).not.toContain('Only you can see it.')
+    en.wrapper.unmount()
+
+    localStorage.setItem('hs-locale', 'vi')
+    const vi_ = await mountPage(PickupPayoutPage)
+    expect(field(vi_.wrapper).text()).toContain('Hiện công khai trên trang cửa hàng của bạn. Phần còn lại của địa chỉ được giữ riêng tư.')
+  })
+
+  it('AC-011-6.4: a saved provinceCode is preselected, named in the active language', async () => {
+    vi.mocked(loadShop).mockResolvedValue({ ok: true, data: { ...fresh, pickupAddress: address, setup: { pickupAddress: true, payout: false } } })
+    const { wrapper } = await mountPage(PickupPayoutPage)
+
+    expect((field(wrapper).get('input').element as HTMLInputElement).value).toBe('Hanoi')
+  })
+
+  it('AC-011-6.2: nothing chosen shows the message on the field and sends nothing; choosing clears it', async () => {
+    const { wrapper } = await mountPage(PickupPayoutPage)
+    const fields = wrapper.get('[data-testid=address-card] form').findAll('input')
+    for (const [index, value] of ['An', '0912345678', null, 'Ba Đình', 'Phúc Xá', '12 Lê Lợi'].entries()) if (value) await fields[index]!.setValue(value)
+
+    await wrapper.get('[data-testid=address-card] form').trigger('submit')
+    await flushPromises()
+
+    expect(saveAddress).not.toHaveBeenCalled()
+    expect(field(wrapper).text()).toContain('Choose a province or city from the list.')
+    expect(field(wrapper).get('input').attributes('aria-invalid')).toBe('true')
+
+    await pickProvince(wrapper, 'Hanoi')
+    expect(field(wrapper).text()).not.toContain('Choose a province or city from the list.')
+    expect(field(wrapper).text()).toContain('Shown on your public shop page.')
+  })
+
+  it('AC-011-6.2: the server\'s provinceCode detail shows on the same field', async () => {
+    vi.mocked(saveAddress).mockResolvedValue(
+      failure(400, 'common.validation_failed', { details: [{ field: 'provinceCode', code: 'identity.province_invalid', message: 'Choose a province or city from the list.' }] }),
+    )
+    const { wrapper } = await mountPage(PickupPayoutPage)
+    await fillAddress(wrapper)
+
+    await wrapper.get('[data-testid=address-card] form').trigger('submit')
+    await flushPromises()
+
+    expect(field(wrapper).text()).toContain('Choose a province or city from the list.')
+  })
+
+  it('a failed province list says so with Retry, blocks saving the address and leaves the payout card working', async () => {
+    vi.mocked(loadProvinces).mockResolvedValueOnce(failure(500, 'common.internal_error'))
+    const { wrapper } = await mountPage(PickupPayoutPage)
+
+    expect(field(wrapper).text()).toContain("We couldn't load the list of provinces.")
+    expect(field(wrapper).get('input').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-testid=address-card] form button[type=submit]').attributes('disabled')).toBeDefined()
+    expect(wrapper.find('[data-testid=payout-card] form').exists()).toBe(true)
+
+    await wrapper.get('[data-testid=provinces-retry]').trigger('click')
+    await flushPromises()
+
+    expect(loadProvinces).toHaveBeenCalledTimes(2)
+    expect(field(wrapper).text()).not.toContain("couldn't load")
+    expect(wrapper.get('[data-testid=address-card] form button[type=submit]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('while the list loads the rest of the form is usable and saving the address is disabled', async () => {
+    vi.mocked(loadProvinces).mockReturnValue(new Promise(() => {}))
+    const { wrapper } = await mountPage(PickupPayoutPage)
+
+    expect(wrapper.find('[data-testid=province-loading]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid=address-card] form button[type=submit]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-testid=address-card] form input').attributes('disabled')).toBeUndefined()
   })
 })

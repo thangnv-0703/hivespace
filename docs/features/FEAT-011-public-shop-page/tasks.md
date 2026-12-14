@@ -44,7 +44,7 @@
   - `features/shop/`, `ShopProducts.vue`, `SearchState.shopId`, `ShopRoute.vue`, the route, vi and en strings.
 
   Done when: Web tests pass for AC-011-1.1..1.10 and 2.2..2.7 and for the two failure rows of the §5.4 table; lint, typecheck and build pass for the storefront.
-- [ ] T9 — Seller centre: province picker on SCR-SEL-008 and "View my shop" (design §5.4; FR-SHOP-014, FR-SHOP-015). Build from [ui-design.md](ui-design.md), sections SCR-SEL-008 and SCR-SEL-002 ("View my shop" is on the dashboard); mockups `Province` and `Links` in [mockups/](mockups/).
+- [x] T9 — Seller centre: province picker on SCR-SEL-008 and "View my shop" (design §5.4; FR-SHOP-014, FR-SHOP-015). Build from [ui-design.md](ui-design.md), sections SCR-SEL-008 and SCR-SEL-002 ("View my shop" is on the dashboard); mockups `Province` and `Links` in [mockups/](mockups/).
 
   Done when: Web tests pass for AC-011-4.2 and 6.1..6.4 and for a failed province list; lint, typecheck and build pass for the whole `web` workspace.
 - [ ] T10 — System and E2E (design §5.5, §6 "E2E").

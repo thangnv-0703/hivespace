@@ -21,7 +21,8 @@
       "phone": "Enter a Vietnamese phone number, e.g. 0912 345 678.",
       "accountNumber": "Enter 6 to 19 digits.",
       "invalid": "This value isn't valid.",
-      "summary": "Some fields need your attention."
+      "summary": "Some fields need your attention.",
+      "province": "Choose a province or city from the list."
     },
     "profile": {
       "title": "Shop profile",
@@ -44,11 +45,11 @@
     },
     "pickup": {
       "title": "Pickup address",
-      "intro": "Where carriers collect your orders. Only you can see it.",
+      "intro": "Where carriers collect your orders.",
       "fields": {
         "contactName": "Contact name",
         "phone": "Phone",
-        "province": "Province or city",
+        "provinceCode": "Province or city",
         "district": "District",
         "ward": "Ward or commune",
         "street": "Street address"
@@ -57,7 +58,12 @@
       "streetHint": "House number and street.",
       "save": "Save address",
       "saved": "Pickup address saved",
-      "failed": "We couldn't save your pickup address. Try again."
+      "failed": "We couldn't save your pickup address. Try again.",
+      "provinceHint": "Shown on your public shop page. The rest of the address stays private.",
+      "provincePlaceholder": "Search or choose…",
+      "provinceNoMatches": "No matches",
+      "provinceClear": "Clear {value}",
+      "provincesFailed": "We couldn't load the list of provinces."
     },
     "payout": {
       "title": "Payout details",

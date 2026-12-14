@@ -1,6 +1,6 @@
 // The only file in this feature that imports the generated client (dev-standards §8.4). The CSRF header and base URL are set
 // once on the shared identity client by the auth feature's api.ts, which is loaded before any page.
-import { getMyShop, setMyShopPayout, setMyShopPickupAddress, updateMyShopProfile } from '@hivespace/api-client/identity'
+import { getMyShop, listProvinces, setMyShopPayout, setMyShopPickupAddress, updateMyShopProfile } from '@hivespace/api-client/identity'
 
 export type SellerType = 'individual' | 'business'
 
@@ -20,10 +20,16 @@ export interface Failure {
 
 export type Outcome<T> = { ok: true; data: T } | { ok: false; failure: Failure }
 
+/** One of the 34 provinces and cities, with its two-digit code (FR-SHOP-014). */
+export interface Province {
+  code: string
+  name: { vi: string; en: string }
+}
+
 export interface PickupAddress {
   contactName: string
   phone: string
-  province: string
+  provinceCode: string
   district: string
   ward: string
   street: string
@@ -104,3 +110,10 @@ export const saveAddress = (input: PickupAddress) =>
 /** SCR-SEL-008: the payout bank details (FR-SHOP-007). The full number is always sent and never kept. */
 export const savePayout = (input: PayoutInput) =>
   run<MyShop>(() => setMyShopPayout({ body: input, headers: headers() }) as Promise<Result<MyShop>>)
+
+/** SCR-SEL-008: the 34 provinces for the picker (FR-SHOP-014). Public reference data. */
+export const loadProvinces = () =>
+  run<Province[]>(async () => {
+    const result = (await listProvinces({ headers: headers() })) as Result<{ items: Province[] }>
+    return { ...result, data: result.data?.items }
+  })

@@ -74,4 +74,29 @@ describe('DashboardPage (SCR-SEL-002)', () => {
 
     expect(session.refresh).toHaveBeenCalledTimes(1)
   })
+
+  it('AC-011-4.1, 4.2: "View my shop" opens the storefront shop page in a new tab, also with the setup unfinished', async () => {
+    vi.mocked(loadMyShop).mockResolvedValue({ ok: true, shop })
+    const { wrapper } = await mountPage()
+    await flushPromises()
+
+    const link = wrapper.get('[data-testid=view-my-shop]')
+    expect(link.attributes('href')).toBe('http://localhost:5080/shops/s1')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toBe('noopener')
+    expect(link.text()).toContain('View my shop')
+    expect(link.text()).toContain('opens in a new tab')
+  })
+
+  it('AC-011-4.2: no "View my shop" while loading or after a load error', async () => {
+    vi.mocked(loadMyShop).mockReturnValueOnce(new Promise(() => {}))
+    const loading = await mountPage()
+    expect(loading.wrapper.find('[data-testid=view-my-shop]').exists()).toBe(false)
+    loading.wrapper.unmount()
+
+    vi.mocked(loadMyShop).mockResolvedValueOnce({ ok: false, status: 500, code: 'common.internal_error' })
+    const failed = await mountPage()
+    await flushPromises()
+    expect(failed.wrapper.find('[data-testid=view-my-shop]').exists()).toBe(false)
+  })
 })
