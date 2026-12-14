@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangeMyPasswordData, ChangeMyPasswordErrors, ChangeMyPasswordResponses, GetMyProfileData, GetMyProfileErrors, GetMyProfileResponses, GetMyShopData, GetMyShopErrors, GetMyShopResponses, RegisterShopData, RegisterShopErrors, RegisterShopResponses, RegisterUserData, RegisterUserErrors, RegisterUserResponses, RequestSignInCodeData, RequestSignInCodeErrors, RequestSignInCodeResponses, ResendVerificationEmailData, ResendVerificationEmailErrors, ResendVerificationEmailResponses, SetMyPasswordData, SetMyPasswordErrors, SetMyPasswordResponses, SetMyShopPayoutData, SetMyShopPayoutErrors, SetMyShopPayoutResponses, SetMyShopPickupAddressData, SetMyShopPickupAddressErrors, SetMyShopPickupAddressResponses, SignInData, SignInErrors, SignInResponses, SignInWithCodeData, SignInWithCodeErrors, SignInWithCodeResponses, UpdateMyLanguageData, UpdateMyLanguageErrors, UpdateMyLanguageResponses, UpdateMyProfileData, UpdateMyProfileErrors, UpdateMyProfileResponses, UpdateMyShopProfileData, UpdateMyShopProfileErrors, UpdateMyShopProfileResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses } from './types.gen';
+import type { ChangeMyPasswordData, ChangeMyPasswordErrors, ChangeMyPasswordResponses, GetMyProfileData, GetMyProfileErrors, GetMyProfileResponses, GetMyShopData, GetMyShopErrors, GetMyShopResponses, GetShopData, GetShopErrors, GetShopResponses, ListProvincesData, ListProvincesResponses, RegisterShopData, RegisterShopErrors, RegisterShopResponses, RegisterUserData, RegisterUserErrors, RegisterUserResponses, RequestSignInCodeData, RequestSignInCodeErrors, RequestSignInCodeResponses, ResendVerificationEmailData, ResendVerificationEmailErrors, ResendVerificationEmailResponses, SetMyPasswordData, SetMyPasswordErrors, SetMyPasswordResponses, SetMyShopPayoutData, SetMyShopPayoutErrors, SetMyShopPayoutResponses, SetMyShopPickupAddressData, SetMyShopPickupAddressErrors, SetMyShopPickupAddressResponses, SignInData, SignInErrors, SignInResponses, SignInWithCodeData, SignInWithCodeErrors, SignInWithCodeResponses, UpdateMyLanguageData, UpdateMyLanguageErrors, UpdateMyLanguageResponses, UpdateMyProfileData, UpdateMyProfileErrors, UpdateMyProfileResponses, UpdateMyShopProfileData, UpdateMyShopProfileErrors, UpdateMyShopProfileResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -175,6 +175,20 @@ export const registerShop = <ThrowOnError extends boolean = false>(options: Opti
         ...options.headers
     }
 });
+
+/**
+ * A shop's public profile (FR-SHOP-009, UC-030).
+ *
+ * Public, no side effects. The answer is the same for everyone, the shop's own seller included. It carries no contact, address detail or payout field. An unknown or malformed id gives the same `404`.
+ */
+export const getShop = <ThrowOnError extends boolean = false>(options: Options<GetShopData, ThrowOnError>): RequestResult<GetShopResponses, GetShopErrors, ThrowOnError> => (options.client ?? client).get<GetShopResponses, GetShopErrors, ThrowOnError>({ url: '/v1/shops/{shopId}', ...options });
+
+/**
+ * The 34 provinces and cities, ordered by code (FR-SHOP-014).
+ *
+ * Public reference data. Clients sort by name in their language.
+ */
+export const listProvinces = <ThrowOnError extends boolean = false>(options?: Options<ListProvincesData, ThrowOnError>): RequestResult<ListProvincesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListProvincesResponses, unknown, ThrowOnError>({ url: '/v1/provinces', ...options });
 
 /**
  * The caller's own shop. Seller role required (FR-ROLE-003).

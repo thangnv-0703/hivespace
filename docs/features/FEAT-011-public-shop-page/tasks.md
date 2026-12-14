@@ -3,7 +3,7 @@
 > Executes: docs/features/FEAT-011-public-shop-page/technical-design.md
 > Status: pending · Last updated: 2026-12-14
 
-- [ ] T1 — Contracts (design §3).
+- [x] T1 — Contracts (design §3).
   - `identity.yaml`: `getShop`, `listProvinces`, `PublicShop`, `provinceCode` in place of `province`.
   - `search-ai.yaml`: `shopId`. `catalog.yaml`: `PublicShop.id`.
   - `identity.province_invalid` and `search.shop_with_filter` with vi and en messages.

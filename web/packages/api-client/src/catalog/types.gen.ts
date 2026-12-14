@@ -312,6 +312,7 @@ export type PublicVariant = {
 };
 
 export type PublicShop = {
+    id: Id;
     name: string;
     sellerType: 'individual' | 'business';
 };

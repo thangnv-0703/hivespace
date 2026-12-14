@@ -34,6 +34,15 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: shopId
+          in: query
+          required: false
+          description: >-
+            Only this shop's Active products (FR-SHOP-012). Cannot be combined with `q`, `categoryId`, `minPrice` or
+            `maxPrice` (`search.shop_with_filter`). A shop Search-AI does not know gives no items.
+          schema:
+            type: string
+            format: uuid
         - name: minPrice
           in: query
           required: false
@@ -81,14 +90,14 @@ paths:
         '400':
           description: >-
             `search.price_range_invalid` (`minPrice` above `maxPrice`), or `common.validation_failed` with one `details`
-            entry per invalid field: `search.category_with_query`, `search.sort_invalid`, `search.price_invalid`,
+            entry per invalid field: `search.category_with_query`, `search.shop_with_filter`, `search.sort_invalid`, `search.price_invalid`,
             `search.currency_invalid`, `search.page_invalid` or `search.query_too_long`.
           content:
             application/json:
               schema:
                 $ref: './shared/components.yaml#/components/schemas/Error'
         '404':
-          description: "`common.not_found`: `categoryId` is not a known category."
+          description: "`common.not_found`: `categoryId` or `shopId` is malformed or not a known category."
           content:
             application/json:
               schema:
