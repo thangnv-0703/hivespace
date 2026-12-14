@@ -69,6 +69,11 @@ bash_cmd 0 'gh pr comment 7 --body-file /tmp/b.md'
 bash_cmd 0 'gh pr edit 7 --add-label pipeline:done --remove-label pipeline:running'
 bash_cmd 0 'gh pr edit https://github.com/o/r/pull/7 --body-file b.md'
 bash_cmd 0 'gh pr comment --body x'
+bash_cmd 0 "gh api -X PATCH 'repos/{owner}/{repo}/pulls/7' -f title='feat(x): y' -F body=@/tmp/b.md"
+bash_cmd 0 "gh api -X POST 'repos/{owner}/{repo}/pulls/7/ccr/ready_for_review'"
+bash_cmd 0 "gh api -X PUT 'repos/{owner}/{repo}/issues/7/labels' -f 'labels[]=pipeline:done'"
+bash_cmd 0 "gh api -X PUT 'repos/{owner}/{repo}/issues/7/labels' -f 'labels[]=pipeline:blocked'"
+bash_cmd 0 "gh api -X POST 'repos/{owner}/{repo}/issues/7/comments' -F body=@/tmp/b.md"
 bash_cmd 0 'bash scripts/auto-pipeline-claim.sh 9'
 bash_cmd 2 'git push origin feat/021-other'
 bash_cmd 2 'git checkout feat/021-other'
@@ -82,6 +87,12 @@ bash_cmd 2 'gh pr comment 8 --body x'
 bash_cmd 2 'gh pr ready 8'
 bash_cmd 2 'gh pr checkout 8'
 bash_cmd 2 'gh api repos/o/r/issues/8/labels -f labels[]=pipeline:done'
+bash_cmd 2 "gh api -X PATCH 'repos/{owner}/{repo}/pulls/8' -F body=@/tmp/b.md"
+bash_cmd 2 "gh api -X POST 'repos/{owner}/{repo}/pulls/8/ccr/ready_for_review'"
+bash_cmd 2 "gh api -X PUT 'repos/{owner}/{repo}/issues/8/labels' -f 'labels[]=pipeline:done'"
+bash_cmd 2 "gh api -X POST 'repos/{owner}/{repo}/issues/8/comments' -F body=@/tmp/b.md"
+bash_cmd 2 "gh api -X PUT 'repos/{owner}/{repo}/issues/7/labels' -f 'labels[]=pipeline:running'"
+bash_cmd 2 "gh api -X PUT 'repos/{owner}/{repo}/pulls/7/ccr/auto_merge'"
 bash_cmd 2 'rm .git/auto-pipeline-claim'
 bash_cmd 2 "sed -i 's/x/y/' scripts/guard_auto_pipeline.py"
 run 2 Write '{"file_path":"/repo/.git/auto-pipeline-claim","content":""}'
