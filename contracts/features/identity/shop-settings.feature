@@ -97,12 +97,40 @@ Feature: Shop settings: profile, pickup address and payout
     And the details include "address_field_too_long"
     And the details include "address_field_invalid"
     And the details include "phone_invalid"
+    And the details include "province_invalid"
     And the details name the field "contactName"
     And the details name the field "phone"
-    And the details name the field "province"
+    And the details name the field "provinceCode"
     And the details name the field "district"
     And the details name the field "ward"
     And the details name the field "street"
+    When the user reads the shop
+    Then the shop has no description, no pickup address and no payout and an unfinished setup
+
+  @operation:setMyShopPickupAddress @FR-SHOP-014 @UC-004
+  Scenario Outline: A province must be one of the 34 codes (AC-011-6.2)
+    When the user saves the pickup address with province code "<code>"
+    Then the response status is 400
+    And the error code is "common.validation_failed"
+    And the field "provinceCode" is rejected with "identity.province_invalid"
+    When the user reads the shop
+    Then the shop has no description, no pickup address and no payout and an unfinished setup
+
+    Examples:
+      | code   |
+      | Hà Nội |
+      | 99     |
+      | 1      |
+      | 001    |
+
+  @operation:setMyShopPickupAddress @FR-SHOP-014 @UC-004
+  Scenario: A missing province code is required, and the old key is an unknown key (AC-011-6.2)
+    When the user saves the pickup address without a province code
+    Then the response status is 400
+    And the field "provinceCode" is rejected with "identity.address_field_required"
+    When the user saves the pickup address with the old key "province"
+    Then the response status is 400
+    And the details name the field "province"
     When the user reads the shop
     Then the shop has no description, no pickup address and no payout and an unfinished setup
 

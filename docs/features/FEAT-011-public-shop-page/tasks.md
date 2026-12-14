@@ -31,7 +31,7 @@
   - Gateway routes `shops-me`, `shop-public`, `provinces`.
 
   Done when: `getProduct` returns `shop` with exactly `id`, `name` and `sellerType`, and gateway tests pass for TAC-011-2.
-- [ ] T6 — Contract scenarios (design §6, "Contract").
+- [x] T6 — Contract scenarios (design §6, "Contract").
   - New `contracts/features/identity/public-shop.feature` (`getShop`, `listProvinces`) with `@operation`, FR and `@UC-030` tags.
   - Update `shop-settings.feature`, `search.feature`, `product-page.feature` and their steps.
 
