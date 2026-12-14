@@ -5,7 +5,7 @@ description = "HiveSpace Notification service (Python, lean): contact projection
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.165.2,<1",
-    "uvicorn[standard]>=0.55.0,<1",
+    "uvicorn[standard]>=0.56.0,<1",
     "pydantic-settings>=2.16.4,<3",
     "sqlalchemy[asyncio]>=2.1.10,<3",
     "psycopg[binary]>=3.3.9,<4",
