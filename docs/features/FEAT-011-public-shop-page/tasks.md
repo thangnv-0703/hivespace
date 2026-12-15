@@ -1,7 +1,7 @@
 # Tasks: FEAT-011 — Public shop page
 
 > Executes: docs/features/FEAT-011-public-shop-page/technical-design.md
-> Status: pending · Last updated: 2026-12-14
+> Status: developer-done · Last updated: 2026-12-14
 
 - [x] T1 — Contracts (design §3).
   - `identity.yaml`: `getShop`, `listProvinces`, `PublicShop`, `provinceCode` in place of `province`.
@@ -52,7 +52,7 @@
   - Extend `tests/e2e/features/view-product.feature` (its UC-009 path now leads to the shop): "View my shop" from the seller centre; a visitor goes from the product page's shop card to the shop page; after the product is deactivated, the shop page shows 0 products within 60 s.
 
   Done when: `tests/system` passes, and the E2E journeys pass on desktop and at 360 px (TAC-011-5).
-- [ ] T11 — Verify.
+- [x] T11 — Verify.
   - Reset local databases and re-seed (design §8). On the user's machine, ask the user first: it deletes local data. In a cloud session, do it without asking: the databases there are temporary.
   - Run every suite in AGENTS.md "Commands".
 
