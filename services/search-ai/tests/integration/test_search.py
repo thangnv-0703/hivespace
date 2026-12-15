@@ -452,7 +452,16 @@ async def test_a_shop_search_does_not_know_gives_no_items(client: httpx.AsyncCli
 
 @pytest.mark.parametrize(
     "extra",
-    [{"q": "áo"}, {"categoryId": "1"}, {"minPrice": "1"}, {"maxPrice": "9"}, {"q": "áo", "minPrice": "1"}],
+    [
+        {"q": "áo"},
+        {"categoryId": "1"},
+        {"minPrice": "1"},
+        {"maxPrice": "9"},
+        {"q": "áo", "minPrice": "1"},
+        {"q": "áo", "categoryId": "1"},
+        {"minPrice": "abc"},
+        {"minPrice": "9", "maxPrice": "1"},
+    ],
 )
 async def test_tac_011_3_a_shop_with_a_filter_is_one_search_shop_with_filter_detail(
     client: httpx.AsyncClient, extra: dict[str, str]
