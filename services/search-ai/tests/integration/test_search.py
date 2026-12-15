@@ -461,6 +461,9 @@ async def test_a_shop_search_does_not_know_gives_no_items(client: httpx.AsyncCli
         {"q": "áo", "categoryId": "1"},
         {"minPrice": "abc"},
         {"minPrice": "9", "maxPrice": "1"},
+        {"q": "a" * 201},
+        {"minPrice": "1", "currency": "USD"},
+        {"categoryId": "1", "sort": "relevance"},
     ],
 )
 async def test_tac_011_3_a_shop_with_a_filter_is_one_search_shop_with_filter_detail(

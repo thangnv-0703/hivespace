@@ -52,16 +52,15 @@ def parse(
     errors: list[FieldError] = []
     # Postgres text cannot hold NUL.
     keyword = (q or "").replace("\x00", " ").strip() or None
+    # One detail whatever else the request holds: a shop's list takes no other filter
+    # (FEAT-011 §3.5, TAC-011-3).
+    if shop_id is not None and (
+        keyword is not None or category_id is not None or min_price is not None or max_price is not None
+    ):
+        raise ApiError.validation([FieldError("shopId", "search.shop_with_filter")])
     if keyword is not None and len(keyword) > MAX_QUERY_LENGTH:
         errors.append(FieldError("q", "search.query_too_long", {"max": MAX_QUERY_LENGTH}))
-    # One detail whatever the filters are: a shop's list takes no other filter, so the filters' own checks are
-    # skipped (FEAT-011 §3.5, TAC-011-3).
-    shop_with_filter = shop_id is not None and (
-        keyword is not None or category_id is not None or min_price is not None or max_price is not None
-    )
-    if shop_with_filter:
-        errors.append(FieldError("shopId", "search.shop_with_filter"))
-    elif keyword is not None and category_id is not None:
+    if keyword is not None and category_id is not None:
         errors.append(FieldError("categoryId", "search.category_with_query"))
 
     default: queries.Sort = "relevance" if keyword is not None else "newest"
@@ -71,7 +70,7 @@ def parse(
 
     prices: dict[str, int] = {}
     for field, value in (("minPrice", min_price), ("maxPrice", max_price)):
-        if value is None or shop_with_filter:
+        if value is None:
             continue
         amount = _integer(value, 0, _MAX_AMOUNT)
         if amount is None:
