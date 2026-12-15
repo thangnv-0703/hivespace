@@ -147,6 +147,22 @@ public sealed class ShopApiTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Contains("common.not_found", await malformed.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("N")]
+    [InlineData("B")]
+    [InlineData("P")]
+    public async Task A_real_shop_id_written_other_than_with_dashes_is_malformed_like_in_search(string format)
+    {
+        using var client = await SignedInAsync();
+        using var registered = await SendAsync(client, HttpMethod.Post, "/v1/shops", new { name = $"Mới {Guid.NewGuid():N}", sellerType = "individual" });
+        var shopId = (await registered.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("shopId").GetGuid();
+
+        using var anonymous = _factory!.CreateClient();
+        using var response = await anonymous.GetAsync($"/v1/shops/{Uri.EscapeDataString(shopId.ToString(format))}", Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     [Fact]
     public async Task Provinces_are_public_and_list_34_with_both_names()
     {

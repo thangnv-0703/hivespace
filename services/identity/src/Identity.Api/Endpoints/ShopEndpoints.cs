@@ -35,8 +35,9 @@ public static partial class ShopEndpoints
             .WithName("registerShop");
 
         // Public: the answer is the same for everyone. The id is read as a string so a malformed one is a 404 like an unknown one (UC-030 exc 1b).
+        // Only the dashed form is an id, as in Search-AI, so the profile and the product list agree on what exists.
         shops.MapGet("/{shopId}", async (string shopId, GetPublicShopHandler handler, CancellationToken ct) =>
-                Results.Ok((await handler.HandleAsync(Guid.TryParse(shopId, out var id) ? id : Guid.Empty, ct)).OrThrow()))
+                Results.Ok((await handler.HandleAsync(Guid.TryParseExact(shopId, "D", out var id) ? id : Guid.Empty, ct)).OrThrow()))
             .AllowAnonymous()
             .WithName("getShop");
 
