@@ -47,7 +47,7 @@
 - [x] T9 — Seller centre: province picker on SCR-SEL-008 and "View my shop" (design §5.4; FR-SHOP-014, FR-SHOP-015). Build from [ui-design.md](ui-design.md), sections SCR-SEL-008 and SCR-SEL-002 ("View my shop" is on the dashboard); mockups `Province` and `Links` in [mockups/](mockups/).
 
   Done when: Web tests pass for AC-011-4.2 and 6.1..6.4 and for a failed province list; lint, typecheck and build pass for the whole `web` workspace.
-- [ ] T10 — System and E2E (design §5.5, §6 "E2E").
+- [x] T10 — System and E2E (design §5.5, §6 "E2E").
   - `tests/system`: send `provinceCode`. `tests/e2e/steps/shop.steps.ts`: pick the province; after a reload it is still chosen.
   - Extend `tests/e2e/features/view-product.feature` (its UC-009 path now leads to the shop): "View my shop" from the seller centre; a visitor goes from the product page's shop card to the shop page; after the product is deactivated, the shop page shows 0 products within 60 s.
 

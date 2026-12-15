@@ -334,7 +334,7 @@ public sealed class ProductCreationFlowTests(StackFixture stack)
 
     internal static async Task SetUpShopAsync(Browser browser)
     {
-        var address = new { contactName = "An", phone = "0912 345 678", province = "Hà Nội", district = "Ba Đình", ward = "Phúc Xá", street = "12 Lê Lợi" };
+        var address = new { contactName = "An", phone = "0912 345 678", provinceCode = "01", district = "Ba Đình", ward = "Phúc Xá", street = "12 Lê Lợi" };
         var payout = new { bankName = "Vietcombank", accountNumber = "0071 0012 34567", accountHolder = "NGUYEN VAN AN" };
         foreach (var (path, body) in new (string, object)[] { ("/v1/shops/me/pickup-address", address), ("/v1/shops/me/payout", payout) })
         {
