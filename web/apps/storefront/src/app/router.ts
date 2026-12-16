@@ -3,7 +3,7 @@ import { CodeEntryPage, CodeRequestPage, RegisterPage, SignInPage, VerifyEmailPa
 import { ChangePasswordPage, ProfilePage } from '@/features/profile'
 import { SearchResultsPage } from '@/features/search'
 import NotFoundPage from '@/shared/pages/NotFoundPage.vue'
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouterScrollBehavior } from 'vue-router'
 
 import { createAuthGuard } from './guards'
 import HomeRoute from './HomeRoute.vue'
@@ -18,8 +18,19 @@ declare module 'vue-router' {
   }
 }
 
+/**
+ * A new page opens at the top; back/forward returns to where the user was.
+ * A query-only change on the same page (sort, filters) keeps the position.
+ */
+export const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
+  if (savedPosition) return savedPosition
+  if (to.path !== from.path) return { top: 0 }
+  return false
+}
+
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior,
   routes: [
     { path: '/', name: 'home', component: HomeRoute },
     { path: '/search', name: 'search', component: SearchResultsPage },
