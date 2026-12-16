@@ -217,6 +217,11 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **A** Why return violations instead of throwing? — [value-objects](concepts/value-objects.md#interview-questions)
 - **F** "Parse, don't validate": what does it mean here? — [value-objects](concepts/value-objects.md#interview-questions)
 - **D** Where do you put "this email is already in use"? — [value-objects](concepts/value-objects.md#interview-questions)
+- **F** Why should a malformed id and an unknown id return the same 404? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#fundamentals)
+- **F** What is a breaking API change? Name three examples. — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#fundamentals)
+- **A** Why does the shop product list reuse `/v1/search`, and what rule did that create? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#applied-about-this-project)
+- **D** Why not accept any GUID format, like `Guid.TryParse` does? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#deep-dive-and-follow-ups)
+- **D** You changed `province` to `provinceCode` in v1 without `/v2`. Defend it, and say when you would not. — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#deep-dive-and-follow-ups)
 
 ## Contract-first and migrations
 
@@ -326,6 +331,10 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **F** Is a SHA-256 of an email anonymous? — [data-minimisation](concepts/data-minimisation.md#interview-questions)
 - **D** Security wants IP addresses in the audit log. Privacy does not. Decide. — [data-minimisation](concepts/data-minimisation.md#interview-questions)
 - **A** How do you stop the next developer from adding the phone to an event? — [data-minimisation](concepts/data-minimisation.md#interview-questions)
+- **F** What is data minimisation in an API, and how do you enforce it in code rather than by convention? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#fundamentals)
+- **A** How does HiveSpace make sure the public shop page never shows the seller's phone or bank details? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#applied-about-this-project)
+- **F** A public endpoint shows part of a row that also holds private data. How do you build it so it cannot leak? — [data-minimisation](concepts/data-minimisation.md#interview-questions)
+- **F** What is OWASP API3:2023, and how is it different from IDOR? — [data-minimisation](concepts/data-minimisation.md#interview-questions)
 
 ## One-time codes and user enumeration
 
@@ -389,6 +398,7 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **A** Events arrive out of order. How do you keep the copy right? — [event-carried-state-transfer](concepts/event-carried-state-transfer.md#interview-questions)
 - **F** Why not let the other service read your database? — [event-carried-state-transfer](concepts/event-carried-state-transfer.md#interview-questions)
 - **D** A user asks for their data to be deleted. What now? — [event-carried-state-transfer](concepts/event-carried-state-transfer.md#interview-questions)
+- **D** The seller renames the shop. What changes where, and how fast? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#deep-dive-and-follow-ups)
 
 ## Indexing, query performance and pagination
 
@@ -408,6 +418,8 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **F** How would you do keyset paging by price? — [pagination](concepts/pagination.md#interview-questions)
 - **D** The total is slow on millions of matches. Options? — [pagination](concepts/pagination.md#interview-questions)
 - **F** What can a user see go wrong with offset paging on a live list? — [pagination](concepts/pagination.md#interview-questions)
+- **F** How do you build a composite index for `WHERE shop_id = ? ORDER BY created_at DESC, id LIMIT 20`? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#fundamentals)
+- **D** A shop has 50,000 products and sorts by price. What breaks and how would you fix it? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#deep-dive-and-follow-ups)
 
 ## gRPC
 
@@ -419,3 +431,24 @@ Level: **F** fundamentals · **A** applied to HiveSpace · **D** deep-dive / fol
 - **F** When should you not use a double? — [test-doubles](concepts/test-doubles.md#interview-questions)
 - **D** All tests are green. How do you know that a fake is not lying? — [test-doubles](concepts/test-doubles.md#interview-questions)
 - **F** How do you test "the link expires after 24 hours"? — [test-doubles](concepts/test-doubles.md#interview-questions)
+
+## Reference data
+
+- **F** What is reference data, and where should it live? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#fundamentals)
+- **A** How does HiveSpace store and show the shop's province? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#applied-about-this-project)
+
+## API gateway routing
+
+- **A** Why did adding a public `GET /v1/shops/{shopId}` route need a second, literal route? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#applied-about-this-project)
+- **D** A public `GET /items/{id}` next to a protected `GET /items/mine`, under a protected catch-all: what can go wrong? — [api-gateway-routing](concepts/api-gateway-routing.md#interview-questions)
+- **F** How does ASP.NET Core / YARP choose between overlapping routes? — [api-gateway-routing](concepts/api-gateway-routing.md#interview-questions)
+- **F** What happens to a YARP route with no `AuthorizationPolicy`? — [api-gateway-routing](concepts/api-gateway-routing.md#interview-questions)
+- **F** If the gateway already checks the session, why check the token again in the service? — [api-gateway-routing](concepts/api-gateway-routing.md#interview-questions)
+- **A** How would you test that adding a route never opens a protected path? — [api-gateway-routing](concepts/api-gateway-routing.md#interview-questions)
+
+## Web UI: links, URL state and partial failure
+
+- **F** Why is `<a>` inside `<a>` a problem, and what is the stretched-link pattern? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#fundamentals)
+- **A** The shop page needs data from two services. Why does the browser call both instead of a backend aggregating them? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#applied-about-this-project)
+- **A** Why does the URL keep `?sort=` but not the page number? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#applied-about-this-project)
+- **D** Search-AI is down. What does the visitor see on the shop page, and why? — [FEAT-011 §6](features/FEAT-011-public-shop-page.md#deep-dive-and-follow-ups)
