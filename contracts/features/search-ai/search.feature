@@ -111,3 +111,66 @@ Feature: Product search, home feed and category browse
     Then the response status is 200
     And the result "Áo khoác gió nam" costs 150000 to 350000 VND from shop "Tiệm Áo"
     And the result "Đồng hồ" costs 900000 to 900000 VND from shop "Tiệm Giờ"
+
+  @operation:searchProducts @FR-SHOP-012 @UC-030
+  Scenario: A shop lists only its own products, newest first (AC-011-2.1)
+    Given the search index holds these products:
+      | title    | shop     | prices |
+      | Bánh cũ  | Tiệm An  | 50000  |
+      | Mũ lưỡi  | Tiệm Bình | 90000 |
+      | Bánh mới | Tiệm An  | 70000  |
+    When a shopper opens the products of shop "Tiệm An" with ""
+    Then the response status is 200
+    And the result titles are "Bánh mới,Bánh cũ"
+    And all the results belong to shop "Tiệm An"
+    And the page is 1 of size 20 with 2 matches
+
+  @operation:searchProducts @FR-SHOP-012 @UC-030
+  Scenario: A shop's products can be sorted by price (AC-011-2.3)
+    Given the search index holds these products:
+      | title | shop    | prices        |
+      | Giữa  | Tiệm An | 200000 250000 |
+      | Rẻ    | Tiệm An | 100000 900000 |
+      | Đắt   | Tiệm An | 300000        |
+    When a shopper opens the products of shop "Tiệm An" with "sort=price_asc"
+    Then the result titles are "Rẻ,Giữa,Đắt"
+    When a shopper opens the products of shop "Tiệm An" with "sort=price_desc"
+    Then the result titles are "Rẻ,Đắt,Giữa"
+
+  @operation:searchProducts @FR-SHOP-012 @UC-030
+  Scenario: A shop with 25 products has a second page of 5 (AC-011-2.2)
+    Given the search index holds 25 products numbered oldest first
+    When a shopper opens the products of shop "Tiệm Áo" with "page=2"
+    Then the response status is 200
+    And there are 5 results
+    And the page is 2 of size 20 with 25 matches
+
+  @operation:searchProducts @FR-SHOP-012 @UC-030
+  Scenario: A shop the index does not know has no products (AC-011-2.6)
+    When a shopper opens the products of the shop "0198a1b2-0000-7000-8000-000000000001"
+    Then the response status is 200
+    And there are 0 results
+    And the page is 1 of size 20 with 0 matches
+
+  @operation:searchProducts @FR-SHOP-012
+  Scenario Outline: A shop's list takes no other filter (TAC-011-3)
+    Given the search index holds these products:
+      | title   | shop    |
+      | Bánh mì | Tiệm An |
+    When a shopper opens the products of shop "Tiệm An" with "<filter>"
+    Then the response status is 400
+    And the error code is "common.validation_failed"
+    And the field "shopId" is rejected with "search.shop_with_filter"
+
+    Examples:
+      | filter           |
+      | q=bánh           |
+      | categoryId=1     |
+      | minPrice=1000    |
+      | maxPrice=999999  |
+
+  @operation:searchProducts @FR-SHOP-012
+  Scenario: A malformed shop id is not found (TAC-011-3)
+    When a shopper opens the products of the shop "not-a-uuid"
+    Then the response status is 404
+    And the error code is "common.not_found"

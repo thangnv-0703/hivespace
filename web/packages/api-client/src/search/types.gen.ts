@@ -131,6 +131,10 @@ export type SearchProductsData = {
          */
         categoryId?: number;
         /**
+         * Only this shop's Active products (FR-SHOP-012). Cannot be combined with `q`, `categoryId`, `minPrice` or `maxPrice` (`search.shop_with_filter`). A shop Search-AI does not know gives no items.
+         */
+        shopId?: string;
+        /**
          * Lowest price in minor units of `currency`. A product matches when one of its variants is in the range.
          */
         minPrice?: number;
@@ -150,11 +154,11 @@ export type SearchProductsData = {
 
 export type SearchProductsErrors = {
     /**
-     * `search.price_range_invalid` (`minPrice` above `maxPrice`), or `common.validation_failed` with one `details` entry per invalid field: `search.category_with_query`, `search.sort_invalid`, `search.price_invalid`, `search.currency_invalid`, `search.page_invalid` or `search.query_too_long`.
+     * `search.price_range_invalid` (`minPrice` above `maxPrice`), or `common.validation_failed` with one `details` entry per invalid field: `search.category_with_query`, `search.shop_with_filter`, `search.sort_invalid`, `search.price_invalid`, `search.currency_invalid`, `search.page_invalid` or `search.query_too_long`.
      */
     400: Error;
     /**
-     * `common.not_found`: `categoryId` is not a known category.
+     * `common.not_found`: `categoryId` or `shopId` is malformed or not a known category.
      */
     404: Error;
     /**

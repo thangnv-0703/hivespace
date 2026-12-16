@@ -74,7 +74,9 @@ Then('the pickup and payout page is shown with both sections missing', async ({ 
 When('the user saves the pickup address', async ({ page }) => {
   await page.getByLabel('Contact name').fill('An Nguyen')
   await page.getByLabel('Phone').fill('0912 345 678')
-  await page.getByLabel('Province or city').fill('Ha Noi')
+  // The picker takes no free text: search, then press the option (AC-011-6.1).
+  await page.getByLabel('Province or city').fill('hanoi')
+  await page.getByRole('option', { name: 'Hanoi', exact: true }).click()
   await page.getByLabel('District').fill('Ba Dinh')
   await page.getByLabel('Ward or commune').fill('Phuc Xa')
   await page.getByLabel('Street address').fill('12 Le Loi')
@@ -130,4 +132,21 @@ Then('the dashboard shows the checklist {string}', async ({ page }, progress: st
 
 Then('the dashboard says the shop is ready', async ({ page }) => {
   await expect(page.getByText('Your shop is ready to publish products.')).toBeVisible()
+})
+
+// ---- FEAT-011: the province survives a reload, and "View my shop" (AC-011-6.4, AC-011-4.1) ----
+
+Then('after a reload the pickup address still has the province {string}', async ({ page }, province: string) => {
+  await page.reload()
+  await expect(page.getByLabel('Province or city')).toHaveValue(province)
+})
+
+When('the user chooses {string} on the dashboard', async ({ page, world }, action: string) => {
+  await page.goto(seller('/'))
+  const newTab = page.context().waitForEvent('page')
+  await page.getByRole('link', { name: action }).click()
+  const storefront = await newTab
+  await storefront.waitForLoadState()
+  world.shopUrl = storefront.url()
+  await storefront.close()
 })

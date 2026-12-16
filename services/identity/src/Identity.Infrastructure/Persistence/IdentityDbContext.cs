@@ -144,9 +144,10 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
                 // A half-filled section would mean a save was cut in the middle (FEAT-010 §4).
                 t.HasCheckConstraint(
                     "ck_shops_pickup_all_or_none",
-                    "(pickup_contact_name is null) = (pickup_phone is null) and (pickup_contact_name is null) = (pickup_province is null) "
+                    "(pickup_contact_name is null) = (pickup_phone is null) and (pickup_contact_name is null) = (pickup_province_code is null) "
                     + "and (pickup_contact_name is null) = (pickup_district is null) and (pickup_contact_name is null) = (pickup_ward is null) "
                     + "and (pickup_contact_name is null) = (pickup_street is null)");
+                t.HasCheckConstraint("ck_shops_pickup_province_code", "pickup_province_code ~ '^[0-9]{2}$'");
                 t.HasCheckConstraint(
                     "ck_shops_payout_all_or_none",
                     "(payout_bank_name is null) = (payout_account_holder is null) and (payout_bank_name is null) = (payout_account_ciphertext is null) "
@@ -168,7 +169,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             {
                 a.Property(x => x.ContactName).HasColumnName("pickup_contact_name").HasMaxLength(80).IsRequired();
                 a.Property(x => x.Phone).HasColumnName("pickup_phone").HasMaxLength(16).IsRequired();
-                a.Property(x => x.Province).HasColumnName("pickup_province").HasMaxLength(60).IsRequired();
+                a.Property(x => x.ProvinceCode).HasColumnName("pickup_province_code").HasMaxLength(2).IsRequired();
                 a.Property(x => x.District).HasColumnName("pickup_district").HasMaxLength(60).IsRequired();
                 a.Property(x => x.Ward).HasColumnName("pickup_ward").HasMaxLength(60).IsRequired();
                 a.Property(x => x.Street).HasColumnName("pickup_street").HasMaxLength(200).IsRequired();

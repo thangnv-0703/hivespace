@@ -60,6 +60,7 @@ codes:
   identity.address_field_required: { http: 400 }
   identity.address_field_too_long: { http: 400 }
   identity.address_field_invalid: { http: 400 }
+  identity.province_invalid: { http: 400 }
   identity.bank_name_required: { http: 400 }
   identity.bank_name_too_long: { http: 400 }
   identity.bank_name_invalid: { http: 400 }
@@ -122,3 +123,4 @@ codes:
   search.currency_invalid: { http: 400 }
   search.page_invalid: { http: 400 }
   search.query_too_long: { http: 400 }
+  search.shop_with_filter: { http: 400 }

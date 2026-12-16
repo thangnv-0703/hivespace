@@ -14,7 +14,7 @@ Feature: Public product page
     Then the response status is 200
     And the page shows the title "Áo thun cotton cổ tròn", the seller type "individual" and a return window of 7 days
     And the page's category, attribute names and values have Vietnamese and English text
-    And the page's shop has only a name and a seller type
+    And the page's shop has only an id, a name and a seller type
 
   @operation:getProduct @FR-CAT-012
   Scenario: The description is returned as the seller wrote it (AC-015-1.2)

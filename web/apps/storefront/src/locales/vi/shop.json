@@ -1,0 +1,19 @@
+{
+  "shop": {
+    "location": "Địa điểm",
+    "productCount": "{total} sản phẩm",
+    "joined": "Tham gia tháng {month}, {year}",
+    "sellerType": {
+      "individual": "Cá nhân",
+      "business": "Doanh nghiệp"
+    },
+    "notAvailable": {
+      "title": "Cửa hàng này hiện không có sẵn",
+      "message": "Đường dẫn có thể không đúng."
+    },
+    "loadFailed": {
+      "title": "Chưa tải được cửa hàng",
+      "message": "Hãy kiểm tra kết nối rồi thử lại."
+    }
+  }
+}

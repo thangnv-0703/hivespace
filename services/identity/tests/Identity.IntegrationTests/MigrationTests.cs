@@ -126,7 +126,7 @@ public sealed class MigrationTests(PostgresFixture postgres) : IClassFixture<Pos
         await migrator.MigrateAsync(cancellationToken: ct);
         var after = await ListColumns(db, "shops");
 
-        string[] added = ["description", "profile_version", "pickup_contact_name", "pickup_phone", "pickup_province", "pickup_district", "pickup_ward", "pickup_street",
+        string[] added = ["description", "profile_version", "pickup_contact_name", "pickup_phone", "pickup_province_code", "pickup_district", "pickup_ward", "pickup_street",
             "payout_bank_name", "payout_account_holder", "payout_account_ciphertext", "payout_account_last4", "payout_key_id"];
         foreach (var column in added)
         {
@@ -162,6 +162,76 @@ public sealed class MigrationTests(PostgresFixture postgres) : IClassFixture<Pos
 
         Assert.Equal("ck_shops_pickup_all_or_none", pickup.ConstraintName);
         Assert.Equal("ck_shops_payout_all_or_none", payout.ConstraintName);
+    }
+
+    [Fact]
+    public async Task AddShopProvinceCode_applies_up_down_and_up_and_checks_the_code_shape_TAC_011_4()
+    {
+        await using var db = postgres.CreateContext();
+        var migrator = db.GetService<IMigrator>();
+        var ct = TestContext.Current.CancellationToken;
+
+        await migrator.MigrateAsync("20261125020903_AddShopSettings", ct);
+        var before = await ListColumns(db, "shops");
+        await migrator.MigrateAsync(cancellationToken: ct);
+        var after = await ListColumns(db, "shops");
+
+        Assert.Contains("pickup_province", before);
+        Assert.DoesNotContain("pickup_province_code", before);
+        Assert.Contains("pickup_province_code", after);
+        Assert.DoesNotContain("pickup_province", after);
+
+        var owner = Guid.CreateVersion7();
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            insert into users (id, email, normalized_email, display_name, language, created_at, updated_at)
+            values ({owner}, {"code@x.com"}, {"code@x.com"}, {"C"}, {"vi"}, now(), now())
+            """,
+            ct);
+        var shop = Guid.CreateVersion7();
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            insert into shops (id, owner_user_id, name, normalized_name, seller_type, created_at, updated_at)
+            values ({shop}, {owner}, {"Code"}, {"code"}, {"individual"}, now(), now())
+            """,
+            ct);
+        var bad = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => db.Database.ExecuteSqlAsync(
+            $"""
+            update shops set pickup_contact_name = {"An"}, pickup_phone = {"+84912345678"}, pickup_province_code = {"HN"},
+              pickup_district = {"d"}, pickup_ward = {"w"}, pickup_street = {"s"} where id = {shop}
+            """,
+            ct));
+        Assert.Equal("ck_shops_pickup_province_code", bad.ConstraintName);
+    }
+
+    [Fact]
+    public async Task AddShopProvinceCode_fails_on_a_row_that_still_holds_a_typed_province_TAC_011_4()
+    {
+        await using var db = postgres.CreateContext();
+        var migrator = db.GetService<IMigrator>();
+        var ct = TestContext.Current.CancellationToken;
+        await migrator.MigrateAsync("20261125020903_AddShopSettings", ct);
+        var owner = Guid.CreateVersion7();
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            insert into users (id, email, normalized_email, display_name, language, created_at, updated_at)
+            values ({owner}, {"typed@x.com"}, {"typed@x.com"}, {"T"}, {"vi"}, now(), now())
+            """,
+            ct);
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            insert into shops (id, owner_user_id, name, normalized_name, seller_type, created_at, updated_at,
+              pickup_contact_name, pickup_phone, pickup_province, pickup_district, pickup_ward, pickup_street)
+            values ({Guid.CreateVersion7()}, {owner}, {"Typed"}, {"typed"}, {"individual"}, now(), now(),
+              {"An"}, {"+84912345678"}, {"Thành phố Hồ Chí Minh"}, {"d"}, {"w"}, {"s"})
+            """,
+            ct);
+
+        await Assert.ThrowsAnyAsync<Exception>(() => migrator.MigrateAsync(cancellationToken: ct));
+
+        // Clean up so the shared database is usable by the other tests.
+        await db.Database.ExecuteSqlAsync($"delete from shops where normalized_name = {"typed"}", ct);
+        await migrator.MigrateAsync(cancellationToken: ct);
     }
 
     [Fact]

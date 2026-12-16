@@ -93,14 +93,14 @@ public sealed class SeedSellerDetailsTests
     }
 
     [Fact]
-    public void The_province_follows_the_position_modulo_five()
+    public void The_province_code_follows_the_position_modulo_five()
     {
         var name = ShopName.Create("Tiệm Mẫu").Name!;
 
-        var provinces = Enumerable.Range(1, 5).Select(n => SeedSellerDetails.For(n, name).Details!.PickupAddress.Province).ToList();
+        var provinces = Enumerable.Range(1, 5).Select(n => SeedSellerDetails.For(n, name).Details!.PickupAddress.ProvinceCode).ToList();
 
-        Assert.Equal(5, provinces.Distinct().Count());
-        Assert.Equal(provinces[0], SeedSellerDetails.For(6, name).Details!.PickupAddress.Province);
+        Assert.Equal(["79", "48", "31", "92", "01"], provinces);
+        Assert.Equal(provinces[0], SeedSellerDetails.For(6, name).Details!.PickupAddress.ProvinceCode);
     }
 
     [Theory]

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 // SCR-SEL-002: the seller's dashboard. This slice draws the setup checklist only; order counts arrive with FEAT-025.
 import { Alert, Badge, Button, Card, PageHeader } from '@hivespace/ui'
-import { Circle, CircleCheck } from '@lucide/vue'
+import { Circle, CircleCheck, ExternalLink } from '@lucide/vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { loadMyShop, type MyShop } from './api'
 import { useDashboardSession } from './sessionPort'
+
+// The storefront is another host (ADR-0027), so the link is a full navigation.
+const storefrontOrigin = import.meta.env.VITE_STOREFRONT_ORIGIN ?? 'http://localhost:5080'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -51,7 +54,22 @@ onMounted(load)
     :title="t('dashboard.title')"
     :nav-label="t('common.breadcrumb')"
     :crumbs="[{ label: t('common.home'), to: '/' }, { label: t('dashboard.title') }]"
-  />
+  >
+    <!-- Only once the shop is loaded, whatever the setup state: the shop id is not known before (AC-011-4.1, 4.2). -->
+    <template v-if="shop" #actions>
+      <Button
+        variant="secondary"
+        class="w-full sm:w-auto"
+        :href="`${storefrontOrigin}/shops/${shop.shopId}`"
+        target="_blank"
+        rel="noopener"
+        :end-icon="ExternalLink"
+        data-testid="view-my-shop"
+      >
+        {{ t('dashboard.viewShop') }}<span class="sr-only">{{ t('dashboard.opensInNewTab') }}</span>
+      </Button>
+    </template>
+  </PageHeader>
 
   <div v-if="loading" class="space-y-4" aria-busy="true" data-testid="dashboard-loading">
     <div class="h-5 w-52 animate-pulse rounded bg-bg-subtle" />

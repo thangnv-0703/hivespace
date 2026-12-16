@@ -48,7 +48,15 @@
     },
     "card": {
       "noReviews": "No reviews yet",
-      "soldOut": "Sold out"
+      "soldOut": "Sold out",
+      "shop": "Shop {name}"
+    },
+    "shop": {
+      "products": "Products",
+      "failed": "Couldn't load products.",
+      "emptyTitle": "This shop has no products yet",
+      "emptyMessage": "Please check back later.",
+      "home": "Go to home"
     }
   }
 }

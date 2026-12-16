@@ -19,7 +19,7 @@ const product = {
     { variantId: 'blue', optionValues: ['Xanh'], price: vnd(180000) },
   ],
   priceRange: { min: vnd(150000), max: vnd(180000) },
-  shop: { name: 'Tiệm Bánh An', sellerType: 'individual' },
+  shop: { id: 'shop-1', name: 'Tiệm Bánh An', sellerType: 'individual' },
   returnWindowDays: 7,
 }
 
@@ -63,6 +63,18 @@ const price = (page: Page) => page.find('[data-testid="price"]').text().replace(
 const badge = (page: Page) => page.find('[data-testid="availability"]')
 
 describe('product page (SCR-STF-003)', () => {
+  it('AC-011-3.1: the shop card is one link to the shop page', async () => {
+    const page = await open('vi')
+
+    const card = page.get('[data-testid="shop-card"]')
+    const links = card.findAll('a')
+    expect(links).toHaveLength(1)
+    expect(links[0]!.attributes('href')).toBe('/shops/shop-1')
+    expect(links[0]!.text()).toBe('Tiệm Bánh An')
+    expect(links[0]!.classes()).toContain('after:inset-0')
+    expect(card.text()).toContain('Cá nhân')
+  })
+
   it('AC-015-1.3: labels and seller type follow the language, seller text stays as written', async () => {
     const vi_ = await open('vi')
     expect(vi_.text()).toContain('Thời trang')

@@ -12,7 +12,7 @@ public sealed record PublicAttributeDto(int AttributeId, LocalizedText Name, IRe
 public sealed record PublicVariantDto(Guid VariantId, IReadOnlyList<string> OptionValues, MoneyData Price);
 
 /// <summary>The only two things a buyer learns about a seller (BR-015-8, FR-SHOP-009).</summary>
-public sealed record PublicShopDto(string Name, string SellerType);
+public sealed record PublicShopDto(Guid Id, string Name, string SellerType);
 
 /// <summary><c>PublicProduct</c> in catalog.yaml.</summary>
 public sealed record PublicProductDto(
@@ -49,7 +49,7 @@ public sealed class GetPublicProductHandler(IPublicProductReadStore products, Re
             ProductMapping.Options(product),
             [.. live.Select(v => new PublicVariantDto(v.Id, v.OptionValues, ProductMapping.Money(v.Price)))],
             new PriceRangeDto(new MoneyData(live.Min(v => v.Price.Amount), currency), new MoneyData(live.Max(v => v.Price.Amount), currency)),
-            new PublicShopDto(data.Shop.Name, data.Shop.SellerType),
+            new PublicShopDto(data.Shop.ShopId, data.Shop.Name, data.Shop.SellerType),
             returnWindow.Days));
     }
 

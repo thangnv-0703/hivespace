@@ -25,6 +25,8 @@
         "description": "The bank account for your earnings. Nothing is paid out yet.",
         "action": "Add bank details"
       }
-    }
+    },
+    "viewShop": "View my shop",
+    "opensInNewTab": ", opens in a new tab"
   }
 }

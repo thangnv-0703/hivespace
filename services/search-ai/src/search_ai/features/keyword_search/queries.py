@@ -30,10 +30,14 @@ Sort = Literal["relevance", "newest", "price_asc", "price_desc"]
 
 @dataclass(frozen=True)
 class Search:
-    """A validated request: `q` and `category_id` are never both set, relevance needs `q`."""
+    """A validated request: `q` and `category_id` are never both set, relevance needs `q`.
+
+    `shop_id` is set alone, with no other filter (FEAT-011).
+    """
 
     q: str | None
     category_id: int | None
+    shop_id: str | None
     min_price: int | None
     max_price: int | None
     sort: Sort
@@ -78,6 +82,9 @@ def _where(search: Search) -> tuple[str, dict[str, Any]]:
         # The category and everything below it (BR-018-4).
         conditions.append("p.category_path @> ARRAY[CAST(:category_id AS integer)]")
         params["category_id"] = search.category_id
+    if search.shop_id is not None:
+        conditions.append("p.shop_id = CAST(:shop_id AS uuid)")
+        params["shop_id"] = search.shop_id
     bounds: list[str] = []
     if search.min_price is not None:
         bounds.append("x >= :min_price")

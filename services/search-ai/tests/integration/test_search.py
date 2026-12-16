@@ -357,3 +357,129 @@ async def test_an_unreachable_database_answers_503(engine: AsyncEngine) -> None:
 
     assert response.status_code == 503
     assert response.json()["code"] == "common.dependency_unavailable"
+
+
+# ---- FEAT-011: a shop's own products ----
+
+
+async def test_ac_011_2_1_a_shop_lists_only_its_active_products_newest_first(
+    client: httpx.AsyncClient, index: Index, send: Send
+) -> None:
+    mine, other = str(uuid.uuid4()), str(uuid.uuid4())
+    await index("Của tôi cũ", shop_id=mine, created_minutes=0)
+    await index("Của tôi mới", shop_id=mine, created_minutes=2)
+    await index("Của người khác", shop_id=other, created_minutes=3)
+    hidden = product("Đã ẩn", shop_id=mine, created_minutes=4)
+    await send("ProductChanged", hidden)
+    await send("ProductChanged", {**hidden, "status": "inactive", "version": 2})
+
+    result = await search(client, shopId=mine)
+
+    assert [i["title"] for i in result["items"]] == ["Của tôi mới", "Của tôi cũ"]
+    assert {i["shop"]["id"] for i in result["items"]} == {mine}
+    assert result["page"]["total"] == 2
+
+
+async def test_ac_011_2_2_a_shop_with_25_products_has_pages_of_20_then_5(
+    client: httpx.AsyncClient, index: Index
+) -> None:
+    shop = str(uuid.uuid4())
+    for i in range(25):
+        await index(f"Hàng {i:02}", shop_id=shop, created_minutes=i)
+
+    first = await search(client, shopId=shop)
+    second = await search(client, shopId=shop, page=2)
+
+    assert (len(first["items"]), first["page"]) == (20, {"page": 1, "pageSize": 20, "total": 25})
+    assert (len(second["items"]), second["page"]["total"]) == (5, 25)
+    assert not {i["productId"] for i in first["items"]} & {i["productId"] for i in second["items"]}
+
+
+async def test_ac_011_2_3_a_shop_sorts_by_lowest_or_highest_variant_price(
+    client: httpx.AsyncClient, index: Index
+) -> None:
+    shop = str(uuid.uuid4())
+    await index("Giữa", shop_id=shop, prices=(200_000, 250_000))
+    await index("Rẻ", shop_id=shop, prices=(100_000, 900_000))
+    await index("Đắt", shop_id=shop, prices=(300_000, 1_000_000))
+
+    assert await titles(client, shopId=shop, sort="price_asc") == ["Rẻ", "Giữa", "Đắt"]
+    assert await titles(client, shopId=shop, sort="price_desc") == ["Đắt", "Rẻ", "Giữa"]
+
+
+async def test_ac_011_2_5_a_sold_out_product_keeps_its_place_in_the_shop(
+    client: httpx.AsyncClient, index: Index, send: Send
+) -> None:
+    shop = str(uuid.uuid4())
+    variant = str(uuid.uuid4())
+    await index("Cũ hơn", shop_id=shop, created_minutes=0)
+    await index("Mới hơn", shop_id=shop, variant_ids=(variant,), created_minutes=1)
+    await send("StockChanged", {"variantId": variant, "available": 0, "version": 1})
+
+    items = (await search(client, shopId=shop))["items"]
+
+    assert [(i["title"], i["soldOut"]) for i in items] == [("Mới hơn", True), ("Cũ hơn", False)]
+
+
+async def test_ac_011_5_2_the_shop_list_and_total_follow_the_product_through_its_life(
+    client: httpx.AsyncClient, send: Send, index: Index
+) -> None:
+    await send("CategoryTreeChanged", {})
+    shop = str(uuid.uuid4())
+
+    async def state() -> tuple[list[str], int]:
+        result = await search(client, shopId=shop)
+        return [i["title"] for i in result["items"]], result["page"]["total"]
+
+    assert await state() == ([], 0)
+    item = product("Bánh", shop_id=shop)
+    await send("ProductChanged", item)
+    assert await state() == (["Bánh"], 1)
+    await send("ProductChanged", {**item, "title": "Bánh mì", "version": 2})
+    assert await state() == (["Bánh mì"], 1)
+    await send("ProductChanged", {**item, "title": "Bánh mì", "status": "inactive", "version": 3})
+    assert await state() == ([], 0)
+    await send("ProductChanged", {**item, "title": "Bánh mì", "status": "active", "version": 4})
+    assert await state() == (["Bánh mì"], 1)
+
+
+async def test_a_shop_search_does_not_know_gives_no_items(client: httpx.AsyncClient) -> None:
+    result = await search(client, shopId=str(uuid.uuid4()))
+
+    assert result["items"] == []
+    assert result["page"]["total"] == 0
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"q": "áo"},
+        {"categoryId": "1"},
+        {"minPrice": "1"},
+        {"maxPrice": "9"},
+        {"q": "áo", "minPrice": "1"},
+        {"q": "áo", "categoryId": "1"},
+        {"minPrice": "abc"},
+        {"minPrice": "9", "maxPrice": "1"},
+        {"q": "a" * 201},
+        {"minPrice": "1", "currency": "USD"},
+        {"categoryId": "1", "sort": "relevance"},
+    ],
+)
+async def test_tac_011_3_a_shop_with_a_filter_is_one_search_shop_with_filter_detail(
+    client: httpx.AsyncClient, extra: dict[str, str]
+) -> None:
+    response = await client.get("/v1/search", params={"shopId": str(uuid.uuid4()), **extra})
+
+    assert response.status_code == 400
+    body = response.json()
+    assert body["code"] == "common.validation_failed"
+    assert [(d["field"], d["code"]) for d in body["details"]] == [("shopId", "search.shop_with_filter")]
+
+
+@pytest.mark.parametrize("shop", ["abc", "123", "00000000-0000-0000-0000", "{" + "0" * 32 + "}"])
+async def test_tac_011_3_a_malformed_shop_id_is_not_found(client: httpx.AsyncClient, shop: str) -> None:
+    response = await client.get("/v1/search", params={"shopId": shop})
+
+    assert response.status_code == 404
+    assert response.json()["code"] == "common.not_found"

@@ -18,6 +18,7 @@ Feature: Shop settings: profile, pickup address and payout
     Then the pickup and payout page is shown with both sections missing
     When the user saves the pickup address
     Then the pickup address badge says "Saved"
+    And after a reload the pickup address still has the province "Hanoi"
     When the user saves the payout with account number "0071 0012 34567"
     Then the payout shows the masked number "•••• 4567" and not the digits
     When the user opens "Shop profile" from the settings sidebar group

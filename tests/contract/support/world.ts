@@ -16,6 +16,9 @@ export class ContractWorld extends World {
   userId?: string
   /** The Identity session cookie (`hs.idp=…`) of the signed-in user, so a new token can be issued after a role change. */
   idpCookie?: string
+  /** FEAT-011: the id of the signed-in user's shop, and the body of the last public read of it (for owner/anonymous comparison). */
+  publicShopId?: string
+  anonymousShopBody?: unknown
   /** Another user's id, for spoofing and ownership checks (FEAT-009). */
   otherUserId?: string
   /** The sign-in code challenge in play and the code emailed for it (FEAT-006), plus the one before it. */

@@ -1039,9 +1039,11 @@ components:
           $ref: './shared/components.yaml#/components/schemas/Money'
     PublicShop:
       type: object
-      required: [name, sellerType]
+      required: [id, name, sellerType]
       additionalProperties: false
       properties:
+        id:
+          $ref: './shared/components.yaml#/components/schemas/Id'
         name:
           type: string
         sellerType:

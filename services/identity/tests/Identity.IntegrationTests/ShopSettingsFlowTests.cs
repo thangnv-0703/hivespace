@@ -30,7 +30,7 @@ public sealed class ShopSettingsFlowTests(PostgresFixture postgres) : IClassFixt
     private static UpdateShopProfileCommand Profile(Guid userId, string name, string? description = null, params string[] invalid) => new(userId, name, description, invalid);
 
     private static SetPickupAddressCommand Address(Guid userId, string phone = "0912 345 678") =>
-        new(userId, "An Nguyen", phone, "Hà Nội", "Ba Đình", "Phúc Xá", "12 Lê Lợi", None);
+        new(userId, "An Nguyen", phone, "01", "Ba Đình", "Phúc Xá", "12 Lê Lợi", None);
 
     private static SetPayoutCommand Payout(Guid userId, string number = "0071 0012 34567") => new(userId, "Vietcombank", number, "NGUYEN VAN AN", None);
 
@@ -110,7 +110,7 @@ public sealed class ShopSettingsFlowTests(PostgresFixture postgres) : IClassFixt
         var saved = await rig.SetPickupAddress.HandleAsync(Address(userId) with { Street = "  12   Lê Lợi " }, Ct);
 
         Assert.True(saved.IsSuccess, saved.Failure?.Code);
-        Assert.Equal(new PickupAddressView("An Nguyen", "+84912345678", "Hà Nội", "Ba Đình", "Phúc Xá", "12 Lê Lợi"), saved.Value!.PickupAddress);
+        Assert.Equal(new PickupAddressView("An Nguyen", "+84912345678", "01", "Ba Đình", "Phúc Xá", "12 Lê Lợi"), saved.Value!.PickupAddress);
         Assert.Equal(new ShopSetupView(true, false), saved.Value.Setup);
     }
 
@@ -144,7 +144,7 @@ public sealed class ShopSettingsFlowTests(PostgresFixture postgres) : IClassFixt
         await using var _ = rig;
 
         var profile = await rig.UpdateShopProfile.HandleAsync(new UpdateShopProfileCommand(userId, "ab", new string('d', 1001), ["shopId", "name"]), Ct);
-        var address = await rig.SetPickupAddress.HandleAsync(new SetPickupAddressCommand(userId, "", "12345", new string('p', 61), "d\u0007", " ", new string('s', 201), ["extra"]), Ct);
+        var address = await rig.SetPickupAddress.HandleAsync(new SetPickupAddressCommand(userId, "", "12345", "99", "d\u0007", " ", new string('s', 201), ["extra"]), Ct);
         var payout = await rig.SetPayout.HandleAsync(new SetPayoutCommand(userId, new string('b', 81), "12ab", "", ["extra"]), Ct);
 
         Assert.Equal(
@@ -153,7 +153,7 @@ public sealed class ShopSettingsFlowTests(PostgresFixture postgres) : IClassFixt
         Assert.Equal(
             [
                 ("extra", "common.validation_failed"), ("contactName", "identity.address_field_required"), ("phone", "identity.phone_invalid"),
-                ("province", "identity.address_field_too_long"), ("district", "identity.address_field_invalid"),
+                ("provinceCode", "identity.province_invalid"), ("district", "identity.address_field_invalid"),
                 ("ward", "identity.address_field_required"), ("street", "identity.address_field_too_long"),
             ],
             address.Failure!.Violations!.Select(v => (v.Field, v.Code)).ToArray());

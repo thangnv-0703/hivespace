@@ -25,6 +25,8 @@
         "description": "Tài khoản ngân hàng nhận tiền bán hàng. Hiện chưa có khoản nào được chi trả.",
         "action": "Thêm tài khoản ngân hàng"
       }
-    }
+    },
+    "viewShop": "Xem cửa hàng của tôi",
+    "opensInNewTab": ", mở trong thẻ mới"
   }
 }

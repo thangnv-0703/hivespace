@@ -9,6 +9,8 @@ export interface World {
   verifyLink?: string
   shopName?: string
   productUrl?: string
+  /** The storefront address of the seller's shop page (FEAT-011). */
+  shopUrl?: string
   /** A word unique to this run, in the names of the products it creates. */
   run?: string
   shownBefore?: number

@@ -1,0 +1,19 @@
+{
+  "shop": {
+    "location": "Location",
+    "productCount": "{total} products",
+    "joined": "Joined {month} {year}",
+    "sellerType": {
+      "individual": "Individual seller",
+      "business": "Business seller"
+    },
+    "notAvailable": {
+      "title": "This shop isn't available",
+      "message": "The link may be wrong."
+    },
+    "loadFailed": {
+      "title": "We couldn't load this shop",
+      "message": "Check your connection and try again."
+    }
+  }
+}

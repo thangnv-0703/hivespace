@@ -39,12 +39,28 @@ def _run(url: str) -> set[str]:
     )
 
 
+def _indexes(url: str) -> set[str]:
+    async def read() -> set[str]:
+        engine = create_engine(url)
+        async with engine.connect() as conn:
+            rows = await conn.execute(text("SELECT indexname FROM pg_indexes WHERE schemaname = 'public'"))
+            names = {row[0] for row in rows}
+        await engine.dispose()
+        return names
+
+    return asyncio.run(read(), loop_factory=asyncio.SelectorEventLoop if sys.platform == "win32" else None)
+
+
 def test_the_migration_applies_down_and_up_again() -> None:
     # Not async: Alembic starts its own event loop.
     with PostgresContainer("pgvector/pgvector:pg17", driver="psycopg") as pg:
         url = pg.get_connection_url().replace("localhost", "127.0.0.1")
         command.upgrade(alembic_config(url), "head")
         assert TABLES <= _run(url)
+        assert "ix_products_shop" in _indexes(url)
+        command.downgrade(alembic_config(url), "0001")
+        assert "ix_products_shop" not in _indexes(url)
+        command.upgrade(alembic_config(url), "head")
         command.downgrade(alembic_config(url), "base")
         assert _run(url) == {"alembic_version"}
         command.upgrade(alembic_config(url), "head")

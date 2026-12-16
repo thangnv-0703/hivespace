@@ -9,7 +9,7 @@ public sealed record SetPickupAddressCommand(
     Guid UserId,
     string? ContactName,
     string? Phone,
-    string? Province,
+    string? ProvinceCode,
     string? District,
     string? Ward,
     string? Street,
@@ -24,7 +24,7 @@ public sealed class SetPickupAddressHandler(IShopStore shops, IUserRepository us
     private async Task<Result<MyShopView>> HandleOnceAsync(SetPickupAddressCommand command, CancellationToken cancellationToken)
     {
         var violations = ShopSettings.StartViolations(command.InvalidKeys);
-        var (address, found) = PickupAddress.Create(command.ContactName, command.Phone, command.Province, command.District, command.Ward, command.Street);
+        var (address, found) = PickupAddress.Create(command.ContactName, command.Phone, command.ProvinceCode, command.District, command.Ward, command.Street);
         ShopSettings.Add(violations, found);
         if (violations.Count > 0)
         {

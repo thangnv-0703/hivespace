@@ -283,7 +283,7 @@ public sealed partial class SeedShopsCommandTests(PostgresFixture postgres) : IC
         {
             var stored = await db.Shops.SingleAsync(s => s.Id == shop.Id, Ct);
             stored.UpdateProfile(ShopName.Create("Tên Mới Đã Đổi").Name!, null, DateTimeOffset.UtcNow);
-            stored.SetPickupAddress(PickupAddress.Create("An", "0912345678", "Hà Nội", "Ba Đình", "Phúc Xá", "12 Lê Lợi").Address!, DateTimeOffset.UtcNow);
+            stored.SetPickupAddress(PickupAddress.Create("An", "0912345678", "01", "Ba Đình", "Phúc Xá", "12 Lê Lợi").Address!, DateTimeOffset.UtcNow);
             stored.SetPayout(
                 new PayoutDetails(BankName.Create("Vietcombank").Name!, AccountHolder.Create("NGUYEN VAN AN").Holder!, new EncryptedValue("v1", [9, 9]), "4567"),
                 DateTimeOffset.UtcNow);

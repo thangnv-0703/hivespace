@@ -23,8 +23,14 @@ const statusColors = { online: 'bg-feedback-success-icon', offline: 'bg-text-dis
 <template>
   <span :class="['relative inline-flex shrink-0', sizes[size ?? 'md']]">
     <img v-if="src" :src="src" :alt="alt" class="size-full rounded-full object-cover" />
-    <span v-else class="flex size-full items-center justify-center rounded-full bg-bg-subtle text-text-muted">
-      <span v-if="initials" class="text-sm font-semibold" aria-hidden="true">{{ initials }}</span>
+    <span
+      v-else
+      :class="[
+        'flex size-full items-center justify-center rounded-full',
+        initials ? 'bg-brand-100 text-brand-700' : 'bg-bg-subtle text-text-muted',
+      ]"
+    >
+      <span v-if="initials" :class="['font-semibold', size === '2xl' ? 'text-xl' : 'text-sm']" aria-hidden="true">{{ initials }}</span>
       <UserRound v-else :class="icons[size ?? 'md']" aria-hidden="true" />
     </span>
     <span

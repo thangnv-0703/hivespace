@@ -136,7 +136,8 @@ public sealed class PublicProductApiTests(PostgresFixture postgres) : IClassFixt
     {
         var body = Json((await GetAsync(Path)).Body);
 
-        Assert.Equal(["name", "sellerType"], Keys(body.GetProperty("shop")));
+        Assert.Equal(["id", "name", "sellerType"], Keys(body.GetProperty("shop")));
+        Assert.Equal(_product.ShopId, body.GetProperty("shop").GetProperty("id").GetGuid());
         Assert.Equal("business", body.GetProperty("shop").GetProperty("sellerType").GetString());
         Assert.Equal(
             ["attributes", "category", "description", "options", "priceRange", "productId", "returnWindowDays", "shop", "title", "variants"],

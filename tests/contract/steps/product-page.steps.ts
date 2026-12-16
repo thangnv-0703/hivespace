@@ -50,8 +50,9 @@ Then('the page\'s category, attribute names and values have Vietnamese and Engli
   for (const t of texts) assert.ok(t.vi.length > 0 && t.en.length > 0, JSON.stringify(t))
 })
 
-Then('the page\'s shop has only a name and a seller type', function (this: ContractWorld) {
-  assert.deepEqual(Object.keys(this.body.shop).sort(), ['name', 'sellerType'])
+Then('the page\'s shop has only an id, a name and a seller type', function (this: ContractWorld) {
+  assert.deepEqual(Object.keys(this.body.shop).sort(), ['id', 'name', 'sellerType'])
+  assert.equal(this.body.shop.id, this.seller!.shopId)
 })
 
 Then('the page\'s description is exactly what the seller wrote', function (this: ContractWorld) {

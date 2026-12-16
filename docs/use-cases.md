@@ -1,6 +1,6 @@
 # Use Cases: HiveSpace (MVP)
 
-> Source: `docs/srs.md` v0.22 · Last updated: 2026-11-30
+> Source: `docs/srs.md` v0.27 · Last updated: 2026-12-14
 > Priority follows the SRS: UC-001..021 trace to Must/Should requirements; UC-022..024 are Could (PRD P1).
 
 ## Actors
@@ -67,6 +67,7 @@ graph LR
         u21(("UC-021 Evaluate NL search"))
         u23(("UC-023 AI listing draft"))
         u28(("UC-028 Upload an image"))
+        u30(("UC-030 View shop page"))
     end
     seller --> u5
     seller --> u6
@@ -75,6 +76,8 @@ graph LR
     visitor --> u7
     visitor --> u8
     visitor --> u9
+    visitor --> u30
+    seller --> u30
     operator --> u20
     operator --> u21
     u8 -.->|"«include»"| u7
@@ -190,13 +193,13 @@ graph LR
 - **Description:** A seller edits the profile, pickup address and payout bank details.
 - **Preconditions:** The user owns a shop.
 - **Postconditions (success):** The details are saved; no payout occurs.
-- **Traces to:** FR-SHOP-005, FR-SHOP-006, FR-SHOP-007, FR-SHOP-008, FR-SHOP-009, FR-SHOP-010, FR-SHOP-011, FR-ROLE-004, NFR-SEC-008, FR-MEDIA-002, FR-MEDIA-004, FR-MEDIA-005
+- **Traces to:** FR-SHOP-005, FR-SHOP-006, FR-SHOP-007, FR-SHOP-008, FR-SHOP-009, FR-SHOP-010, FR-SHOP-011, FR-SHOP-014, FR-SHOP-015, FR-ROLE-004, NFR-SEC-008, FR-MEDIA-002, FR-MEDIA-004, FR-MEDIA-005
 
 **Main success scenario**
 1. Seller opens shop settings; bank number appears masked.
-2. Seller edits profile, pickup address and bank fields and saves.
+2. Seller edits profile, pickup address (picking the province/city from the list) and bank fields and saves.
 3. System validates and saves.
-4. Public shop page shows profile only.
+4. Public shop page shows the profile and the pickup address's province/city only.
 
 **Exception flows**
 - 3a. Invalid or missing fields: system lists the errors.
@@ -721,6 +724,29 @@ graph LR
 - 4b. Fifth wrong code for the challenge: system ends the challenge and asks for a new code.
 - 4c. Account locked: system rejects without checking the code.
 - 2b. Email sending unavailable: system says so; password and Google sign-in still work.
+
+### UC-030: View a shop page
+
+- **ID:** UC-030
+- **Actors:** Visitor / Buyer (primary), Seller
+- **Description:** A user opens a shop's public page, sees who the seller is and looks through its products.
+- **Preconditions:** The shop is registered.
+- **Postconditions (success):** The user sees the shop's public profile and its active products, and no private shop details.
+- **Traces to:** FR-SHOP-009, FR-SHOP-012, FR-SHOP-013, FR-SHOP-014, FR-CAT-018, FR-CUR-002
+
+**Main success scenario**
+1. User opens a shop's page from a product page or a product card.
+2. System shows the shop's public profile, its province/city and its active products, newest first, 20 at a time.
+3. User picks a sort order; system reorders the products.
+4. User opens a product (UC-009).
+
+**Alternate flows**
+- 1a. Seller opens their own shop's page from the seller centre: system shows the same page a visitor sees.
+- 2a. The shop has no active products: system shows the profile and says the shop has no products yet.
+- 3a. More products exist: user loads the next 20.
+
+**Exception flows**
+- 1b. Shop unknown: system says the shop is not available and offers a way back to the home page.
 
 ### Requirements without a use case
 Requirements marked "—" in the RTM are system-wide qualities (NFRs, interface requirements), and the Could data-generator tooling (FR-GEN-001..003), which is operator tooling with no actor goal worth a use case.

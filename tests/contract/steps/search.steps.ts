@@ -44,6 +44,28 @@ When('a shopper requests the top categories', async function (this: ContractWorl
   await this.get('/v1/search/categories/top', undefined, null)
 })
 
+// FEAT-011: the shop's id is the one the index gave it, read from an unfiltered search.
+async function shopIdOf(world: ContractWorld, shop: string): Promise<string> {
+  await world.get('/v1/search', undefined, null)
+  const item = (world.body.items as { shop: { id: string; name: string } }[]).find((i) => i.shop.name === shop)
+  assert.ok(item, `the index holds no product of shop ${shop}`)
+  return item.shop.id
+}
+
+When('a shopper opens the products of shop {string} with {string}', async function (this: ContractWorld, shop: string, query: string) {
+  const id = await shopIdOf(this, shop)
+  await this.get(`/v1/search?shopId=${id}${query === '' ? '' : `&${query}`}`, undefined, null)
+})
+
+When('a shopper opens the products of the shop {string}', async function (this: ContractWorld, id: string) {
+  await this.get(`/v1/search?shopId=${encodeURIComponent(id)}`, undefined, null)
+})
+
+Then('all the results belong to shop {string}', function (this: ContractWorld, shop: string) {
+  const shops = new Set((this.body.items as { shop: { name: string } }[]).map((i) => i.shop.name))
+  assert.deepEqual([...shops], [shop])
+})
+
 Then('there are {int} results', function (this: ContractWorld, count: number) {
   assert.equal(this.body.items.length, count)
 })

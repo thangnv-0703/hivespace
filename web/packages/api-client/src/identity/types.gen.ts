@@ -63,6 +63,36 @@ export type ProfileUpdate = {
  */
 export type SellerType = 'individual' | 'business';
 
+export type Province = {
+    /**
+     * Two-digit official code.
+     */
+    code: string;
+    name: {
+        vi: string;
+        en: string;
+    };
+};
+
+export type ProvinceList = {
+    items: Array<Province>;
+};
+
+export type PublicShop = {
+    shopId: Id;
+    name: string;
+    /**
+     * Plain text; may contain `\n`.
+     */
+    description: string | null;
+    sellerType: SellerType;
+    province: Province | null;
+    /**
+     * The shop's creation time.
+     */
+    joinedAt: string;
+};
+
 export type ShopRegistration = {
     /**
      * Trimmed, inner whitespace collapsed, 3 to 60 characters, no control characters.
@@ -110,9 +140,9 @@ export type PickupAddressUpdate = {
      */
     phone: string;
     /**
-     * 1 to 60 characters.
+     * One of the 34 codes from `listProvinces`.
      */
-    province: string;
+    provinceCode: string;
     /**
      * 1 to 60 characters.
      */
@@ -133,7 +163,10 @@ export type PickupAddress = {
      * E.164.
      */
     phone: string;
-    province: string;
+    /**
+     * One of the 34 codes from `listProvinces`.
+     */
+    provinceCode: string;
     district: string;
     ward: string;
     street: string;
@@ -713,6 +746,61 @@ export type RegisterShopResponses = {
 
 export type RegisterShopResponse = RegisterShopResponses[keyof RegisterShopResponses];
 
+export type GetShopData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        shopId: string;
+    };
+    query?: never;
+    url: '/v1/shops/{shopId}';
+};
+
+export type GetShopErrors = {
+    /**
+     * `common.not_found`: unknown or malformed id.
+     */
+    404: Error;
+};
+
+export type GetShopError = GetShopErrors[keyof GetShopErrors];
+
+export type GetShopResponses = {
+    /**
+     * The shop's public profile.
+     */
+    200: PublicShop;
+};
+
+export type GetShopResponse = GetShopResponses[keyof GetShopResponses];
+
+export type ListProvincesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response and stored-user language, `vi` (default) or `en` (D-2, FR-LOC-004).
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/provinces';
+};
+
+export type ListProvincesResponses = {
+    /**
+     * All 34 provinces.
+     */
+    200: ProvinceList;
+};
+
+export type ListProvincesResponse = ListProvincesResponses[keyof ListProvincesResponses];
+
 export type GetMyShopData = {
     body?: never;
     headers?: {
@@ -814,7 +902,7 @@ export type SetMyShopPickupAddressData = {
 
 export type SetMyShopPickupAddressErrors = {
     /**
-     * `common.validation_failed` with one details entry per invalid field (`contactName`, `phone`, `province`, `district`, `ward`, `street`).
+     * `common.validation_failed` with one details entry per invalid field (`contactName`, `phone`, `provinceCode`, `district`, `ward`, `street`). `provinceCode` missing or blank is `identity.address_field_required`; a code outside the 34 is `identity.province_invalid`.
      */
     400: Error;
     /**

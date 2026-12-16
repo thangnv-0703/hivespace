@@ -7,7 +7,7 @@ import { signIn, tampered, wrongAudience } from './profile.steps.ts'
 // live in profile.steps.ts, shop.steps.ts and common.steps.ts.
 
 const accountNumber = '0071001234567'
-const validAddress = { contactName: 'Nguyễn Văn An', phone: '0912345678', province: 'Hà Nội', district: 'Ba Đình', ward: 'Phúc Xá', street: '12 Lê Lợi' }
+const validAddress = { contactName: 'Nguyễn Văn An', phone: '0912345678', provinceCode: '01', district: 'Ba Đình', ward: 'Phúc Xá', street: '12 Lê Lợi' }
 const validProfile = { name: 'Tiệm Bánh An 2', description: 'Bánh mì nóng' }
 const validPayout = { bankName: 'Vietcombank', accountNumber, accountHolder: 'NGUYEN VAN AN' }
 const routes = {
@@ -83,11 +83,24 @@ When('the user saves a pickup address with every field invalid', async function 
   await this.put(routes.setMyShopPickupAddress, {
     contactName: '',
     phone: '12345',
-    province: 'p'.repeat(61),
+    provinceCode: '99',
     district: 'd\u0007x',
     ward: '   ',
     street: 's'.repeat(201),
   })
+})
+
+When('the user saves the pickup address with province code {string}', async function (this: ContractWorld, code: string) {
+  await this.put(routes.setMyShopPickupAddress, { ...validAddress, provinceCode: code })
+})
+
+When('the user saves the pickup address without a province code', async function (this: ContractWorld) {
+  const { provinceCode: _, ...rest } = validAddress
+  await this.put(routes.setMyShopPickupAddress, rest)
+})
+
+When('the user saves the pickup address with the old key {string}', async function (this: ContractWorld, key: string) {
+  await this.put(routes.setMyShopPickupAddress, { ...validAddress, [key]: 'Hà Nội' })
 })
 
 // ---- When: payout ----

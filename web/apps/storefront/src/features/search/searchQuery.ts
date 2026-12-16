@@ -9,6 +9,8 @@ export const MAX_QUERY_LENGTH = 200
 export interface SearchState {
   q?: string
   categoryId?: number
+  /** One shop's products (SCR-STF-004). Sent to the API, never written to the URL. */
+  shopId?: string
   minPrice?: number
   maxPrice?: number
   /** Only a sort other than the mode's default. */
@@ -99,4 +101,14 @@ export function categoryLocation(categoryId: number, state: SearchState = {}) {
   // Moving to another category keeps price and sort (AC-018-3.6).
   const query = toQuery({ minPrice: state.minPrice, maxPrice: state.maxPrice, sort: state.q ? undefined : state.sort })
   return { name: 'category' as const, params: { categoryId: String(categoryId) }, query }
+}
+
+/** The sorts a shop's page offers. "Newest" is the default and leaves no parameter (AC-011-2.7). */
+export const SHOP_SORTS = ['newest', 'price_asc', 'price_desc'] as const
+export type ShopSort = (typeof SHOP_SORTS)[number]
+
+/** The `?sort=` of a shop's page: a price order, or nothing for "newest" and for anything a user could not have chosen. */
+export function parseShopSort(query: Query): Exclude<ShopSort, 'newest'> | undefined {
+  const value = first(query.sort)
+  return value === 'price_asc' || value === 'price_desc' ? value : undefined
 }

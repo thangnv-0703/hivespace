@@ -3,10 +3,10 @@
 // cannot be checked (technical-design D-1). The description is text, never HTML.
 import { formatMoney } from '@hivespace/core'
 import { Alert, Avatar, Badge, Button, Card, ErrorPage, Skeleton, VariantSelector } from '@hivespace/ui'
-import { Image as ImageIcon, RefreshCw, RotateCcw, Star } from '@lucide/vue'
+import { ChevronRight, Image as ImageIcon, RefreshCw, RotateCcw, Star } from '@lucide/vue'
 import { computed, nextTick, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 
 import { fetchAvailability, fetchProduct, type PublicProduct, type VariantAvailability } from './api'
 import { allSoldOut, chosenVariant, emptyChoice, soldOutValues, type Choice } from './variantSelection'
@@ -245,14 +245,26 @@ const initials = computed(() =>
     </div>
 
     <div class="mt-4 grid gap-4 lg:mt-8 lg:grid-cols-12 lg:gap-8">
-      <Card class="min-w-0 lg:order-2 lg:col-span-4 lg:self-start">
+      <!-- The whole card opens the shop: the name is a link stretched over it (AC-011-3.1, technical-design D-6). -->
+      <Card
+        class="group relative min-w-0 transition duration-150 hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus-ring lg:order-2 lg:col-span-4 lg:self-start"
+        data-testid="shop-card"
+      >
         <h2 class="mb-4 text-lg font-semibold text-text-primary">{{ $t('product.soldBy') }}</h2>
         <div class="flex items-center gap-3">
           <Avatar size="md" :initials="initials" />
-          <div class="min-w-0">
-            <p class="break-words text-md font-semibold text-text-primary">{{ product.shop.name }}</p>
+          <div class="min-w-0 flex-1">
+            <p class="break-words text-md font-semibold text-text-primary">
+              <RouterLink
+                :to="`/shops/${product.shop.id}`"
+                class="after:absolute after:inset-0 after:rounded-xl group-hover:text-text-link-hover focus-visible:outline-none"
+              >
+                {{ product.shop.name }}
+              </RouterLink>
+            </p>
             <Badge>{{ $t(`product.sellerType.${product.shop.sellerType}`) }}</Badge>
           </div>
+          <ChevronRight class="size-5 shrink-0 text-text-muted" aria-hidden="true" />
         </div>
       </Card>
 

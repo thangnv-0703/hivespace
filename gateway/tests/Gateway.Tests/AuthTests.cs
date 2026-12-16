@@ -418,6 +418,41 @@ public sealed class AuthTests : IClassFixture<GatewayTestHost>
         Assert.Equal("common.unauthenticated", body.GetProperty("code").GetString());
     }
 
+    // ---- FEAT-011 TAC-011-2: the public shop routes ----
+
+    [Theory]
+    [InlineData("/v1/shops/0198a1b2-0000-7000-8000-000000000001")]
+    [InlineData("/v1/shops/not-a-uuid")]
+    [InlineData("/v1/provinces")]
+    public async Task Tac_011_2_the_public_shop_reads_are_forwarded_without_a_session(string path)
+    {
+        using var client = _host.NewClient();
+
+        var (status, _) = await SendAsync(client, Get(path));
+
+        Assert.Equal(HttpStatusCode.OK, status);
+    }
+
+    [Theory]
+    [InlineData("GET", "/v1/shops/me")]
+    [InlineData("PUT", "/v1/shops/me/profile")]
+    [InlineData("PUT", "/v1/shops/me/pickup-address")]
+    [InlineData("PUT", "/v1/shops/me/payout")]
+    [InlineData("POST", "/v1/shops")]
+    [InlineData("POST", "/v1/shops/0198a1b2-0000-7000-8000-000000000001")]
+    [InlineData("PUT", "/v1/shops/0198a1b2-0000-7000-8000-000000000001")]
+    public async Task Tac_011_2_the_own_shop_and_every_write_under_shops_still_need_a_session(string method, string path)
+    {
+        using var client = _host.NewClient();
+        using var request = new HttpRequestMessage(new HttpMethod(method), path) { Content = method == "GET" ? null : JsonContent.Create(new { }) };
+        request.Headers.Add("X-HS-CSRF", "1");
+
+        var (status, body) = await SendAsync(client, request);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, status);
+        Assert.Equal("common.unauthenticated", body.GetProperty("code").GetString());
+    }
+
     [Fact]
     public async Task Registering_a_shop_without_the_csrf_header_is_403()
     {

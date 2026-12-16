@@ -505,6 +505,51 @@ paths:
             application/json:
               schema:
                 $ref: './shared/components.yaml#/components/schemas/Error'
+  /v1/shops/{shopId}:
+    get:
+      operationId: getShop
+      summary: A shop's public profile (FR-SHOP-009, UC-030).
+      description: >-
+        Public, no side effects. The answer is the same for everyone, the shop's own seller included. It carries no
+        contact, address detail or payout field. An unknown or malformed id gives the same `404`.
+      tags: [identity]
+      security: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+        - name: shopId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The shop's public profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicShop'
+        '404':
+          description: "`common.not_found`: unknown or malformed id."
+          content:
+            application/json:
+              schema:
+                $ref: './shared/components.yaml#/components/schemas/Error'
+  /v1/provinces:
+    get:
+      operationId: listProvinces
+      summary: The 34 provinces and cities, ordered by code (FR-SHOP-014).
+      description: Public reference data. Clients sort by name in their language.
+      tags: [identity]
+      security: []
+      parameters:
+        - $ref: './shared/components.yaml#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: All 34 provinces.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvinceList'
   /v1/shops/me:
     get:
       operationId: getMyShop
@@ -618,7 +663,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/MyShop'
         '400':
-          description: "`common.validation_failed` with one details entry per invalid field (`contactName`, `phone`, `province`, `district`, `ward`, `street`)."
+          description: "`common.validation_failed` with one details entry per invalid field (`contactName`, `phone`, `provinceCode`, `district`, `ward`, `street`). `provinceCode` missing or blank is `identity.address_field_required`; a code outside the 34 is `identity.province_invalid`."
           content:
             application/json:
               schema:
@@ -773,6 +818,44 @@ components:
       type: string
       enum: [individual, business]
       description: Recorded, never verified (FR-SHOP-004).
+    Province:
+      type: object
+      required: [code, name]
+      additionalProperties: false
+      properties:
+        code: { type: string, description: Two-digit official code. }
+        name:
+          type: object
+          required: [vi, en]
+          additionalProperties: false
+          properties:
+            vi: { type: string }
+            en: { type: string }
+    ProvinceList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Province'
+    PublicShop:
+      type: object
+      required: [shopId, name, description, sellerType, province, joinedAt]
+      additionalProperties: false
+      properties:
+        shopId:
+          $ref: './shared/components.yaml#/components/schemas/Id'
+        name: { type: string }
+        description: { type: [string, 'null'], description: Plain text; may contain `\n`. }
+        sellerType:
+          $ref: '#/components/schemas/SellerType'
+        province:
+          oneOf:
+            - $ref: '#/components/schemas/Province'
+            - type: 'null'
+        joinedAt: { type: string, format: date-time, description: The shop's creation time. }
     ShopRegistration:
       type: object
       required: [name, sellerType]
@@ -823,22 +906,22 @@ components:
           description: At most 1000 characters after trimming; empty or whitespace-only stores null; `\n` allowed, other control characters not.
     PickupAddressUpdate:
       type: object
-      required: [contactName, phone, province, district, ward, street]
+      required: [contactName, phone, provinceCode, district, ward, street]
       additionalProperties: false
       properties:
         contactName: { type: string, description: 1 to 80 characters. }
         phone: { type: string, description: A Vietnamese phone number (FEAT-002 rule); stored as E.164. }
-        province: { type: string, description: 1 to 60 characters. }
+        provinceCode: { type: string, description: One of the 34 codes from `listProvinces`. }
         district: { type: string, description: 1 to 60 characters. }
         ward: { type: string, description: 1 to 60 characters. }
         street: { type: string, description: 1 to 200 characters. }
     PickupAddress:
       type: object
-      required: [contactName, phone, province, district, ward, street]
+      required: [contactName, phone, provinceCode, district, ward, street]
       properties:
         contactName: { type: string }
         phone: { type: string, description: E.164. }
-        province: { type: string }
+        provinceCode: { type: string, description: One of the 34 codes from `listProvinces`. }
         district: { type: string }
         ward: { type: string }
         street: { type: string }

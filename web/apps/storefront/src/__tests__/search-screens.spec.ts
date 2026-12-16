@@ -143,7 +143,7 @@ describe('home (SCR-STF-001)', () => {
     await button(page, 'Xem thêm').trigger('click')
     await flushPromises()
 
-    expect(cards(page).map((c) => c.find('span.line-clamp-2').text())).toEqual(['Áo khoác 1', 'Áo khoác 2', 'Áo khoác 3'])
+    expect(cards(page).map((c) => c.find('.line-clamp-2').text())).toEqual(['Áo khoác 1', 'Áo khoác 2', 'Áo khoác 3'])
     expect(button(page, 'Xem thêm')).toBeUndefined()
   })
 
@@ -322,7 +322,7 @@ describe('results (SCR-STF-002)', () => {
     const [single, range] = cards(page)
     const plain = (card: typeof single) => card!.text().replace(/\s+/g, ' ')
 
-    expect(single!.attributes('href')).toBe('/products/p1')
+    expect(single!.find('a').attributes('href')).toBe('/products/p1')
     expect(single!.find('svg').exists()).toBe(true)
     expect(plain(single)).toContain('150.000 ₫')
     expect(plain(single)).not.toContain('–')
@@ -331,6 +331,31 @@ describe('results (SCR-STF-002)', () => {
     expect(plain(single)).not.toContain('Hết hàng')
     expect(plain(range)).toContain('150.000 ₫ – 350.000 ₫')
     expect(plain(range)).toContain('Hết hàng')
+  })
+
+  it('AC-011-3.2: the shop name on a card opens the shop; without a name it is no link', async () => {
+    search = () => json(200, results([item(1), item(2, { shop: { id: 's2', name: null } })]))
+    const { page } = await openResults('/search')
+    const [named, unnamed] = cards(page)
+
+    const shopLink = named!.findAll('a').find((link) => link.text().includes('Tiệm Áo'))!
+    expect(shopLink.attributes('href')).toBe('/shops/s1')
+    expect(shopLink.attributes('aria-label')).toBe('Cửa hàng Tiệm Áo')
+    expect(unnamed!.findAll('a')).toHaveLength(1)
+  })
+
+  it('AC-011-3.3: the title link covers the card and opens the product, and no link holds another link', async () => {
+    const { page } = await openResults('/search')
+    const [card] = cards(page)
+
+    const title = card!.findAll('a').find((link) => link.text().includes('Áo khoác 1'))!
+    expect(title.attributes('href')).toBe('/products/p1')
+    expect(title.classes()).toContain('after:absolute')
+    expect(title.classes()).toContain('after:inset-0')
+    expect(card!.classes()).toContain('relative')
+    expect(card!.findAll('a')).toHaveLength(2)
+    expect(card!.element.querySelectorAll('a a')).toHaveLength(0)
+    expect(card!.element.tagName).toBe('DIV')
   })
 
   it('AC-018-6.1, 3.8: no matches says so and suggests broadening', async () => {
