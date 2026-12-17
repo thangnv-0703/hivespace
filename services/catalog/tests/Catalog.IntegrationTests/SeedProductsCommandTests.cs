@@ -138,6 +138,33 @@ public sealed class SeedProductsCommandTests(PostgresFixture postgres) : IClassF
             return await db.Set<OutboxMessage>().CountAsync(Ct);
         }
 
+        /// <summary>Rows, in any table of the database, whose text form holds <paramref name="needle"/>.</summary>
+        public async Task<long> RowsMentioningAsync(string needle)
+        {
+            await using var connection = new Npgsql.NpgsqlConnection(Connection);
+            await connection.OpenAsync(Ct);
+            var tables = new List<string>();
+            await using (var list = new Npgsql.NpgsqlCommand("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'", connection))
+            await using (var reader = await list.ExecuteReaderAsync(Ct))
+            {
+                while (await reader.ReadAsync(Ct))
+                {
+                    tables.Add(reader.GetString(0));
+                }
+            }
+
+            Assert.NotEmpty(tables);
+            var total = 0L;
+            foreach (var table in tables)
+            {
+                await using var count = new Npgsql.NpgsqlCommand($"SELECT count(*) FROM \"{table}\" AS t WHERE t::text LIKE @needle", connection);
+                count.Parameters.AddWithValue("needle", "%" + needle + "%");
+                total += (long)(await count.ExecuteScalarAsync(Ct))!;
+            }
+
+            return total;
+        }
+
         public async Task<int> ProductCountAsync()
         {
             await using var db = Db();
@@ -167,9 +194,19 @@ public sealed class SeedProductsCommandTests(PostgresFixture postgres) : IClassF
         Assert.Contains("products", run.Out, StringComparison.Ordinal);
         Assert.Equal(string.Empty, run.Err);
         await using var db = rig.Db();
-        var product = await db.Products.Include(p => p.Variants).Include(p => p.Attributes).SingleAsync(Ct);
+        var product = await db.Products.Include(p => p.Variants).Include(p => p.Attributes).Include(p => p.Options).SingleAsync(Ct);
         Assert.Equal((ShopId, 1795, "Áo thun cotton cổ tròn", ProductStatus.Active, key), (product.ShopId, product.CategoryId, product.Title, product.Status, product.IdempotencyKey));
         Assert.Equal([150_000L, 160_000L], product.Variants.Select(v => v.Price.Amount).Order());
+        Assert.Equal("Chất vải cotton mềm, thấm hút tốt.", product.Description);
+        Assert.Equal([(1001, (int?)5002)], product.Attributes.Select(a => (a.AttributeId, a.ValueId)));
+        var option = Assert.Single(product.Options);
+        Assert.Equal("Màu", option.Name);
+        Assert.Equal(["Đỏ", "Xanh"], option.Values);
+        Assert.Matches(@"products\s+1\s+0\s+0\s+1\b", run.Out);
+        Assert.Matches(@"variants\s+2\s+0\s+0\s+2\b", run.Out);
+
+        // AC-039-1.6: the dataset's image link is stored nowhere in Catalog, in any table or in an outbox envelope.
+        Assert.Equal(0, await rig.RowsMentioningAsync("example.invalid"));
 
         var changed = await rig.OutboxAsync("ProductChanged");
         var created = await rig.OutboxAsync("VariantCreated");
@@ -192,7 +229,8 @@ public sealed class SeedProductsCommandTests(PostgresFixture postgres) : IClassF
         Assert.Equal(0, again.Exit);
         Assert.Equal((2, products), (2, await rig.ProductCountAsync()));
         Assert.Equal(events, await rig.OutboxCountAsync());
-        Assert.Contains("already there", again.Out, StringComparison.Ordinal);
+        Assert.Matches(@"products\s+0\s+2\s+0\s+2\b", again.Out);
+        Assert.Matches(@"variants\s+0\s+2\s+0\s+2\b", again.Out);
     }
 
     [Fact]
@@ -301,6 +339,8 @@ public sealed class SeedProductsCommandTests(PostgresFixture postgres) : IClassF
         Assert.Equal(2, await rig.ProductCountAsync());
         Assert.Contains(bad.ToString(), run.Out, StringComparison.Ordinal);
         Assert.Contains("[catalog.title_too_short] title min=10", run.Out, StringComparison.Ordinal);
+        Assert.Matches(@"products\s+2\s+0\s+1\s+3\b", run.Out);
+        Assert.Matches(@"variants\s+2\s+0\s+1\s+3\b", run.Out);
     }
 
     [Fact]
