@@ -5,6 +5,7 @@
 > Implements: FR-CAT-016, FR-CAT-017, FR-CAT-024, NFR-LEG-002 · Uses: FR-CAT-001..005, FR-CAT-019..023, FR-SHOP-001..011, FR-ROLE-002, FR-INV-001, FR-CUR-003, NFR-REL-007, NFR-SEC-002, NFR-SEC-008 · Realizes: UC-020 (main 1, 2; alt 1a, 2a) · Screens: none (operator command)
 > Depends on: FEAT-009, FEAT-010 (shop and its setup), FEAT-012 (create path, `VariantCreated` → Inventory), FEAT-013 (product list with stock), FEAT-014 (category load)
 > Status: Verified · Date: 2026-12-01
+> Amended: 2026-12-17 — T10 and its criteria use a generated dataset of 10 shops and 1,000 products instead of 100 and 30,000 (feature-spec Q26).
 > Diagram: [design-flow.html](design-flow.html) (interactive flow diagram, html-flow-diagram)
 
 ## 1. Intent
@@ -328,7 +329,7 @@ The script fails when any of these holds:
 | AC (from feature-spec.md) | Technical checks that prove it |
 | :-- | :-- |
 | AC-039-1.1 | System test: on a fresh stack, **Seed catalog** with the sample → `categories` holds `data/category-tree`'s 5,266 rows; integration (Catalog): `seed-categories` on an empty database reports `APPLIED` with FEAT-014's counts. |
-| AC-039-1.2 | Integration (Catalog and Identity): a generated dataset of 100 shops and 30,000 products with known bad entries (T10) → every valid entry exists and only the planted ones are in the report. The owner's run on the real full set is recorded in the acceptance report (§8). |
+| AC-039-1.2 | System run (T10): a generated dataset of 10 shops and 1,000 products with about 10 planted bad entries → every valid entry exists with all its stock rows, and only the planted ones are in the report. The full set is not seeded for acceptance (feature-spec Q26). |
 | AC-039-1.3 | System test: the committed sample alone → ≥ 40 rows in `products`, each with `variants`, each variant with a `stock` row in `inventorydb`, and the shops in `identitydb`; the report shows 0 skipped (T8). |
 | AC-039-1.4 | Integration (Catalog): a seeded product has `Status = active`, `ShopId` = the dataset `shopId`, `CategoryId` = a leaf, and the title, description, `product_attribute_values`, `product_options` and `variants` equal to the dataset entry after FEAT-012's cleaning. |
 | AC-039-1.5 | System test: each seeded variant has `PriceAmount` and `PriceCurrency = 'VND'` from the dataset; in `inventorydb`, `stock.on_hand` = dataset stock and `reserved = 0`, so available = on-hand (FR-INV-001). |
@@ -360,9 +361,9 @@ The script fails when any of these holds:
 
 | ID | Criterion | Source |
 | :-- | :-- | :-- |
-| TAC-039-1 | Given a clean local stack, when migrations, `seed-categories` and `seed-shops` run with the full-size generated dataset, then they finish within 10 minutes; the products step's time is recorded but not bounded. | NFR-REL-007 (as amended), BR-039-8 |
+| TAC-039-1 | Given a clean local stack, when migrations, `seed-categories` and `seed-shops` run with T10's generated dataset (10 shops, 1,000 products), then they finish within 10 minutes; the products step's time is recorded but not bounded. | NFR-REL-007 (as amended), BR-039-8 |
 | TAC-039-2 | Given a seeded seller, then `credentials.password_hash` is an argon2id PHC string, the payout number is stored only encrypted with the active key id plus its last four digits, and no log line holds the digits or the password. | NFR-SEC-002, NFR-SEC-008 |
-| TAC-039-3 | Given the 30,000-product generated dataset, when `seed-products` runs, then it finishes and its peak working set stays under 500 MB (products are streamed, not loaded at once). | BR-039-8, §5.3 |
+| TAC-039-3 | Given T10's 1,000-product generated dataset, when `seed-products` runs, then it finishes and its peak working set stays under 500 MB (products are streamed, not loaded at once). The stopped 30,000-product run of 2026-12-06 peaked at 95 MB (tasks T10). | BR-039-8, §5.3 |
 | TAC-039-4 | Given a seeded product, when its `VariantCreated` events are delivered twice or the seed runs again, then each variant has exactly one `stock` row with the dataset `on_hand`. | ADR-0002, NFR-REL-005, FEAT-012 D-9 |
 | TAC-039-5 | Given `seed-products` is running, when `load-categories` starts, then it waits until the products step ends (shared tree lock held for the run). | FEAT-014 D-7, D-8 |
 | TAC-039-6 | Given the **Seed catalog** command, when a step exits non-zero, then no later step starts, the command reports the step and code, and a second run is refused while a step is running. | §3.1, D-1 |
@@ -455,7 +456,7 @@ The script fails when any of these holds:
 ## 8. Escalations & open items
 - **Architecture: hosting (escalated).** The owner states the demo uses Azure Database for PostgreSQL with 32 GB (feature-spec Q7). ADR-0005, risk R-3 and the plan's FEAT-037 entry say Neon.
   - The full seed adds roughly 33,000 products, 36,000 variants and their attribute rows: an estimated 150–300 MB in `catalogdb`, before the outbox is cleaned up, plus the same stock rows in `inventorydb`. That may fit Neon's free tier or may not, depending on which cap applies (R-3 says sources disagree on 0.5 or 1 GB).
-  - This needs a new ADR (software-architecture) before FEAT-037, including its cost against NFR-COST-001. Neither the 32 GB figure nor the cost was checked here. TAC-039-3's run records the real sizes to feed it.
+  - This needs a new ADR (software-architecture) before FEAT-037, including its cost against NFR-COST-001. Neither the 32 GB figure nor the cost was checked here. T10 now runs 1,000 products (feature-spec Q26), so it records sizes at that scale only; the full-seed figures above stay an estimate.
 - **Dev-standards and repo-structure (suggested wording).**
   - §2 and repo-structure say "tools/ seed … run locally only (NFR-COST-003)". Suggest: "the seed is a set of service subcommands (FEAT-014 D-3, FEAT-039 D-1), run locally and as one-off jobs on the demo".
   - The 10-minute restore in architecture §8.2 and dev-standards does not exclude seed products yet (NFR-REL-007 as amended).
@@ -464,7 +465,7 @@ The script fails when any of these holds:
 - **Owner's sample (blocks T8 and T11's AC-039-1.3/5.2/5.3 checks).**
   - The sample comes from the owner's export, which is outside this feature (Q19). Until it arrives, tests use generated fixtures, and `data/catalog-seed/sample/` holds only a placeholder README.
   - The export must write §3.2's format and keep `id` and `key` stable.
-- **Owner's full-set run (AC-039-1.2):** the full dataset is not in the repository. Acceptance covers AC-039-1.2 with the generated 30,000-product dataset; the owner's real run, with its report, is recorded in the acceptance report.
+- **Full-set run (AC-039-1.2):** not part of acceptance (feature-spec Q26). Acceptance covers AC-039-1.2 with T10's generated 1,000-product dataset. A full-size seed through the local Service Bus emulator overflows its topic (tasks T10, 2026-12-06); seeding the full set on the demo is FEAT-037's concern.
 - **FEAT-032 obligation:**
   - Seeded sellers have no Notification contact (no `UserRegistered`). An order email to such a seller must be skipped, not retried forever.
   - The email provider adapter must refuse `.test` recipients (AC-039-4.4 "now or after FEAT-032").

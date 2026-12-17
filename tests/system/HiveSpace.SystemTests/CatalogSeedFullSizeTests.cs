@@ -13,10 +13,11 @@ namespace HiveSpace.SystemTests;
 
 /// <summary>
 /// FEAT-039 T10 (AC-039-1.2, TAC-039-1, TAC-039-3): the full-size run, for measurements. It runs only when
-/// <c>HIVESPACE_FULL_SEED_DATASET</c> names a generated dataset (100 shops, 30,000 products, about 50 planted bad products; see
-/// <c>docs/features/FEAT-039-catalog-seed/full-size-run.md</c> for the command) and wants empty databases, so it stays out of ordinary runs.
+/// <c>HIVESPACE_FULL_SEED_DATASET</c> names a generated dataset (10 shops, 1,000 products, 10 planted bad products; see
+/// <c>docs/features/FEAT-039-catalog-seed/seed-run.md</c> and task T10 for the command) and wants empty databases, so it stays out of ordinary runs.
 /// Timings and sizes go to the file named by <c>HIVESPACE_FULL_SEED_OUT</c>.
 /// </summary>
+[Collection("Seed catalog")] // one Seed catalog run at a time: the dashboard command refuses a second, and the settings are shared
 public sealed partial class CatalogSeedFullSizeTests(StackFixture stack)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -40,6 +41,10 @@ public sealed partial class CatalogSeedFullSizeTests(StackFixture stack)
         var lines = File.ReadLines(Path.Combine(dataset, "products.jsonl")).Where(l => l.Length > 0).Select(l => JsonDocument.Parse(l).RootElement).ToList();
         var valid = lines.Where(l => !planted.Contains(l.GetProperty("key").GetGuid())).ToList();
         var validVariants = valid.Sum(l => l.GetProperty("variants").GetArrayLength());
+
+        // A re-run on seeded databases adds nothing and would still pass every check below, so refuse to measure one.
+        Assert.True(await ScalarAsync<long>("catalogdb", """SELECT count(*) FROM products WHERE "ShopId" = ANY(@p)""", shopIds) == 0, "The dataset's products are already seeded: reset the data first (scaffold-notes §7).");
+        Assert.True(await ScalarAsync<long>("inventorydb", "SELECT count(*) FROM stock") == 0, "inventorydb already holds stock rows: reset the data first (scaffold-notes §7).");
 
         var configuration = stack.App.Services.GetRequiredService<IConfiguration>();
         configuration["Seed:Dataset"] = dataset;

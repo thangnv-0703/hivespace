@@ -1,7 +1,7 @@
 # Tasks: FEAT-039 — Catalog seed
 
 > Executes: docs/features/FEAT-039-catalog-seed/technical-design.md
-> Status: pending · Last updated: 2026-12-01
+> Status: pending · Last updated: 2026-12-17 (T10 reduced to 10 shops and 1,000 products, feature-spec Q26)
 > Order: dataset contract → Identity (domain, handler, command) → Catalog (reader, categories step, products handler, command) → AppHost command → sample → system test → full-size run → verify. No UI tasks (no screens). No E2E task: UC-020 is not among architecture §8.6's hero flows.
 
 - [x] T1 — Dataset contract and sample check (design §3.2, §3.3 codes, §5.5, §5.6; NFR-LEG-002, AC-039-5.1..5.3)
@@ -93,15 +93,15 @@
       - Mailpit holds no message to `*@seed.hivespace.test`;
       - a missing pattern or a refused category file leaves `shops` and `products` empty.
 
-- [ ] T10 — Full-size run and measurements (design §6 AC-039-1.2, TAC-039-1, TAC-039-3; §8 hosting estimate)
-      Generate 100 shops and 30,000 products with T1's generator against the real `data/category-tree`, including about 50 planted bad entries, and run **Seed catalog** on a clean local stack.
+- [x] T10 — Reduced-size run and measurements (design §6 AC-039-1.2, TAC-039-1, TAC-039-3; §8; amended 2026-12-17, feature-spec Q26)
+      Generate 10 shops and 1,000 products with T1's generator against the real `data/category-tree`, including about 10 planted bad entries (`python -I tools/datagen/catalog_seed.py .local/seed-1k/dataset --shops 10 --products 1000 --bad-products 10 --tree data/category-tree --seed 39 --planted-out .local/seed-1k/planted.json`), and run **Seed catalog** on a clean local stack through `CatalogSeedFullSizeTests` with `HIVESPACE_FULL_SEED_DATASET` set to the absolute path of `.local/seed-1k/dataset` (the test reads `planted.json` from the dataset's parent folder). The dataset is generated, not committed (`.local/` is ignored); the category tree and the generator are in the repository. The full 30,000-product run is no longer required.
       Done when:
       - every valid entry exists and only the planted entries are in the reports (AC-039-1.2);
       - migrations, categories and shops finish within 10 minutes (TAC-039-1);
       - the products step's peak working set stays under 500 MB (TAC-039-3);
       - all stock rows arrive.
 
-      Record the step times, the time until the last stock row, and the `catalogdb`/`inventorydb` sizes in this feature's folder (`full-size-run.md`), for the hosting ADR (§8).
+      Record the dataset size, the step times, the time until the last stock row, and the `catalogdb`/`inventorydb` sizes in this feature's folder (`seed-run.md`). `CatalogSeedFullSizeTests` takes the dataset from `HIVESPACE_FULL_SEED_DATASET`, so it runs against this dataset; update its comment to the new size.
 
       > **Skipped at the owner's request (2026-12-02), not done.** The run was started and stopped before it produced a result; the owner asked to test with a small sample instead. `CatalogSeedFlowTests` (generated data) passed 1/1 that day; it does not cover this task.
       > Unverified: AC-039-1.2 at full size, TAC-039-1, TAC-039-3, and the arrival of all stock rows. No `full-size-run.md`, so the hosting ADR (§8) has no measured sizes.
@@ -112,6 +112,8 @@
       > Not met: stock rows arrived at about 430 a minute (21,350 of 70,451 after about 52 minutes). From about 15:00 UTC, Catalog's outbox relay was refused by the Service Bus emulator: "The maximum entity size has been reached or exceeded" on topic `hivespace-events`, then namespace throttling (error 50002). Its last send was at 15:18, with 53,157 events still unsent.
       > The backlog of about 100,000 events (one `ProductChanged` per product, one `VariantCreated` per variant) fills the emulator topic. Each of its three subscriptions keeps every event, and Inventory's consumer (`libs/go/eventbus`: one receiver, 10 messages per receive, handled one at a time) drains them too slowly.
       > Still unverified: AC-039-1.2 (all stock rows) and TAC-039-1. No `full-size-run.md` was written.
+
+      > **Done 2026-12-17 at the reduced size (feature-spec Q26); the two notes above are history.** Recorded run in `seed-run.md`, on empty databases: 990 products added, only the 10 planted entries reported, 2,350 of 2,350 stock rows 260 s after the command, products step peak 245 MB. The first two runs that day do not count: one peaked at 512 MB, the other re-ran on seeded data (code review CR-1, CR-3).
 
 - [x] T11 — Verify (design §6 all rows, TAC-039-1..6)
       Done when all of these pass:
@@ -131,3 +133,5 @@
       > - `check_seed_sample.py .` is ok, and its pytest passed: 18 tests.
       > - The RTM Design refs for FR-CAT-016, FR-CAT-017 and FR-CAT-024 are present. The design's §8 holds the obligations for FEAT-018, 019, 032, 036 and 037.
       > - gitleaks is not installed locally; it runs in CI (`.github/workflows/security.yml`) on push.
+      >
+      > Update 2026-12-17: T10 is now done at the reduced size (feature-spec Q26), so AC-039-1.2 and TAC-039-1 are covered by its run, and TAC-039-3 by its 245 MB peak. The 95 MB above was measured before the code review's CR-3 fix and is not used. The other checks above were not re-run.

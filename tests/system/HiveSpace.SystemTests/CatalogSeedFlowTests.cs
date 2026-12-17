@@ -21,6 +21,7 @@ namespace HiveSpace.SystemTests;
 /// because the database is shared: the refusals first (they must leave the seed's shops and products empty), then the clean run and what
 /// a seller can do with the result (AC-039-1.1, 1.3, 1.5, 1.9, 2.4, 4.1..4.5; TAC-039-6).
 /// </summary>
+[Collection("Seed catalog")] // one Seed catalog run at a time: the dashboard command refuses a second, and the settings are shared
 public sealed class CatalogSeedFlowTests(StackFixture stack)
 {
     private const string StorefrontHost = "localhost:5080";
@@ -75,7 +76,7 @@ public sealed class CatalogSeedFlowTests(StackFixture stack)
 
             // 4. Rows: categories, shops, products and stock (AC-039-1.1, 1.3, 2.4).
             var expectedVariants = ReadVariantCount(dataset);
-            Assert.True(await ScalarAsync<long>("catalogdb", "SELECT count(*) FROM categories") > 0);
+            Assert.Equal(CategoriesInTree(), await ScalarAsync<long>("catalogdb", "SELECT count(*) FROM categories"));
             Assert.Equal(shops.Count, await CountSeedShopsAsync(shops));
             Assert.Equal(40, await CountSeedProductsAsync(shops));
             var variantIds = await VariantIdsAsync(shops);
@@ -84,14 +85,21 @@ public sealed class CatalogSeedFlowTests(StackFixture stack)
             var stock = await WaitForStockAsync(variantIds);
             Assert.All(stock, s => Assert.Equal(0, s.Value.Reserved));
 
+            // AC-039-1.5: every variant has the dataset's price and its on-hand (and so available) stock equals the dataset's.
+            var stored = (await VariantPricesAsync(shops)).Select(v => (v.Price, stock[v.Id].OnHand)).Order().ToArray();
+            Assert.Equal(DatasetPriceAndStock(dataset).Order().ToArray(), stored);
+
             // 5. Sign-in as a seeded seller needs no verification step, and FEAT-013's list shows the products with stock (AC-039-4.1, 4.2).
             var shop = shops[0];
             var seller = await SignInSellerAsync($"{shop.Key}@seed.hivespace.test", Password(shop.Name));
             var page = await JsonAsync(seller, HttpMethod.Get, "/v1/seller/products", HttpStatusCode.OK);
             var items = page.GetProperty("items").EnumerateArray().ToList();
-            Assert.NotEmpty(items);
-            Assert.All(items, i => Assert.True(i.GetProperty("availableStock").GetInt32() >= 0));
-            Assert.Contains(items, i => i.GetProperty("availableStock").GetInt32() > 0);
+            var ownProducts = ProductsOfShop(dataset, shop.Id);
+            Assert.InRange(ownProducts.Count, 1, 20); // one page: the list's page size is 20
+            Assert.Equal(ownProducts.Count, page.GetProperty("page").GetProperty("total").GetInt32());
+            Assert.Equal(ownProducts.Count, items.Count);
+            Assert.Equal(ownProducts.Sum(p => p.Variants), items.Sum(i => i.GetProperty("variantCount").GetInt32()));
+            Assert.Equal(ownProducts.Sum(p => p.Stock), items.Sum(i => i.GetProperty("availableStock").GetInt32()));
 
             // 6. The seller can create a product and reactivate it (the shop is ready: AC-039-4.3).
             var template = await TemplateAsync(shop.Id);
@@ -108,9 +116,12 @@ public sealed class CatalogSeedFlowTests(StackFixture stack)
             (await JsonAsync(seller, HttpMethod.Put, $"/v1/seller/products/{seededProduct}/stock", HttpStatusCode.OK, new { variants = new[] { new { variantId, onHand = 777 } } })).ToString();
             Assert.Equal(777, (await WaitForStockValueAsync(variantId, 777)).OnHand);
 
+            // The seeded variants only: the product the seller created in step 6 may still be receiving its own stock row.
+            var movements = await ScalarAsync<long>("inventorydb", "SELECT count(*) FROM stock_movements WHERE variant_id = ANY(@p)", variantIds.ToArray());
             var again = await SeedAsync();
             Assert.True(again.Success, again.Message);
             Assert.Equal(777, (await StockOfAsync([variantId]))[variantId].OnHand);
+            Assert.Equal(movements, await ScalarAsync<long>("inventorydb", "SELECT count(*) FROM stock_movements WHERE variant_id = ANY(@p)", variantIds.ToArray()));
             Assert.Equal(41, await CountSeedProductsAsync(shops)); // the 40 seeded and the one the seller created in step 6
 
             // 8. No mail goes to the reserved domain (AC-039-4.4).
@@ -187,6 +198,37 @@ public sealed class CatalogSeedFlowTests(StackFixture stack)
         }
 
         File.WriteAllText(path, root.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }), new UTF8Encoding(false));
+    }
+
+    private static long CategoriesInTree() =>
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(Repo(), "data", "category-tree", "categories.json"))).RootElement.GetProperty("categories").GetArrayLength();
+
+    private sealed record ProductRow(int Variants, int Stock);
+
+    private static List<ProductRow> ProductsOfShop(string dataset, Guid shopId) =>
+        [.. File.ReadLines(Path.Combine(dataset, "products.jsonl")).Where(l => l.Length > 0).Select(l => JsonDocument.Parse(l).RootElement)
+            .Where(p => p.GetProperty("shopId").GetGuid() == shopId)
+            .Select(p => new ProductRow(p.GetProperty("variants").GetArrayLength(), p.GetProperty("variants").EnumerateArray().Sum(v => v.GetProperty("stock").GetInt32())))];
+
+    private static List<(long Price, int Stock)> DatasetPriceAndStock(string dataset) =>
+        [.. File.ReadLines(Path.Combine(dataset, "products.jsonl")).Where(l => l.Length > 0).Select(l => JsonDocument.Parse(l).RootElement)
+            .SelectMany(p => p.GetProperty("variants").EnumerateArray())
+            .Select(v => (v.GetProperty("price").GetProperty("amount").GetInt64(), v.GetProperty("stock").GetInt32()))];
+
+    private async Task<List<(Guid Id, long Price)>> VariantPricesAsync(List<ShopRow> shops)
+    {
+        await using var connection = new NpgsqlConnection(await stack.App.GetConnectionStringAsync("catalogdb", Ct));
+        await connection.OpenAsync(Ct);
+        await using var command = new NpgsqlCommand("""SELECT v."Id", v."PriceAmount" FROM variants v JOIN products p ON p."Id" = v."ProductId" WHERE p."ShopId" = ANY(@p)""", connection);
+        command.Parameters.AddWithValue("p", shops.Select(s => s.Id).ToArray());
+        var rows = new List<(Guid, long)>();
+        await using var reader = await command.ExecuteReaderAsync(Ct);
+        while (await reader.ReadAsync(Ct))
+        {
+            rows.Add((reader.GetGuid(0), reader.GetInt64(1)));
+        }
+
+        return rows;
     }
 
     private static List<ShopRow> ReadShops(string dataset)

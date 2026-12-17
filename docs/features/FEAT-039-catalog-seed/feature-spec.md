@@ -4,6 +4,7 @@
 > Implements: FR-CAT-016, FR-CAT-017, FR-CAT-024, NFR-LEG-002 · Uses: FR-CAT-001..005, FR-CAT-019..023 (category and product rules), FR-SHOP-011, FR-INV-001, FR-CUR-003, NFR-REL-007 · Realizes: UC-020 (main 1, 2; alt 1a, 2a) · Screens: none (operator command)
 > Status: Agreed
 > Signed off: 2026-12-01
+> Amended: 2026-12-17 (Q26: AC-039-1.2 is checked with a generated dataset of 10 shops and 1,000 products, not the full set)
 > Date: 2026-12-01
 
 ## 1. Summary
@@ -17,7 +18,7 @@ Traces: FR-CAT-016, FR-CAT-019, NFR-REL-007, UC-020 main 1–2
 
 Acceptance criteria:
 - **AC-039-1.1** Given an empty environment, when the operator seeds it, then the category tree exists as FEAT-014 defines it, without the operator loading it separately.
-- **AC-039-1.2** Given the full dataset, when the operator seeds an empty environment, then every shop and product in it that breaks no rule exists.
+- **AC-039-1.2** Given a generated dataset of 10 shops and 1,000 products with some entries that break a rule, when the operator seeds an empty environment, then every shop and product in it that breaks no rule exists, with its stock. The full set is not seeded for acceptance (Q26).
 - **AC-039-1.3** Given only what is in the repository, when the operator seeds an empty environment with the sample, then at least 40 products exist, with their shops, variants and stock.
 - **AC-039-1.4** Given a seeded product, then it is Active in the dataset's shop and leaf category, with the dataset's title, description, attribute values, options and variants.
 - **AC-039-1.5** Given a seeded variant, then it has the dataset's price in VND, its on-hand and available stock equal the dataset's stock, and its reserved stock is 0.
@@ -134,6 +135,7 @@ All questions were asked and answered on 2026-12-01.
 | Q23 | Agent | Apply the SRS changes (0.23)? | Apply them. | §6 |
 | Q24 | Agent | Should the seed also check product text for contacts, links and "Tiki"? | No, preparation only; the sample is checked. | §3 preparation rules; AC-039-5.3 |
 | Q25 | User | (2026-12-06, T8) The exported sample has 3 shops and 40 products. | Change the docs to fit the file: the sample holds at least 40 products. | AC-039-1.3, AC-039-5.2; SRS 0.25 |
+| Q26 | User | (2026-12-17, T10) The 30,000-product run overflowed the local Service Bus emulator twice and was stopped. Test the full data? | No: a small generated dataset (10 shops, 1,000 products) is enough. Keep the time and memory limits, measured at that size. | AC-039-1.2; design §6 AC-039-1.2, TAC-039-1, TAC-039-3, §8; tasks T10 |
 
 Open, deferred: none.
 
