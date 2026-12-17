@@ -41,6 +41,10 @@ public sealed partial class CatalogSeedFullSizeTests(StackFixture stack)
         var valid = lines.Where(l => !planted.Contains(l.GetProperty("key").GetGuid())).ToList();
         var validVariants = valid.Sum(l => l.GetProperty("variants").GetArrayLength());
 
+        // A re-run on seeded databases adds nothing and would still pass every check below, so refuse to measure one.
+        Assert.True(await ScalarAsync<long>("catalogdb", """SELECT count(*) FROM products WHERE "ShopId" = ANY(@p)""", shopIds) == 0, "The dataset's products are already seeded: reset the data first (scaffold-notes §7).");
+        Assert.True(await ScalarAsync<long>("inventorydb", "SELECT count(*) FROM stock") == 0, "inventorydb already holds stock rows: reset the data first (scaffold-notes §7).");
+
         var configuration = stack.App.Services.GetRequiredService<IConfiguration>();
         configuration["Seed:Dataset"] = dataset;
         configuration["Seed:PasswordPattern"] = "pw-{ascii}-9";
