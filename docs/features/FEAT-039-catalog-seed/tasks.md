@@ -113,6 +113,8 @@
       > The backlog of about 100,000 events (one `ProductChanged` per product, one `VariantCreated` per variant) fills the emulator topic. Each of its three subscriptions keeps every event, and Inventory's consumer (`libs/go/eventbus`: one receiver, 10 messages per receive, handled one at a time) drains them too slowly.
       > Still unverified: AC-039-1.2 (all stock rows) and TAC-039-1. No `full-size-run.md` was written.
 
+      > **Done 2026-12-17 at the reduced size (feature-spec Q26); the two notes above are history.** Recorded run in `seed-run.md`, on empty databases: 990 products added, only the 10 planted entries reported, 2,350 of 2,350 stock rows 260 s after the command, products step peak 245 MB. The first two runs that day do not count: one peaked at 512 MB, the other re-ran on seeded data (code review CR-1, CR-3).
+
 - [x] T11 — Verify (design §6 all rows, TAC-039-1..6)
       Done when all of these pass:
       - every AC and TAC check;
@@ -131,3 +133,5 @@
       > - `check_seed_sample.py .` is ok, and its pytest passed: 18 tests.
       > - The RTM Design refs for FR-CAT-016, FR-CAT-017 and FR-CAT-024 are present. The design's §8 holds the obligations for FEAT-018, 019, 032, 036 and 037.
       > - gitleaks is not installed locally; it runs in CI (`.github/workflows/security.yml`) on push.
+      >
+      > Update 2026-12-17: T10 is now done at the reduced size (feature-spec Q26), so AC-039-1.2 and TAC-039-1 are covered by its run, and TAC-039-3 by its 245 MB peak. The 95 MB above was measured before the code review's CR-3 fix and is not used. The other checks above were not re-run.
