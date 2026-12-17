@@ -201,12 +201,28 @@ public sealed partial class SeedProductsHandler(
         {
             var attributes = await categories.GetEffectiveAttributesAsync(id, cancellationToken).ConfigureAwait(false);
             rules = new CategoryRules(
-                new CategoryFacts(true, true, [.. attributes.Select(a => AttributeRule.From(a.Link, a.Definition, a.Values))]),
+                new CategoryFacts(true, true, [.. attributes.Select(a => SharedRule(run, a))]),
                 attributes.ToDictionary(a => a.Definition.Id, a => a.Definition.Name.Vi));
         }
 
         run.Rules[id] = rules;
         return rules;
+    }
+
+    /// <summary>
+    /// An attribute's values belong to the attribute, not the category, so its value lookup is built once for the run and shared by every
+    /// category that links it; only "required" comes from the category's link. Otherwise each cached category holds its own copy of lists
+    /// of up to 1,000 values, and memory grows with the categories a dataset touches (TAC-039-3).
+    /// </summary>
+    private static AttributeRule SharedRule(Run run, AttributeData attribute)
+    {
+        if (!run.AttributeRules.TryGetValue(attribute.Definition.Id, out var shared))
+        {
+            shared = AttributeRule.From(attribute.Link, attribute.Definition, attribute.Values);
+            run.AttributeRules[attribute.Definition.Id] = shared;
+        }
+
+        return shared.Required == attribute.Link.IsRequired ? shared : shared with { Required = attribute.Link.IsRequired };
     }
 
     [GeneratedRegex(@"^attributes\[(\d+)\]")]
@@ -235,6 +251,8 @@ public sealed partial class SeedProductsHandler(
         public Dictionary<Guid, IReadOnlySet<Guid>> ExistingKeys { get; } = [];
 
         public Dictionary<int, CategoryRules> Rules { get; } = [];
+
+        public Dictionary<int, AttributeRule> AttributeRules { get; } = [];
 
         public List<SeedSkippedProduct> Skipped { get; } = [];
 

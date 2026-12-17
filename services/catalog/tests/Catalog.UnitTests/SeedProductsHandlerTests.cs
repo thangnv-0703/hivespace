@@ -13,6 +13,7 @@ namespace Catalog.UnitTests;
 public sealed class SeedProductsHandlerTests
 {
     private const int Leaf = 10;
+    private const int OptionalBrandLeaf = 11;
     private const int Brand = 603;
     private const int AppleValue = 100000008;
 
@@ -32,11 +33,12 @@ public sealed class SeedProductsHandlerTests
     private static int _line;
 
     private static SeedProductEntry Entry(
-        Guid? shop = null, string title = "Áo thun cotton cổ tròn", Guid? key = null, bool withBrand = true, long price = 199000, int variants = 1)
+        Guid? shop = null, string title = "Áo thun cotton cổ tròn", Guid? key = null, bool withBrand = true, long price = 199000, int variants = 1,
+        int category = Leaf)
     {
         var attributes = withBrand ? new[] { new AttributeDraft(Brand, [AppleValue], []) } : [];
         var draft = new ProductDraft(
-            Leaf,
+            category,
             title,
             "Mô tả sản phẩm mẫu đủ dài để qua luật",
             attributes,
@@ -264,6 +266,20 @@ public sealed class SeedProductsHandlerTests
     }
 
     [Fact]
+    public async Task An_attribute_shared_by_two_categories_keeps_each_categorys_required_flag()
+    {
+        // The brand's values are built once for the run and shared (TAC-039-3); "required" still comes from each category's link.
+        var rig = new Rig(Entry(), Entry(withBrand: false), Entry(withBrand: false, category: OptionalBrandLeaf), Entry(category: OptionalBrandLeaf));
+
+        var report = await ReportAsync(rig);
+
+        Assert.Equal(new SeedCount(3, 0, 1), report.Products);
+        var reason = Assert.Single(Assert.Single(report.Skipped).Reasons);
+        Assert.Equal(($"attributes[{Brand}]", "catalog.attribute_required"), (reason.Field, reason.Code));
+        Assert.Equal(2, rig.Categories.AttributeCalls);
+    }
+
+    [Fact]
     public async Task The_tree_lock_is_held_for_the_whole_run_and_released_after()
     {
         var rig = new Rig(Entry(), Entry());
@@ -400,6 +416,7 @@ public sealed class SeedProductsHandlerTests
     private sealed class FakeCategories : ICategoryReadStore
     {
         private static readonly Category LeafCategory = new(Leaf, null, 0, new LocalizedName("Lá", "Leaf"), true, null);
+        private static readonly Category OptionalBrandCategory = new(OptionalBrandLeaf, null, 1, new LocalizedName("Lá khác", "Other leaf"), true, null);
 
         public int FindCalls { get; private set; }
 
@@ -408,7 +425,7 @@ public sealed class SeedProductsHandlerTests
         public Task<Category?> FindAsync(int id, CancellationToken cancellationToken)
         {
             FindCalls++;
-            return Task.FromResult<Category?>(id == Leaf ? LeafCategory : null);
+            return Task.FromResult<Category?>(id switch { Leaf => LeafCategory, OptionalBrandLeaf => OptionalBrandCategory, _ => null });
         }
 
         public Task<IReadOnlyList<AttributeData>> GetEffectiveAttributesAsync(int categoryId, CancellationToken cancellationToken)
@@ -417,7 +434,7 @@ public sealed class SeedProductsHandlerTests
             IReadOnlyList<AttributeData> data =
             [
                 new AttributeData(
-                    new CategoryAttribute(Leaf, Brand, 0, true),
+                    new CategoryAttribute(categoryId, Brand, 0, categoryId == Leaf),
                     new AttributeDefinition(Brand, new LocalizedName("Thương hiệu", "Brand"), AttributeKind.List, false, 1, true),
                     [new AttributeValue(AppleValue, Brand, 0, new LocalizedName("Apple", "Apple"))]),
             ];
