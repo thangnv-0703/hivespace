@@ -17,6 +17,7 @@ namespace HiveSpace.SystemTests;
 /// <c>docs/features/FEAT-039-catalog-seed/seed-run.md</c> and task T10 for the command) and wants empty databases, so it stays out of ordinary runs.
 /// Timings and sizes go to the file named by <c>HIVESPACE_FULL_SEED_OUT</c>.
 /// </summary>
+[Collection("Seed catalog")] // one Seed catalog run at a time: the dashboard command refuses a second, and the settings are shared
 public sealed partial class CatalogSeedFullSizeTests(StackFixture stack)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
