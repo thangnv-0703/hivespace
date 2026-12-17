@@ -13,8 +13,8 @@ namespace HiveSpace.SystemTests;
 
 /// <summary>
 /// FEAT-039 T10 (AC-039-1.2, TAC-039-1, TAC-039-3): the full-size run, for measurements. It runs only when
-/// <c>HIVESPACE_FULL_SEED_DATASET</c> names a generated dataset (100 shops, 30,000 products, about 50 planted bad products; see
-/// <c>docs/features/FEAT-039-catalog-seed/full-size-run.md</c> for the command) and wants empty databases, so it stays out of ordinary runs.
+/// <c>HIVESPACE_FULL_SEED_DATASET</c> names a generated dataset (10 shops, 1,000 products, 10 planted bad products; see
+/// <c>docs/features/FEAT-039-catalog-seed/seed-run.md</c> and task T10 for the command) and wants empty databases, so it stays out of ordinary runs.
 /// Timings and sizes go to the file named by <c>HIVESPACE_FULL_SEED_OUT</c>.
 /// </summary>
 public sealed partial class CatalogSeedFullSizeTests(StackFixture stack)
