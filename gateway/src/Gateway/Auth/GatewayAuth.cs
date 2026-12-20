@@ -124,13 +124,15 @@ public static class GatewayAuth
         // nothing trusts the header, or a client could pick its own rate-limit partition (FEAT-005 D-6).
         if (app.Configuration.GetValue<bool>(TrustForwardedForKey))
         {
-            app.UseForwardedHeaders(new ForwardedHeadersOptions
+            var forwarded = new ForwardedHeadersOptions
             {
                 ForwardedHeaders = ForwardedHeaders.XForwardedFor,
                 ForwardLimit = 1,
-                KnownIPNetworks = { },
-                KnownProxies = { },
-            });
+            };
+            // The defaults trust a loopback peer only, and the ingress is not one. An initializer (= { }) would keep them.
+            forwarded.KnownIPNetworks.Clear();
+            forwarded.KnownProxies.Clear();
+            app.UseForwardedHeaders(forwarded);
         }
 
         app.UseMiddleware<CsrfHeaderMiddleware>();
