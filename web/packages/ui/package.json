@@ -21,7 +21,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.5.0",
     "@vue/tsconfig": "^0.9.1",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "typescript": "~6.0.0",
     "vitest": "^5.1.2",
     "vue": "^3.5.47",
@@ -30,6 +30,6 @@
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.1",
     "@fontsource-variable/outfit": "^5.3.1",
-    "@lucide/vue": "^1.88.0"
+    "@lucide/vue": "^1.91.0"
   }
 }

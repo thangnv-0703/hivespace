@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "vue-i18n": "11.4.26"
+    "vue-i18n": "11.5.0"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
