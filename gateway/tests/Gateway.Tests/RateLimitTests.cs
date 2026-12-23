@@ -1,8 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Gateway.Tests;
@@ -19,6 +22,26 @@ public sealed class RateLimitTests : IClassFixture<GatewayTestHost>
     /// <summary>A gateway that trusts X-Forwarded-For, so each test can play many client addresses.</summary>
     private WebApplicationFactory<Program> Trusting(bool trust = true) =>
         _host.Gateway.WithWebHostBuilder(b => b.UseSetting("Gateway:TrustForwardedFor", trust ? "true" : "false"));
+
+    /// <summary>
+    /// The trusting gateway behind a non-loopback ingress. TestServer leaves RemoteIpAddress null, which skips the middleware's
+    /// known-proxy check, so the peer address has to be set for that check to run.
+    /// </summary>
+    private WebApplicationFactory<Program> BehindIngress() =>
+        Trusting().WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<IStartupFilter>(new IngressPeerFilter())));
+
+    private sealed class IngressPeerFilter : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((http, following) =>
+            {
+                http.Connection.RemoteIpAddress = IPAddress.Parse("100.100.0.5");
+                return following(http);
+            });
+            next(app);
+        };
+    }
 
     private static HttpRequestMessage Post(string path, string ip)
     {
@@ -129,6 +152,35 @@ public sealed class RateLimitTests : IClassFixture<GatewayTestHost>
 
         Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(client, Post("/v1/users/sign-in", "192.0.2.1")));
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, Post("/v1/users/sign-in", "192.0.2.2")));
+    }
+
+    [Fact]
+    public async Task Ac14_behind_a_non_loopback_ingress_two_client_addresses_use_two_partitions()
+    {
+        using var factory = BehindIngress();
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, Post("/v1/users/sign-in", "192.0.2.1")));
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(client, Post("/v1/users/sign-in", "192.0.2.1")));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, Post("/v1/users/sign-in", "192.0.2.2")));
+    }
+
+    [Fact]
+    public async Task Ac14_behind_a_non_loopback_ingress_a_spoofed_leftmost_address_does_not_pick_the_partition()
+    {
+        using var factory = BehindIngress();
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        // The client sends its own X-Forwarded-For; the ingress appends the real address last.
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, Post("/v1/users/sign-in", $"198.51.100.{i}, 192.0.2.1")));
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(client, Post("/v1/users/sign-in", "198.51.100.99, 192.0.2.1")));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, Post("/v1/users/sign-in", "198.51.100.99, 192.0.2.2")));
     }
 
     [Fact]
