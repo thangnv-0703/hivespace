@@ -9,6 +9,6 @@
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "@types/node": "^24.19.5",
-    "playwright-bdd": "^9.2.1"
+    "playwright-bdd": "^10.0.0"
   }
 }
